@@ -7,4 +7,4 @@
 "$FUSION_PLUGIN_ROOT/bin/fusion-campaign" answer --question <decision> --option '<the option chosen, one line>' <--note '<what else the user wrote>', when they did>; echo "exit=$?"
 ```
 
-Exit 0 prints `path=` and `revision=`. The choice confirms it: commit and push the pair (`.record.json` and `.md`) as Step 6 does, and say the peer reads it within about 5 minutes if its session is open. `question-unknown`: no open question of that name at the remote's commit. `question-answered`: an answer stands already; run the overview again. Exits 5 to 7 as in Step 2, the others as in Step 7.
+Exit 0 prints `path=` and `revision=`. The choice confirms it: commit the pair (`.record.json` and the `.md` beside it) by Step 6's commit route. On its push, say the peer reads it within about 5 minutes if its session is open. `question-unknown`: no open question of that name at the remote's commit. `question-answered`: an answer stands already; run the overview again. Exits 5 to 7 as in Step 2, the others as in Step 7.

@@ -22,4 +22,4 @@ On 1, per lane member, `<control path>` `$OUT_PACKAGES/<container name>/package.
 
 Report the members set, and any the codec refused by name with the `fusion-write:` line. On 2 and 3 nothing more is written. A write that printed `state=` instead of `path=`: Step 7.
 
-End with the two sentences Step 6 ends every steering report with.
+On every option, commit what was written, the lanes and each `set-mode` control file, by Step 6's commit route.

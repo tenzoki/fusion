@@ -1,16 +1,16 @@
 ---
 description: Steer a campaign over the checkouts of one project. Show which checkout holds which work package at the commit the remote stands at, when it last pushed, what the package waits for and how each lane stands, read out of a fetched ref; propose the cut of the live packages into lanes; open, pause, resume or end a campaign, move a package or reassign a lane; answer a peer's question; watch the remote while a campaign runs. Use when the user asks who is working on what across checkouts, or wants to steer a campaign.
 argument-hint: "[overview [--window <hours>] | cut --checkouts <N> | lanes | open | pause | resume | move | reassign | end | answer [<decision>] | stop watching]"
-allowed-tools: [Bash, Read, AskUserQuestion, Monitor, TaskStop]
+allowed-tools: [Bash, Read, Write, AskUserQuestion, TaskStop]
 ---
 
 # Fusion campaign (the view above the checkouts)
 
-The user invoked `/fusion:campaign`. This workflow is the steering session's view above the checkouts of this project and its hand on the campaign record: it shows which checkout holds which work package at the commit the remote stands at, when that checkout last pushed, what the package waits for and how each lane of a campaign stands; it proposes the cut of the live packages into lanes; and it opens, pauses, resumes or ends a campaign, moves a package or reassigns a lane. The overview reads a fetched ref: nothing in the working tree is touched and nothing is merged. The cut and the steering acts read and write this checkout's own working tree, where the steering session plans on its pulled tree.
+The user invoked `/fusion:campaign`. This workflow is the steering session's view above the checkouts of this project and its hand on the campaign record. The overview reads a fetched ref: nothing in the working tree is touched and nothing is merged. The cut and the steering acts read and write this checkout's own working tree, where the steering session plans on its pulled tree.
 
-**The mechanism is not in this body.** The fetch, the read at the commit, the `last_push` rule, the lane view and its seven conditions, the cut's rules, every steering act with its refusals, the notes, the state vocabulary and the exit codes are documented in `bin/fusion-campaign`'s own header, the authoritative text for all of it. What this body carries is the flow and the sentences the user reads.
+**The mechanism is not in this body.** The fetch, the reads, every rule and act with its refusals, the outputs, the state vocabulary and the exit codes are documented in `bin/fusion-campaign`'s own header, which is authoritative. What this body carries is the flow and the sentences the user reads.
 
-**`overview` is the sub-command when none is named** (Steps 2 and 3). The others are `cut --checkouts <N>` (Step 4), `lanes` (Step 5), the steering acts `open`, `pause`, `resume`, `move`, `reassign` and `end` (Steps 6, 7), `answer` (Step 8) and `stop watching` (Step 9). Any other word is none: say so and stop. **No sub-command here takes `--ref`**: the overview reads the branch's upstream, the cut and the acts read this checkout's tree, and `sync` is the orchestrator's commit-cycle read and is not run from here.
+**`overview` is the sub-command when none is named** (Steps 2 and 3). The others are `cut --checkouts <N>` (Step 4), `lanes` (Step 5), the steering acts `open`, `pause`, `resume`, `move`, `reassign` and `end` (Steps 6, 7), `answer` (Step 8) and `stop watching` (Step 9). Any other word is none: say so and stop. **No sub-command here takes `--ref`**: the overview reads the branch's upstream, and the cut and the acts read this checkout's tree.
 
 Every user-facing sentence below is rendered in the project's chat language (`rules/fusion-workbench-conventions.md` `## Project language`).
 
@@ -23,7 +23,7 @@ Every user-facing sentence below is rendered in the project's chat language (`ru
 
 If the first exits non-zero, halt with *No fusion workbench found above `$(pwd)`. Run `/fusion:setup` once at the project root first.* Do not create one from here.
 
-Hold the resolver's `KEY=value` output: `$SCAN_CAMPAIGNS` and `$OUT_CAMPAIGN` are the only correct spelling of the campaign store in this body. No sub-command passes either on, because the helper finds the store itself, at the commit or in the working tree. On a non-zero exit read the code before acting; the table is in `rules/fusion-workbench-conventions.md` `## Path Resolution` → Exit codes.
+Hold the resolver's `KEY=value` output: `$SCAN_CAMPAIGNS` and `$OUT_CAMPAIGN` are the only correct spelling of the campaign store in this body. No sub-command passes either on: the helper finds the store itself. On a non-zero exit read the code before acting; the table is in `rules/fusion-workbench-conventions.md` `## Path Resolution` → Exit codes.
 
 ## Step 1: the helper has to be there
 
@@ -117,7 +117,7 @@ On 1, per lane member, `<control path>` `$OUT_PACKAGES/<container name>/package.
 
 Report the members set, and any the codec refused by name with the `fusion-write:` line. On 2 and 3 nothing more is written. A write that printed `state=` instead of `path=`: Step 7.
 
-End with the two sentences Step 6 ends every steering report with.
+On every option, commit what was written, the lanes and each `set-mode` control file, by Step 6's commit route.
 
 ## Step 6: `open`, `pause`, `resume`, `move`, `reassign`, `end`
 
@@ -134,7 +134,7 @@ Each is one act on the campaign record in this checkout's working tree, confirme
 
 `open` takes the objective, the citation of what authorises the campaign and each stop condition from the user's words; a stop condition the user did not state is not invented. `end` on `completed` asks the user which of the four hold, the objective met, the intake closed, every attempt terminal, the final audit passed, and passes `--objective-met`, `--intake-closed`, `--all-attempts-terminal` and `--final-audit-passed` for each yes, `--watermark` and `--audit-ref` where the user names them.
 
-Exit 0 prints `path=` and `revision=`. The confirmation covers committing it now: `Write` its message to `fusion-commit-msg-<session-id>-<act>.txt` under what `"$FUSION_PLUGIN_ROOT/bin/fusion-tmp" path` prints, run `"$FUSION_PLUGIN_ROOT/bin/fusion-commit-lock" with campaign -- bash -c 'git reset -q && git add <absolute paths> && git commit -F <that file>'`, then `"$FUSION_PLUGIN_ROOT/bin/fusion-campaign" sync`, which pushes. Report the act in a sentence (the campaign is open; paused, with the reason; running again; the package stands in that lane; the lane is that checkout's; the campaign has ended with that outcome), then end every such report with: **the act reaches a working session at the holding session's next commit**, and no time is given for that.
+Exit 0 prints `path=` and `revision=`. The confirmation covers committing it now, by **the commit route**. `Write` its message to `fusion-commit-msg-<session-id>-<act>.txt` under what `"$FUSION_PLUGIN_ROOT/bin/fusion-tmp" path` prints. Each `<path>` is Step 0's `WORKBENCH` joined to a written file's workbench-relative path (`path=`, or the `.md` beside it); a path holding a `'` is an approval matter. Run `"$FUSION_PLUGIN_ROOT/bin/fusion-commit-lock" with campaign -- bash -c 'git add "<path>" … && git commit -F "<that file>" -- "<path>" …'`, each path double-quoted, the same list twice: it commits those paths alone, leaving what the user staged. If that exits non-zero, the act is written and not committed: quote the stderr and stop. Else run `"$FUSION_PLUGIN_ROOT/bin/fusion-campaign" sync`. Only `state=ok` with a `pushed=` line carrying that message's subject means pushed. On any other page, say the act is committed here and not pushed, quoting `state=` and any stderr, for the user to resolve. After a push of this step's act, report it in a sentence and end with: **the act reaches a working session at the holding session's next commit**, and no time is given for that.
 
 ## Step 7: the two refusals of a write
 
@@ -153,10 +153,10 @@ Exits 1, 3 and 4 as in Step 4. **exit 2** is a value outside the helper's gramma
 "$FUSION_PLUGIN_ROOT/bin/fusion-campaign" answer --question <decision> --option '<the option chosen, one line>' <--note '<what else the user wrote>', when they did>; echo "exit=$?"
 ```
 
-Exit 0 prints `path=` and `revision=`. The choice confirms it: commit and push the pair (`.record.json` and `.md`) as Step 6 does, and say the peer reads it within about 5 minutes if its session is open. `question-unknown`: no open question of that name at the remote's commit. `question-answered`: an answer stands already; run the overview again. Exits 5 to 7 as in Step 2, the others as in Step 7.
+Exit 0 prints `path=` and `revision=`. The choice confirms it: commit the pair (`.record.json` and the `.md` beside it) by Step 6's commit route. On its push, say the peer reads it within about 5 minutes if its session is open. `question-unknown`: no open question of that name at the remote's commit. `question-answered`: an answer stands already; run the overview again. Exits 5 to 7 as in Step 2, the others as in Step 7.
 
 ## Step 9: the watch
 
-**Every use of this command while a campaign is running turns the watch on**, after whatever else it did: start `"$FUSION_PLUGIN_ROOT/bin/fusion-campaign" watch --report steering --since <last head= read>` as the Bash `run_in_background` command itself, so `TaskStop` ends it. It exits only with a row to act on (the helper's header, `## probe and watch`), which its notice does not show: read the task's output file. `state=already-watching`: one runs; say nothing. `new-question=`: offer to answer it (Step 8); `new-ready=`: Step 3's words; nothing else. `failed=`: one sentence, then restart it with the same `--since`. `campaign=`: say nothing more; stop watching. Else restart it `--since` the printed `head=`. Any other wake: no text.
+**Every use of this command while a campaign is running turns the watch on**, after whatever else it did: start `"$FUSION_PLUGIN_ROOT/bin/fusion-campaign" watch --report steering --since <last head= read>` as the Bash `run_in_background` command itself, so `TaskStop` ends it. Its notice does not show its output: read the task's output file and take the first case that holds. You stopped it, or `state=already-watching`: no text. `failed=`, `unread` included: one sentence, then restart it with the same `--since`. Rows and `head=` (the helper's header, `## probe and watch`): `new-question=`, offer to answer it (Step 8); `new-ready=`, Step 3's words. A `campaign=` row ends the watching; without one, restart it `--since` that `head=`. Anything else, any non-zero exit included: one sentence quoting its stderr; it stays off.
 
 Stop it (`TaskStop`) after a `pause` or `end` in this session, and when the user says to stop watching.

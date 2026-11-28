@@ -1,8 +1,8 @@
-The user invoked `/fusion:campaign`. This workflow is the steering session's view above the checkouts of this project and its hand on the campaign record: it shows which checkout holds which work package at the commit the remote stands at, when that checkout last pushed, what the package waits for and how each lane of a campaign stands; it proposes the cut of the live packages into lanes; and it opens, pauses, resumes or ends a campaign, moves a package or reassigns a lane. The overview reads a fetched ref: nothing in the working tree is touched and nothing is merged. The cut and the steering acts read and write this checkout's own working tree, where the steering session plans on its pulled tree.
+The user invoked `/fusion:campaign`. This workflow is the steering session's view above the checkouts of this project and its hand on the campaign record. The overview reads a fetched ref: nothing in the working tree is touched and nothing is merged. The cut and the steering acts read and write this checkout's own working tree, where the steering session plans on its pulled tree.
 
-**The mechanism is not in this body.** The fetch, the read at the commit, the `last_push` rule, the lane view and its seven conditions, the cut's rules, every steering act with its refusals, the notes, the state vocabulary and the exit codes are documented in `bin/fusion-campaign`'s own header, the authoritative text for all of it. What this body carries is the flow and the sentences the user reads.
+**The mechanism is not in this body.** The fetch, the reads, every rule and act with its refusals, the outputs, the state vocabulary and the exit codes are documented in `bin/fusion-campaign`'s own header, which is authoritative. What this body carries is the flow and the sentences the user reads.
 
-**`overview` is the sub-command when none is named** (Steps 2 and 3). The others are `cut --checkouts <N>` (Step 4), `lanes` (Step 5), the steering acts `open`, `pause`, `resume`, `move`, `reassign` and `end` (Steps 6, 7), `answer` (Step 8) and `stop watching` (Step 9). Any other word is none: say so and stop. **No sub-command here takes `--ref`**: the overview reads the branch's upstream, the cut and the acts read this checkout's tree, and `sync` is the orchestrator's commit-cycle read and is not run from here.
+**`overview` is the sub-command when none is named** (Steps 2 and 3). The others are `cut --checkouts <N>` (Step 4), `lanes` (Step 5), the steering acts `open`, `pause`, `resume`, `move`, `reassign` and `end` (Steps 6, 7), `answer` (Step 8) and `stop watching` (Step 9). Any other word is none: say so and stop. **No sub-command here takes `--ref`**: the overview reads the branch's upstream, and the cut and the acts read this checkout's tree.
 
 Every user-facing sentence below is rendered in the project's chat language (`rules/fusion-workbench-conventions.md` `## Project language`).
 
@@ -15,7 +15,7 @@ Every user-facing sentence below is rendered in the project's chat language (`ru
 
 If the first exits non-zero, halt with *No fusion workbench found above `$(pwd)`. Run `/fusion:setup` once at the project root first.* Do not create one from here.
 
-Hold the resolver's `KEY=value` output: `$SCAN_CAMPAIGNS` and `$OUT_CAMPAIGN` are the only correct spelling of the campaign store in this body. No sub-command passes either on, because the helper finds the store itself, at the commit or in the working tree. On a non-zero exit read the code before acting; the table is in `rules/fusion-workbench-conventions.md` `## Path Resolution` → Exit codes.
+Hold the resolver's `KEY=value` output: `$SCAN_CAMPAIGNS` and `$OUT_CAMPAIGN` are the only correct spelling of the campaign store in this body. No sub-command passes either on: the helper finds the store itself. On a non-zero exit read the code before acting; the table is in `rules/fusion-workbench-conventions.md` `## Path Resolution` → Exit codes.
 
 ## Step 1: the helper has to be there
 
