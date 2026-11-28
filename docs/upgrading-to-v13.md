@@ -366,8 +366,8 @@ ones. `docs/campaign.md` is the page on it.
    question to the steering session and asks its own user as before. Nothing breaks for it, and
    nothing it does follows the steering session.
 2. Let Bash start the campaign watch without a permission prompt in every checkout that steers
-   or works a campaign. The watch runs as a Bash `run_in_background` command, exits only with
-   something to act on, and the session starts it again. A restart that waits on a prompt is a
+   or works a campaign. The watch runs as a Bash `run_in_background` command, exits with
+   something to act on or an outage to report, and the session starts it again. A restart that waits on a prompt is a
    watch nobody restarts. Auto mode showed no prompt; default permission mode was not measured
    (`docs/campaign.md`).
 
