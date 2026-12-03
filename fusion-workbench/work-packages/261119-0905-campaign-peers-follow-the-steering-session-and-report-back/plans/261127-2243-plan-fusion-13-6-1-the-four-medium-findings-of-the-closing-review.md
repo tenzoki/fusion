@@ -14,6 +14,12 @@
 
 R is a gate, not a numbered step, for this reason: a filed plan's step numbers are its anchors, and no step is added or renumbered after filing (`rules/fusion-workbench-conventions.md` `### Planning files`). `bin/fusion-write` has no subcommand that adds an anchor. Anchors 1 to 8 therefore stay as filed. R's state is the state of the review record it produces, as G's is the user's regenerated golden.
 
+**Ruled:** gate R, by the user, 2026-12-03, on review `261203-0927-reviewer-gate-r-over-13-6-1.md`.
+- 1: option (a). Step 9's "while a campaign is running" is read in this checkout's working tree, not at the remote, so an act committed and not pushed leaves the watch on as usual. In Step 6's commit route, "stop" ends only the route, and Step 9 still applies after it.
+- 2: option (b). No live re-check; the unit tests and a text read carry the fix.
+- 3: L4, run on option 1, is accepted as coverage of option 3, since "On every option, commit what was written" is shared by both.
+- 4: the three gate-R Lows L1, L2 and L3 are named in the release message and move to the follow-up package with B2 to B4.
+
 ## Directive
 
 Fix the four Medium findings of the closing review as release 13.6.1, inside this package, and then close the package. The user ruled this on 2026-11-26/27. The four are A1, A2 and B1 of the review, and the issue the task lists fourth, A3. The review graded A3 Low, the user's task counts it among the four, and this plan follows the task. Two Lows go into the same edits because they touch the same files at no growth cost: A4 (the frontmatter) and C1 (`docs/campaign.md`, which A1's docs sentence touches as well). The other three Lows stay out of this plan, and stay open: B2, the outage file going stale at short intervals; B3, the fetch's stderr and its untested bound; B4, the duplicated row format. Each needs its own change in `hooks/lib/campaign-watch.ts` or `hooks/lib/campaign.ts`, with tests, and none fixes a Medium. Where they live once the package closes is open question Q4.
