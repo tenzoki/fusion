@@ -1,0 +1,23 @@
+{
+  "schema": "fusion.record/v1",
+  "id": "77c89938-b36f-457c-a539-ff531404d34f",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "kind": "issue",
+  "narrative": {
+    "path": "work-packages/261203-1130-the-six-low-findings-left-open-by-13-6-1/issues/261203-1131-the-campaign-commit-route-names-two-path-sources-and-checks-only-the-apostrophe.md"
+  },
+  "filed_by": {
+    "actor": "orchestrator",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "references": [],
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {},
+  "control": {
+    "state": "open",
+    "disposition": null
+  }
+}
