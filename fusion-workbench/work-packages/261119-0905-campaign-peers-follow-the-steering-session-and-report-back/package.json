@@ -3,7 +3,7 @@
   "id": "cbcb5d09-4cbe-4ff9-b033-713de10ad062",
   "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
   "domain": "code",
-  "status": "claimed",
+  "status": "done",
   "claim": {
     "checkout_id": "114caf11",
     "person": "Kai Stalmann <ks@qantr.com>",
@@ -50,7 +50,11 @@
     }
   ],
   "evidence": [],
-  "outcome": null,
+  "outcome": {
+    "class": "completed",
+    "reason": "fusion 13.6.0 and 13.6.1 released: campaign peers follow the steering session; questions and answers travel via git; closure note in the brief",
+    "evidence": []
+  },
   "provenance": {
     "source": "created",
     "legacy_fields": {}

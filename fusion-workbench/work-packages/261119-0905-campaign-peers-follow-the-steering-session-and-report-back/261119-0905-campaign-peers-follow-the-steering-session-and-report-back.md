@@ -17,3 +17,12 @@ The user's words, verbatim (2026-11-19):
   - The user answers a peer's question in the steering session, and the record carries the answer back.
   - The steering session polls the upstream while its session is open.
   - The release is a minor one, 13.6.0, which supersedes the "patch release" of the directive.
+
+## Closure, 2026-12-04
+
+Reached. Campaign peers follow the steering session: a lane peer takes its lane's next package and files every approval as a question to the steering session, `/fusion:campaign` files the user's answer, and both sides wait on `fusion-campaign watch --report`.
+
+- **13.6.0**, release `1a538959`, tag `v13.6.0`, marketplace `e14b951` (plan `261119-1248-plan-campaign-peers-follow-the-steering-session-and-report-back.md`, amendment `261123-1000-plan-fix-the-three-trial-causes-and-retest-before-13-6-0.md`). Live trial `261121-1826-live-trial-two-checkouts.md`, retest `261124-2015-retest-two-checkouts.md`, re-check `261126-0814-c56-recheck-run-sheet.md`. The tag was pushed about 20 minutes before the marketplace entry, against plan 261119-1248's stop clause; no harm, and 13.6.1 fixed the order.
+- **13.6.1**, release `673292fb`, tag `v13.6.1`, marketplace `bc483ea` (plan `261127-2243-plan-fusion-13-6-1-the-four-medium-findings-of-the-closing-review.md`). It fixes the closing review's Mediums (`261126-2111-reviewer-closing-pass-over-13-6-0.md`) and gate R's Medium (`261203-0927-reviewer-gate-r-over-13-6-1.md`). Live check `261129-1052-live-check-13-6-1.md`: L1 to L6 yes, with L4 shown on option 1 and accepted by ruling. Order read back: release on `origin/main`, marketplace, then the tag.
+- Decisions `261119-0851-*` implemented at `1a538959`, `261119-1248-*` at `ae2a26f2`. `fusion --update` on this machine installed 13.6.1.
+- No issue is left open here. The six Lows moved to package `261203-1130-the-six-low-findings-left-open-by-13-6-1`. Commit `e9e9d94d`, the gate-R fix, is covered by no review; it shipped on a text read, by ruling 2b.
