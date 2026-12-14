@@ -207,7 +207,8 @@ describe("bin/fusion-archive and bin/fusion-write", () => {
     writeFileSync(join(root, "c.txt"), `# candidates\n${F}\n${P}\n`);
     const s = cli("fusion-archive", root, "survey", "--candidates", "c.txt");
     writeFileSync(join(root, "s.txt"), s.stdout);
-    const runs = [s, cli("fusion-archive", root, "move", "--survey", "s.txt", "--into", "bad"), cli("fusion-archive", root, "survey"), cli("fusion-archive", tmpdir(), "survey", "--candidates", "c.txt"), cli("fusion-archive", root, "move", "--survey", "s.txt", "--into", INTO)];
+    // HOME off the real ~/.fusion-tmp: under the launcher tmpdir() lies in the scratch directory, which bin/fusion-workbench-root resolves through its .origin.
+    const runs = [s, cli("fusion-archive", root, "move", "--survey", "s.txt", "--into", "bad"), cli("fusion-archive", root, "survey"), spawnSync(resolve(REPO_ROOT, "bin", "fusion-archive"), ["survey", "--candidates", "c.txt"], { cwd: tmpdir(), env: { ...process.env, HOME: root }, encoding: "utf-8" }), cli("fusion-archive", root, "move", "--survey", "s.txt", "--into", INTO)];
     expect(runs.map((r) => r.status)).toEqual([0, 2, 2, 1, 0]);
     expect(s.stdout.split("\n").map((l) => l.split("=")[0])).toEqual(["workbench_id", "store", "candidate", "held", ""]);
     const p = planMove(wb, s.stdout.replace(F, I), "261001-1202-sweep", O) as { inventory: Inventory };

@@ -93,12 +93,13 @@ export declare function mergeSettingsFile(path: string, id: string, deny: boolea
 export declare function sandboxEnabled(paths: string[]): boolean;
 /**
  * What a `Bash` command's text names in the system temp directories: each
- * literal path at the lint's boundary, and each bare `mktemp`. A path under
- * the project root or under `~/.fusion-tmp`, either as spelled or resolved, is
- * dropped: a project or a scratch `HOME` can itself lie under `/var/folders`.
- * The text is read for what it names, never for what it will do.
+ * literal path at the lint's boundary, and each bare `mktemp` where
+ * `bareMktempLeaves`. A path under the project root or under `~/.fusion-tmp`,
+ * either as spelled or resolved, is dropped: a project or a scratch `HOME` can
+ * itself lie under `/var/folders`. The text is read for what it names, never
+ * for what it will do.
  */
-export declare function systemTempMentions(command: string, root: string, home?: string): string[];
+export declare function systemTempMentions(command: string, root: string, home?: string, platform?: string, tmpdir?: string): string[];
 /** The tracker's one sentence for a non-empty `systemTempMentions`. */
 export declare function tempSentence(mentions: string[]): string;
 /**

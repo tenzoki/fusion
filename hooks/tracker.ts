@@ -35,8 +35,10 @@
  *      `measureCitationFormForModel`.
  *
  *   0d. SYSTEM TEMP PATHS, on `Bash` inside a workbench: the command's text
- *      names a literal `/tmp`, `/private/tmp` or `/var/folders` path, or a
- *      bare `mktemp`, outside the project and `~/.fusion-tmp`. One sentence
+ *      names a literal `/tmp`, `/private/tmp` or `/var/folders` path outside
+ *      the project and `~/.fusion-tmp`, or a bare `mktemp` that lands outside
+ *      `~/.fusion-tmp`: on darwin always, elsewhere unless the hook's `TMPDIR`
+ *      lies there (blind to a sandbox's replaced `TMPDIR`). One sentence
  *      says files there are lost at a reboot and names `bin/fusion-tmp path`;
  *      nothing is blocked, and there is no event row and no throttle. It is
  *      not the retired classifier and not a fourth sibling of the family
@@ -560,7 +562,7 @@ function observeTempPathsForModel(input: HookInput): string | null {
   if (typeof command !== "string") return null;
   const root = findWorkbenchRoot();
   if (root === null) return null;
-  const mentions = systemTempMentions(command, root, process.env.HOME);
+  const mentions = systemTempMentions(command, root, process.env.HOME, process.platform, process.env.TMPDIR);
   return mentions.length === 0 ? null : tempSentence(mentions);
 }
 

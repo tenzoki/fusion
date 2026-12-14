@@ -264,7 +264,8 @@ describe("the wrapper's own two answers", () => {
     if (!response.ok) return;
     expect((response.result as Record<string, unknown>).revision).toBe(result(byName("02-transition")).revision);
     // From a directory with no workbench above it, the bundle's own answer stands: unknown-scope, exit 0.
-    const nowhere = spawnSync(WRAPPER, [], { input: requestBytes({ op: "inspect" }), cwd: tmp, encoding: "utf-8", env });
+    // HOME off the real ~/.fusion-tmp: under the launcher tmpdir() lies in the scratch directory, which bin/fusion-workbench-root resolves through its .origin.
+    const nowhere = spawnSync(WRAPPER, [], { input: requestBytes({ op: "inspect" }), cwd: tmp, encoding: "utf-8", env: { ...env, HOME: tmp } });
     expect(nowhere.status).toBe(0);
     expect(parse(nowhere.stdout)).toMatchObject({ ok: false, error: { class: "unknown-scope", reason: "workbench-unspecified" } });
   });

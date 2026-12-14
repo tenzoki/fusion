@@ -132,6 +132,19 @@ describe("bin/fusion-tmp path", () => {
     expect(readFileSync(join(dir, ".origin"), "utf-8")).toBe("kept\n");
   });
 
+  it("resolves the workbench from a subdirectory of the scratch directory through its .origin", () => {
+    const root = project();
+    const h = home();
+    const dir = run(root, h, "path").stdout.trim();
+    const sub = join(dir, "work");
+    mkdirSync(sub);
+    const r = run(sub, h, "path");
+    expect([r.status, r.stdout, r.stderr]).toEqual([0, dir + "\n", ""]);
+    // A stale .origin, whose root holds no setup marker, is refused as before.
+    rmSync(join(root, "fusion-workbench", ".fusion-setup"));
+    expect(run(sub, h, "path").status).toBe(1);
+  });
+
   it("passes fusion-identity's mint notice to stderr, and nothing on a later call", () => {
     const root = project();
     const h = home();

@@ -71,17 +71,17 @@
   fenced-code-exemption.test.ts 206
   fusion-checkout-name.test.ts 202
   fusion-citation-check.test.ts 381
-  fusion-claimed-package.test.ts 218
+  fusion-claimed-package.test.ts 219
   fusion-commit-lock.test.ts 454
   fusion-count-sources.test.ts 413
   fusion-events.test.ts 438
   fusion-forum.test.ts 251
   fusion-identity.test.ts 225
-  fusion-paths.test.ts 743
+  fusion-paths.test.ts 744
   fusion-prose-metric.test.ts 173
-  fusion-session-domain.test.ts 140
+  fusion-session-domain.test.ts 142
   fusion-stores.test.ts 76
-  fusion-tmp.test.ts 364
+  fusion-tmp.test.ts 377
   fusion-work-order.test.ts 154
   glob-nomatch-lint.test.ts 138
   guard-bash-integration.test.ts 334
@@ -108,7 +108,7 @@
   plan-size.test.ts 175
   plan-stopping-section-lint.test.ts 224
   provenance-header-lint.test.ts 424
-  record-archive.test.ts 218
+  record-archive.test.ts 219
   record-change.test.ts 138
   record-client.test.ts 202
   record-index.test.ts 59
@@ -126,8 +126,8 @@
   store-name-migration.test.ts 316
   surface-growth-bound.test.ts 557
   temp-path-lint.test.ts 91
-  temp-paths.test.ts 197
+  temp-paths.test.ts 206
   window-bound.test.ts 24
   work-graph.test.ts 134
   workbench-citation-lint.test.ts 333
-  total 28665
+  total 28692

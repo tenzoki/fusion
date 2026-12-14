@@ -37,6 +37,15 @@ describe("systemTempMentions: the lint's boundary, read over a Bash command", ()
     expect(systemTempMentions("F=$(mktemp); G=$(mktemp -d)", ROOT, HOME)).toEqual(["mktemp", "mktemp -d"]);
   });
 
+  it("names a bare mktemp unless GNU mktemp (not darwin) honours a TMPDIR under ~/.fusion-tmp", () => {
+    const inside = `${HOME}/.fusion-tmp/${ID}/`;
+    expect(systemTempMentions("mktemp -d", ROOT, HOME, "linux", inside)).toEqual([]);
+    expect(systemTempMentions("mktemp -d", ROOT, HOME, "darwin", inside)).toEqual(["mktemp -d"]);
+    expect(systemTempMentions("mktemp -d", ROOT, HOME, "linux", "/tmp")).toEqual(["mktemp -d"]);
+    expect(systemTempMentions("mktemp -d", ROOT, HOME, "linux", undefined)).toEqual(["mktemp -d"]);
+    expect(systemTempMentions("mktemp -d > /tmp/x", ROOT, HOME, "linux", inside)).toEqual(["/tmp/x"]);
+  });
+
   it("names nothing for project, fusion-tmp and templated paths", () => {
     for (const cmd of [
       "echo > ~/.fusion-tmp/ab12cd34/x",

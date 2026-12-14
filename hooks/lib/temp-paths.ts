@@ -229,8 +229,9 @@ const MKTEMP = /(?<![A-Za-z0-9_./-])mktemp(?![A-Za-z0-9_.-])([^;&|)`\n]*)/g;
 
 /**
  * True when a `mktemp` call names no place: no template operand and no `-p` or
- * `--tmpdir`. With no template macOS `mktemp` ignores `TMPDIR`, so the file
- * lands in the system temp directory whatever the launcher exported.
+ * `--tmpdir`. With no template BSD `mktemp` (macOS) ignores `TMPDIR`, so the
+ * file lands in the system temp directory whatever the launcher exported; GNU
+ * `mktemp` honours `TMPDIR`. Which of the two applies is `bareMktempLeaves`'s.
  */
 function bareMktemp(args: string): boolean {
   const words = args.trim().split(/\s+/).filter((w) => w !== "");
@@ -243,21 +244,41 @@ function bareMktemp(args: string): boolean {
   return true;
 }
 
+/** True when `p`, as spelled or resolved, is one of `bases` or lies under one. */
+function under(p: string, bases: string[]): boolean {
+  return [p, realOrSelf(p)].map(folded).some((q) => bases.some((b) => q === b || q.startsWith(b + "/")));
+}
+
+/**
+ * Whether a bare `mktemp` leaves `~/.fusion-tmp`: always on darwin (BSD), and
+ * elsewhere (GNU) unless `TMPDIR` resolves under `~/.fusion-tmp`. A platform,
+ * `HOME` or `TMPDIR` not given counts as leaving. The `TMPDIR` is the hook's,
+ * so under a sandbox, which replaces Bash's, a GNU `mktemp` that does leave
+ * goes unreported: the advisory's named residual.
+ */
+function bareMktempLeaves(home?: string, platform?: string, tmpdir?: string): boolean {
+  if (platform === undefined || platform === "darwin" || !home || !tmpdir) return true;
+  const base = join(home, FUSION_TMP_BASE);
+  return !under(tmpdir, [base, realOrSelf(base)].map(folded));
+}
+
 /**
  * What a `Bash` command's text names in the system temp directories: each
- * literal path at the lint's boundary, and each bare `mktemp`. A path under
- * the project root or under `~/.fusion-tmp`, either as spelled or resolved, is
- * dropped: a project or a scratch `HOME` can itself lie under `/var/folders`.
- * The text is read for what it names, never for what it will do.
+ * literal path at the lint's boundary, and each bare `mktemp` where
+ * `bareMktempLeaves`. A path under the project root or under `~/.fusion-tmp`,
+ * either as spelled or resolved, is dropped: a project or a scratch `HOME` can
+ * itself lie under `/var/folders`. The text is read for what it names, never
+ * for what it will do.
  */
-export function systemTempMentions(command: string, root: string, home?: string): string[] {
+export function systemTempMentions(command: string, root: string, home?: string, platform?: string, tmpdir?: string): string[] {
   const bases = [root, realOrSelf(root)];
   if (home) bases.push(join(home, FUSION_TMP_BASE), realOrSelf(join(home, FUSION_TMP_BASE)));
   const spared = bases.map(folded);
   const paths = systemTempTokens(command).filter(
     (t) => !spared.some((b) => folded(t) === b || folded(t).startsWith(b + "/")),
   );
-  const bare = [...command.matchAll(MKTEMP)].filter((m) => bareMktemp(m[1])).map((m) => `mktemp${m[1]}`.trim());
+  const leaves = bareMktempLeaves(home, platform, tmpdir);
+  const bare = [...command.matchAll(MKTEMP)].filter((m) => leaves && bareMktemp(m[1])).map((m) => `mktemp${m[1]}`.trim());
   return [...new Set([...paths, ...bare])];
 }
 

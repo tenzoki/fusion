@@ -22,7 +22,8 @@ const LINES = `PACKAGE=work-packages/${ALPHA}/${ALPHA}.md\nCONTAINER=work-packag
 
 /** Git reads none of the developer's own config: a global `user.name` would
  *  make the no-identity case pass for the wrong reason. */
-const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" };
+// HOME off the real ~/.fusion-tmp: under the launcher tmpdir() lies in the scratch directory, which bin/fusion-workbench-root resolves through its .origin.
+const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null", HOME: "/nonexistent" };
 
 const sh = (cmd: string, args: string[], cwd: string) =>
   ((r) => ({ status: r.status ?? -1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" }))(spawnSync(cmd, args, { cwd, env, encoding: "utf-8" }));

@@ -101,7 +101,9 @@ describe("bin/fusion-session-domain", () => {
   });
 
   it("exit 3 with nothing on stdout when no workbench is above the working directory", () => {
-    const r = run(project(null, false));
+    const dir = project(null, false);
+    // HOME off the real ~/.fusion-tmp: under the launcher tmpdir() lies in the scratch directory, which bin/fusion-workbench-root resolves through its .origin.
+    const r = spawnSync(script, [], { cwd: dir, env: { ...process.env, HOME: dir }, encoding: "utf-8" });
     expect(r.status).toBe(3);
     expect(r.stdout).toBe("");
     expect(r.stderr).toContain("no fusion workbench");

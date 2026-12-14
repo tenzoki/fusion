@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, chmodSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -385,7 +385,8 @@ describe("bin/fusion-paths", () => {
     });
 
     it("exits 1 when no workbench is found above cwd", () => {
-      const r = run(outside, "implementation-planner");
+      // HOME off the real ~/.fusion-tmp: under the launcher tmpdir() lies in the scratch directory, which bin/fusion-workbench-root resolves through its .origin.
+      const r = spawnSync(fusionPaths, ["implementation-planner"], { cwd: outside, env: { ...process.env, HOME: outside }, encoding: "utf-8" });
       expect(r.status).toBe(1);
       expect(r.stderr).toContain("/fusion:setup");
     });

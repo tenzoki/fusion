@@ -20,10 +20,18 @@
 # Usage in skill bodies or scripts that just want the path:
 #   ROOT="$("$FUSION_PLUGIN_ROOT/bin/fusion-workbench-root" 2>/dev/null)"
 #   [ -n "$ROOT" ] && do_something_in "$ROOT"
+#
+# One fallback, only after the walk-up has found nothing: when the working
+# directory lies under `$HOME/.fusion-tmp/<8 hex>/`, the checkout's scratch
+# directory, its `.origin` (written there by `fusion-tmp path`) names the
+# project root. That root is printed only when it holds the setup marker, so a
+# stale `.origin` still exits 1. Nothing is created. The hooks' own walk-up
+# has no such fallback, so hooks stay silent inside the scratch directory.
 
 set -eu
 
-current="$(pwd -P)"
+start="$(pwd -P)"
+current="$start"
 while :; do
   if [ -f "$current/fusion-workbench/.fusion-setup" ]; then
     printf '%s\n' "$current"
@@ -31,8 +39,17 @@ while :; do
   fi
   parent="$(dirname "$current")"
   if [ "$parent" = "$current" ]; then
-    # Reached the filesystem root without finding a marker.
-    exit 1
+    break
   fi
   current="$parent"
 done
+
+# The walk-up reached the filesystem root without finding a marker.
+base="$(cd "${HOME:-/nonexistent}/.fusion-tmp" 2>/dev/null && pwd -P)" || exit 1
+rest="${start#"$base"/}"
+[ "$rest" != "$start" ] || exit 1
+scratch_id="${rest%%/*}"
+printf '%s' "$scratch_id" | LC_ALL=C grep -Eq '^[0-9a-f]{8}$' || exit 1
+origin="$(head -1 "$base/$scratch_id/.origin" 2>/dev/null || true)"
+[ -n "$origin" ] && [ -f "$origin/fusion-workbench/.fusion-setup" ] || exit 1
+printf '%s\n' "$origin"
