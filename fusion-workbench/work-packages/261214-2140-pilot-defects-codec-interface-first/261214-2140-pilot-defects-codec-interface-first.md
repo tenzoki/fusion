@@ -11,3 +11,18 @@ Reached when every one of the eight is either fixed with a test that fails befor
 User's words, 261214: "2, dann 3, 4" — option 2 of the offered list being "Mit den Fehlern anfangen und sie als ein Vorhaben planen und umsetzen", option 3 the codec interface (rank 2) first, option 4 a later discussion of the small-task path.
 
 User's words, 261214, at plan approval: "führe die fehlerkorrekturen kannst du autonom durchführen, nimmt im zweifelsfall den consultant zur hilfe"
+
+## Closure
+
+Closed `done` (outcome `completed`) on 261215, the finish confirmed by `mode` `autonomous` once the bound plan was complete. Commits 87ad7acc..3ce5cec1: 74354ea3 (steps 1-2, rank 2), 2781d4f9 (steps 3-4, ranks 12 and 13), b6a26f2e (steps 5-7, ranks 11, 6/8 and 14), 3ce5cec1 (13.6.2), with the event-log commits between them. No defect was already fixed at 13.6.1. Ranks 8 and 10 had no separable defect part; they, and the ruling parts of ranks 6, 11 and 13, stand as the five open decisions of this package.
+
+Closing review `261215-0005-reviewer-closing-review-pilot-defects-codec-interface-first.md`, range 87ad7acc..bf5bf302, Not-opened none, verdict revise. Three medium follow-on issues: `261214-2359-record-path-decides-workbench-containment-lexically.md`, `261214-2359-record-path-copies-the-pair-grammar-and-misses-the-evidence-pair.md`, `261214-2359-the-one-closing-question-has-no-way-to-decline-the-finish.md`. A `succeeded` edge on this item stays unmet.
+
+The plan's stop conditions were not put to the user (`mode` `autonomous`), carried here verbatim, none judged:
+
+1. Steps 1 to 8 are `done`, and `cd catalog && npm test`, `cd codec && npm test` and `cd hooks && npm test` each exit 0 at the commit that carries step 8.
+2. The five decisions this plan filed are open in this package's decision store, and none of their options is implemented.
+3. `.claude-plugin/plugin.json` reads 13.6.2.
+4. The closing review pass over this package's range has run before any tag of 13.6.2 is pushed.
+
+13.6.2 is not tagged. The changes reach a session only after a release and `fusion --update`; this session ran on the installed 13.6.1 and called the work tree's helpers by path.

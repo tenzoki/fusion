@@ -1,0 +1,28 @@
+{
+  "schema": "fusion.evidence/v1",
+  "id": "16f671d1-86c8-4a22-86f0-54707ca078a6",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "subject": {
+    "git_tree": "d79272163c1b1c628cf8fd1f3e7342b94fc72420",
+    "git_range": null
+  },
+  "brief_revision": "sha256:8b2fc4dfdb0beb444d33fed34bbcffba592cfd10ec7a160d2dd37de338b18b98",
+  "plan_revision": "sha256:b9e337808c331d3e1e060e8ae019bfbe490e08de366b4fb2e412e9ab48a810bc",
+  "role": {
+    "profile": "reviewer",
+    "version": "13.6.2"
+  },
+  "host": "claude-code",
+  "execution_policy": "claude-guided",
+  "verdict": "revise",
+  "uncertainties": [],
+  "checks": [],
+  "report": {
+    "path": "work-packages/261214-2140-pilot-defects-codec-interface-first/reviews/261215-0005-reviewer-closing-review-pilot-defects-codec-interface-first.md",
+    "sha256": "sha256:8515cfd72320ba5b515728cc03070c090f8c87896172bf6ebeae81b3df1fc2e0",
+    "kind": "review"
+  },
+  "predecessor": null,
+  "accepted_at": "2026-12-14T23:09:54Z",
+  "extensions": {}
+}

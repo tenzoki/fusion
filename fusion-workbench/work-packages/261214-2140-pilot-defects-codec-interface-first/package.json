@@ -3,7 +3,7 @@
   "id": "29affe06-6eb5-4615-a8ba-b938c94b761a",
   "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
   "domain": "code",
-  "status": "claimed",
+  "status": "done",
   "claim": {
     "checkout_id": "114caf11",
     "person": "Kai Stalmann <ks@qantr.com>",
@@ -44,7 +44,20 @@
   ],
   "references": [],
   "evidence": [],
-  "outcome": null,
+  "outcome": {
+    "class": "completed",
+    "reason": "All eight pilot defects worked: ranks 2, 12, 13, 11, 6/8 and 14 fixed with red-before tests (74354ea3, 2781d4f9, b6a26f2e), version 13.6.2 (3ce5cec1); ranks 8 and 10 and the ruling parts of 6, 11 and 13 are five open decisions. Closing review verdict revise: three medium follow-on issues.",
+    "evidence": [
+      {
+        "ref": {
+          "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+          "record_id": "16f671d1-86c8-4a22-86f0-54707ca078a6",
+          "revision": "sha256:0aafcc2cdf7a5a0a2155dd44b556644097f59d181d31707563052dfee1780cd3"
+        },
+        "policy": "claude-guided"
+      }
+    ]
+  },
   "provenance": {
     "source": "created",
     "legacy_fields": {}
