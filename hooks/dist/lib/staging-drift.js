@@ -140,8 +140,8 @@
  *   1. `hooks/tracker.ts` — the PostToolUse hook, on the HEAD-moved trigger.
  *   2. `hooks/staging-drift.ts` → `bin/fusion-staging-drift` — the CLI, read by
  *      `agents/orchestrator.md` `## Staging check` at its two points:
- *      `agents/orchestrator.md` `### Step 4 — commit` item 7, in the same
- *      command as the `git diff --cached --name-only` read, and
+ *      `agents/orchestrator.md` `### Step 4 — commit` item 4, as the staging
+ *      list is assembled, and
  *      `agents/orchestrator.md` `## Ending the session`, before the report.
  */
 import { basename, resolve, relative, sep } from "node:path";

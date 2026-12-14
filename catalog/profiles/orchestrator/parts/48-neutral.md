@@ -3,7 +3,7 @@
 
 ## Closing a work package
 
-Run this when the item this session claimed is being finished in this session. With no claimed item, or when the user's Rebalance answer continues the work, skip it cleanly. The user says when an item is done; you do not decide it from an empty record store.
+Run this when the item this session claimed is being finished in this session; with none, skip it cleanly. The user says when an item is done, or under `autonomous` the field once its plan is complete; you do not decide it from an empty record store.
 
 1. **Detect the transition.** The item is the container name you have held since Setup step 5. `show` its `package.json`: a `status` already `done` or `dropped` is terminal and this section does nothing. **Revise Brief**, **Revise Evidence base** and **Revise Artefact** at the Rebalance approval all continue the work: touch no field and skip the rest of this section.
 

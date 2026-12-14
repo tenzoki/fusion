@@ -8,7 +8,7 @@
  * a `Bash` command's text.
  *
  * Called through `bin/fusion-staging-drift` by `agents/orchestrator.md`
- * `## Staging check` at its two points, `### Step 4 — commit` item 7 and
+ * `## Staging check` at its two points, `### Step 4 — commit` item 4 and
  * `## Ending the session` before the report — plus anyone at a terminal who
  * wants to know what the workbench is holding that no commit carries.
  *

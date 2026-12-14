@@ -1,0 +1,25 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { REPO_ROOT } from "./helpers/guard-harness.js";
+
+// Plan 261214-2148 step 6 (pilot ranks 6 and 8): a complete plan names closure as the next step, and
+// closing asks the Finish and the clause read-back as one question. Who judges a clause stays an open decision.
+const text = readFileSync(resolve(REPO_ROOT, "agents/orchestrator.md"), "utf-8");
+const between = (a: string, b: string) => text.slice(text.indexOf(a), text.indexOf(b, text.indexOf(a)));
+
+describe("closure follows a complete plan, in one question", () => {
+  it("Step 5 names closing once the bound plan is done, offers it, and runs it under autonomous", () => {
+    const step5 = between("\n### Step 5 ", "\n## Review coverage");
+    expect(step5).toMatch(/every step of the held item's bound plan is `done` \(one `show`\), it is closing that item, offered in the question/);
+    expect(step5).toMatch(/under `mode` `autonomous` the field confirms that finish \(\*\*Human approval rules\*\*\) and \*\*Closing a work package\*\* runs/);
+  });
+  it("`## Closing a work package` puts the Finish and the clauses as one question, log strings unchanged", () => {
+    const closing = between("\n## Closing a work package\n", "\n## Ending the session");
+    expect(closing).toContain("The user says when an item is done, or under `autonomous` the field once its plan is complete");
+    expect(closing).toContain("the question confirms the Finish alone. Otherwise put **all** remaining clauses in that question");
+    expect(closing).toContain("One stop for the Finish and every clause.");
+    expect(closing).toContain("Emit `gate_hit` once with reason `Circle stop conditions` — that exact string");
+    expect(closing).toContain("`clause N: not put — answered by **Mode:** autonomous on <container>`");
+  });
+});
