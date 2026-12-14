@@ -269,6 +269,17 @@ describe("the wrapper's own two answers", () => {
     expect(parse(nowhere.stdout)).toMatchObject({ ok: false, error: { class: "unknown-scope", reason: "workbench-unspecified" } });
   });
 
+  it("the positional forms: show by narrative path or storeless basename, list by store; an unresolved path is exit 2", () => {
+    const { FUSION_WORKBENCH: _drop, ...env } = process.env;
+    const run = (...args: string[]) => spawnSync(WRAPPER, args, { cwd: project, encoding: "utf-8", env });
+    const ISSUE = "shared/issues/260928-1400-parser-fails-on-empty-input";
+    const answers = [run("show", "fusion-workbench/work-packages/260928-1200-parser-fix/260928-1200-parser-fix.md"), run("show", "260928-1400-parser-fails-on-empty-input.md"), run("list", "shared/issues")];
+    expect(answers.map((r) => [r.status, parse(r.stdout).ok])).toEqual([[0, true], [0, true], [0, true]]);
+    expect(answers.map((r) => JSON.stringify(parse(r.stdout)))).toEqual([expect.stringContaining(`"path":"${OPEN}"`), expect.stringContaining(`"path":"${ISSUE}.record.json"`), expect.stringContaining(`"path":"${ISSUE}.record.json"`)]);
+    const unresolved = run("show", "package.json");
+    expect([unresolved.status, unresolved.stdout, unresolved.stderr]).toEqual([2, "", expect.stringMatching(/^fusion-record: package\.json names 2 files/)]);
+  });
+
   it("a missing bundle is exit 3 with the reason on stderr and nothing on stdout", () => {
     const stray = join(tmp, "stray-install", "bin");
     mkdirSync(stray, { recursive: true });

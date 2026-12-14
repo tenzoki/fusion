@@ -15,81 +15,81 @@
 
 [analyst]
   agent-setup.md 4349
-  fusion-workbench-conventions.md 68239
+  fusion-workbench-conventions.md 68248
   critical-stance.md 10384
   design-diagrams.md 5305
-  total 88277
+  total 88286
 
 [code-implementer]
   agent-setup.md 4349
-  fusion-workbench-conventions.md 68239
+  fusion-workbench-conventions.md 68248
   critical-stance.md 10384
-  total 82972
+  total 82981
 
 [consultant]
   agent-setup.md 4349
-  fusion-workbench-conventions.md 68239
+  fusion-workbench-conventions.md 68248
   critical-stance.md 10384
   user-facing-output.md 11020
-  total 93992
+  total 94001
 
 [data-implementer]
   agent-setup.md 4349
-  fusion-workbench-conventions.md 68239
+  fusion-workbench-conventions.md 68248
   critical-stance.md 10384
-  total 82972
+  total 82981
 
 [document-editor]
   agent-setup.md 4349
-  fusion-workbench-conventions.md 68239
+  fusion-workbench-conventions.md 68248
   critical-stance.md 10384
   user-facing-output.md 11020
   project-language.md 5706
-  total 99698
+  total 99707
 
 [implementation-planner]
   agent-setup.md 4349
-  fusion-workbench-conventions.md 68239
+  fusion-workbench-conventions.md 68248
   critical-stance.md 10384
   decision-record-examples.md 4483
   design-diagrams.md 5305
-  total 92760
+  total 92769
 
 [orchestrator]
   agent-setup.md 4349
-  fusion-workbench-conventions.md 68239
+  fusion-workbench-conventions.md 68248
   critical-stance.md 10384
   user-facing-output.md 11020
   decision-record-examples.md 4483
   commit-lock.md 11451
-  total 109926
+  total 109935
 
 [policy-curator]
   agent-setup.md 4349
-  fusion-workbench-conventions.md 68239
+  fusion-workbench-conventions.md 68248
   critical-stance.md 10384
   user-facing-output.md 11020
-  total 93992
+  total 94001
 
 [requirements-designer]
   agent-setup.md 4349
-  fusion-workbench-conventions.md 68239
+  fusion-workbench-conventions.md 68248
   critical-stance.md 10384
   user-facing-output.md 11020
   decision-record-examples.md 4483
   design-diagrams.md 5305
-  total 103780
+  total 103789
 
 [reviewer]
   agent-setup.md 4349
-  fusion-workbench-conventions.md 68239
+  fusion-workbench-conventions.md 68248
   critical-stance.md 10384
   review-contract.md 6801
-  total 89773
+  total 89782
 
 [state-auditor]
   agent-setup.md 4349
-  fusion-workbench-conventions.md 68239
+  fusion-workbench-conventions.md 68248
   critical-stance.md 10384
   decision-record-examples.md 4483
-  total 87455
+  total 87464

@@ -238,7 +238,7 @@ A record here is a pair, its Markdown and the control file the codec writes besi
 **Step 3, the record selection.** The state is the codec's: a package `done` or `dropped` yields its container; under `shared/` an issue or plan `closed`, or a decision `implemented` or `superseded`, yields its narrative. `deferred` and the live states stay (filter 2).
 
 ```bash
-echo '{"op":"list"}' | "$FUSION_PLUGIN_ROOT/bin/fusion-record" | grep -o '"path":"[^"]*","kind":"[a-z]*","id":"[^"]*","status":"[a-z]*","revision":"[^"]*","narrative":{"path":"[^"]*"' | sed -E 's/^"path":"([^"]*)","kind":"([a-z]*)".*"status":"([a-z]*)".*"path":"([^"]*)"$/\2 \3 \1 \4/' | while read -r k s c n; do case "$k $s" in "package done"|"package dropped") echo "$WORKBENCH/${c%/*}" ;; "issue closed"|"plan closed"|"decision implemented"|"decision superseded") case "$n" in shared/*) echo "$WORKBENCH/$n" ;; esac ;; esac; done
+"$FUSION_PLUGIN_ROOT/bin/fusion-record" list | grep -o '"path":"[^"]*","kind":"[a-z]*","id":"[^"]*","status":"[a-z]*","revision":"[^"]*","narrative":{"path":"[^"]*"' | sed -E 's/^"path":"([^"]*)","kind":"([a-z]*)".*"status":"([a-z]*)".*"path":"([^"]*)"$/\2 \3 \1 \4/' | while read -r k s c n; do case "$k $s" in "package done"|"package dropped") echo "$WORKBENCH/${c%/*}" ;; "issue closed"|"plan closed"|"decision implemented"|"decision superseded") case "$n" in shared/*) echo "$WORKBENCH/$n" ;; esac ;; esac; done
 ```
 
 **After Step 4, over `$KEEP`.** `STAMP` and `SLUG` are this run's, as Step 7's roll takes them. The two JSON surfaces of filter 1 are refused by name; a container holding a control file, a control file, or a Markdown file with one beside it goes to the survey; the rest stays in `$KEEP`.

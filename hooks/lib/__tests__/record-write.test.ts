@@ -467,3 +467,17 @@ describe("a succeeded edge, through bin/fusion-write and bin/fusion-work-order",
     });
   }, 4 * CASE_TIMEOUT);
 });
+
+describe("a path flag names its record by narrative, absolute path or basename (hooks/lib/record-path.ts)", () => {
+  it("--record by the narrative and --on by an absolute narrative land at the control path; a basename matched twice sends nothing", () => {
+    withJsonProject((p) => {
+      const a = createPackage(p, "261214-2200-a"), b = createPackage(p, "261214-2201-b");
+      const r = run(p, "transition", ["--record", a.narrative, "--actor", "user", "--to", "paused", "--reason", "r"]);
+      expect([r.o.kind, shown(p, a.path).control.status]).toEqual(["landed", "paused"]);
+      expect(run(p, "set-dependencies", ["--record", "261214-2201-b.md", "--on", `terminal:${p.workbench}/${a.narrative}`, "--actor", "user"]).o.kind).toBe("landed");
+      expect(shown(p, b.path).control.depends_on).toEqual([{ target: expect.objectContaining({ record_id: a.id }), condition: "terminal" }]);
+      const twice = run(p, "claim", ["--record", "package.json", "--actor", "user"]);
+      expect([twice.o.kind, (twice.o as { detail: string }).detail, mutations(twice.sent)]).toEqual(["usage", expect.stringContaining("names 2 files"), []]);
+    });
+  }, CASE_TIMEOUT);
+});

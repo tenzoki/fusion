@@ -179,6 +179,7 @@ import { gate, type Answer, type Ask, type Refusal } from "./record-client.js";
 import { composeRows, logObserved, logResend, repairRetained, type LogEvent, type PriorShow } from "./record-change.js";
 import { utcStamp } from "./orchestrator-events.js";
 import { CONTAINER_ROOT_NAMES } from "./stores.js";
+import { controlPathOf } from "./record-path.js";
 
 export const SUBCOMMANDS = ["claim", "release", "transition", "set-mode", "set-dependencies", "set-resources", "adopt-plan", "attach-evidence", "create", "evidence"] as const;
 export type Sub = (typeof SUBCOMMANDS)[number];
@@ -692,10 +693,34 @@ export function write(c: Call, ask: Ask, now: () => Date = () => new Date()): Ou
   return repair === undefined ? o : { ...o, repair };
 }
 
-function mutate(c: Call, ask: Ask, now: () => Date): Outcome {
-  const gated = admitted(c.workbench, ask);
+/** The path flags as control paths (`./record-path.ts`): a narrative, a project-relative path or a basename names its pair. */
+function resolved(c: Call): Or<Call> {
+  const flags = new Map(c.flags);
+  for (const f of ["--record", "--plan", "--evidence", "--on"]) {
+    const values: string[] = [];
+    for (const v of c.flags.get(f) ?? []) {
+      // A malformed `--on` passes untouched, for fieldsOf's own usage error.
+      const on = f === "--on" ? /^(terminal|succeeded):(.+)$/.exec(v) : null;
+      if (f === "--on" && on === null) {
+        values.push(v);
+        continue;
+      }
+      const r = controlPathOf(c.workbench, on === null ? v : on[2]);
+      if ("error" in r) return usage(`${f}: ${r.error}; nothing was sent`);
+      values.push(on === null ? r.ok : `${on[1]}:${r.ok}`);
+    }
+    if (flags.has(f)) flags.set(f, values);
+  }
+  return { ok: { ...c, flags } };
+}
+
+function mutate(call: Call, ask: Ask, now: () => Date): Outcome {
+  const gated = admitted(call.workbench, ask);
   if ("stop" in gated) return gated.stop;
   const workbenchId = gated.ok;
+  const paths = resolved(call);
+  if ("stop" in paths) return paths.stop;
+  const c = paths.ok;
   const shows: Record<string, Shown> = {};
   const see = (p: string): Or<Shown> => {
     const s = shown(c.workbench, p, ask);

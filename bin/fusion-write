@@ -9,7 +9,11 @@
 # One codec mutation per run, through `hooks/dist/write.js` and the record
 # client, over the workbench found above the working directory. Every
 # subcommand but `create` names its record with `--record`. A control path is
-# workbench-relative, the `path` that `show` and `list` answer. `--actor` is
+# workbench-relative, the `path` that `show` and `list` answer. Each path flag
+# (`--record`, `--plan`, `--evidence`, the path half of `--on`) also takes a
+# narrative path, relative to the workbench or the working directory or
+# absolute, or a storeless basename: `hooks/lib/record-path.ts` resolves it to the control path, and
+# one it cannot resolve, or that matches more than once, is exit 2. `--actor` is
 # who acts, `user` or an agent's name: attribution, never authorisation.
 #
 #   claim             this checkout claims the package

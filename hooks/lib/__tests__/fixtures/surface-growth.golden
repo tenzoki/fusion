@@ -18,15 +18,15 @@
   data-implementer.md 16036
   document-editor.md 13230
   implementation-planner.md 20617
-  orchestrator.md 98663
+  orchestrator.md 98645
   policy-curator.md 79045
   requirements-designer.md 17664
   reviewer.md 13820
   state-auditor.md 21781
-  total 327614
+  total 327596
 
 [skills bytes]
-  archive/SKILL.md 26498
+  archive/SKILL.md 26480
   cadence/SKILL.md 23482
   campaign/SKILL.md 20948
   check/SKILL.md 32403
@@ -43,7 +43,7 @@
   setup/SKILL.md 16345
   wp-order/SKILL.md 5591
   wp/SKILL.md 6337
-  total 247457
+  total 247439
 
 [hook-tests lines]
   agent-dispatch-observation.test.ts 338
@@ -112,7 +112,8 @@
   record-change.test.ts 138
   record-client.test.ts 202
   record-index.test.ts 59
-  record-write.test.ts 469
+  record-short-form-lint.test.ts 16
+  record-write.test.ts 483
   reference-resolution-lint.test.ts 1011
   review-coverage-mandate.test.ts 353
   review-coverage.test.ts 927
@@ -129,4 +130,4 @@
   window-bound.test.ts 24
   work-graph.test.ts 134
   workbench-citation-lint.test.ts 333
-  total 28635
+  total 28665

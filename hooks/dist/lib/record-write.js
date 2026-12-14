@@ -178,6 +178,7 @@ import { gate } from "./record-client.js";
 import { composeRows, logObserved, logResend, repairRetained } from "./record-change.js";
 import { utcStamp } from "./orchestrator-events.js";
 import { CONTAINER_ROOT_NAMES } from "./stores.js";
+import { controlPathOf } from "./record-path.js";
 export const SUBCOMMANDS = ["claim", "release", "transition", "set-mode", "set-dependencies", "set-resources", "adopt-plan", "attach-evidence", "create", "evidence"];
 /** Per kind, the `transition` payload fields the codec admits; nothing else is sent. */
 export const PAYLOAD_FIELDS = {
@@ -691,11 +692,37 @@ export function write(c, ask, now = () => new Date()) {
     const o = mutate(c, ask, now);
     return repair === undefined ? o : { ...o, repair };
 }
-function mutate(c, ask, now) {
-    const gated = admitted(c.workbench, ask);
+/** The path flags as control paths (`./record-path.ts`): a narrative, a project-relative path or a basename names its pair. */
+function resolved(c) {
+    const flags = new Map(c.flags);
+    for (const f of ["--record", "--plan", "--evidence", "--on"]) {
+        const values = [];
+        for (const v of c.flags.get(f) ?? []) {
+            // A malformed `--on` passes untouched, for fieldsOf's own usage error.
+            const on = f === "--on" ? /^(terminal|succeeded):(.+)$/.exec(v) : null;
+            if (f === "--on" && on === null) {
+                values.push(v);
+                continue;
+            }
+            const r = controlPathOf(c.workbench, on === null ? v : on[2]);
+            if ("error" in r)
+                return usage(`${f}: ${r.error}; nothing was sent`);
+            values.push(on === null ? r.ok : `${on[1]}:${r.ok}`);
+        }
+        if (flags.has(f))
+            flags.set(f, values);
+    }
+    return { ok: { ...c, flags } };
+}
+function mutate(call, ask, now) {
+    const gated = admitted(call.workbench, ask);
     if ("stop" in gated)
         return gated.stop;
     const workbenchId = gated.ok;
+    const paths = resolved(call);
+    if ("stop" in paths)
+        return paths.stop;
+    const c = paths.ok;
     const shows = {};
     const see = (p) => {
         const s = shown(c.workbench, p, ask);

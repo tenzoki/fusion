@@ -5,6 +5,13 @@
 # Usage:
 #   fusion-record < request.json
 #   fusion-record --file request.json
+#   fusion-record show <control path, narrative path or storeless basename>
+#   fusion-record list [<scope>]
+#
+# The two positional forms build the request through hooks/dist/record-args.js
+# and send it as stdin would: `show` takes any path lib/record-path.ts
+# resolves to a control path, and a path it cannot resolve, or matches more
+# than once, is exit 2 naming what it found.
 #
 # The request is one JSON object on stdin, or in the file `--file` names; the
 # response is one JSON object on stdout, followed by a newline. The request
@@ -46,8 +53,9 @@
 # Exit codes:
 #   0  a response was written, whatever its `ok`.
 #   2  usage: an unknown argument, `--file` without a path or with an
-#      unreadable one; the reason is on stderr and nothing is on stdout.
-#   3  the codec bundle is missing, so nothing could be asked. Its own code
+#      unreadable one, a `show` path not resolved; the reason is on stderr
+#      and nothing is on stdout.
+#   3  the codec bundle (or, for show and list, hooks/dist) is missing, so nothing could be asked. Its own code
 #      and not 2: a broken install must never be reported as a caller's
 #      mistake. (The bundle exits 3 itself when its inlined schemas do not
 #      compile, the same "nothing could be asked" meaning.)
@@ -79,5 +87,17 @@ if [ -z "${FUSION_WORKBENCH:-}" ]; then
     export FUSION_WORKBENCH="$project_root/fusion-workbench"
   fi
 fi
+
+case "${1:-}" in
+  show|list)
+    args="$here/../hooks/dist/record-args.js"
+    if [ ! -f "$args" ]; then
+      echo "fusion-record: $args is missing — the hooks build is not installed." >&2
+      exit 3
+    fi
+    request="$(node "$args" "$@")" || exit $?
+    exec node "$entry" <<<"$request"
+    ;;
+esac
 
 exec node "$entry" "$@"

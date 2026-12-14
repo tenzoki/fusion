@@ -349,7 +349,7 @@ A decision's `control.state` separates "the answer is recorded" from "the answer
 
 ## Marker globs
 
-**State is never read off a filename.** A new name carries no marker and an old one's letter is history, so no glob over names answers which records are live. Enumerate through the codec: `bin/fusion-record`'s `list`, optionally scoped to a store, answers each pair's `path`, `kind` and `status`, and `show` one record's control data; live means a status outside its kind's `terminal` set in `codec/contract/transitions.json`.
+**State is never read off a filename.** A new name carries no marker and an old one's letter is history, so no glob over names answers which records are live. Enumerate through the codec: `bin/fusion-record list [<store>]` answers each pair's `path`, `kind` and `status`, `show <narrative, control path or basename>` one record's control data; live means a status outside its kind's `terminal` set in `codec/contract/transitions.json`.
 
 **Where an old name is matched** (a citation's wildcard, the legacy reader, `archive/`), the delimiter is an underscore, not brackets. `[` and `]` are shell-glob metacharacters: a bracketed letter inside a glob is a one-character class that matches nothing and, under `bash`, fails *silently*: the count comes back `0` (`HYG-NO-SILENT-FAIL`).  The underscore is inert in glob, regex and `find -name` alike.
 
