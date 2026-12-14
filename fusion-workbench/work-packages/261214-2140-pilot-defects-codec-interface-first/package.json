@@ -1,0 +1,53 @@
+{
+  "schema": "fusion.package/v1",
+  "id": "29affe06-6eb5-4615-a8ba-b938c94b761a",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "domain": "code",
+  "status": "claimed",
+  "claim": {
+    "checkout_id": "114caf11",
+    "person": "Kai Stalmann <ks@qantr.com>",
+    "claimed_at": "2026-12-14T20:40:15Z"
+  },
+  "mode": {
+    "value": "autonomous",
+    "source": {
+      "kind": "user-word",
+      "ref": {
+        "path": "work-packages/261214-2140-pilot-defects-codec-interface-first/261214-2140-pilot-defects-codec-interface-first.md",
+        "sha256": "sha256:8b2fc4dfdb0beb444d33fed34bbcffba592cfd10ec7a160d2dd37de338b18b98",
+        "kind": "other"
+      }
+    }
+  },
+  "origin": {
+    "kind": "user-request",
+    "ref": null
+  },
+  "filed_by": {
+    "actor": "user",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "narrative": {
+    "path": "work-packages/261214-2140-pilot-defects-codec-interface-first/261214-2140-pilot-defects-codec-interface-first.md"
+  },
+  "depends_on": [],
+  "active_documents": [
+    {
+      "ref": {
+        "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+        "record_id": "1dca1b28-bdac-435d-b74a-092f9c21f445"
+      },
+      "role": "plan",
+      "revision": "sha256:b9e337808c331d3e1e060e8ae019bfbe490e08de366b4fb2e412e9ab48a810bc"
+    }
+  ],
+  "references": [],
+  "evidence": [],
+  "outcome": null,
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {}
+}

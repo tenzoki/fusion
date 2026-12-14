@@ -1,0 +1,26 @@
+{
+  "schema": "fusion.record/v1",
+  "id": "f68e70f9-827b-4877-9ecc-26c2f59e2c58",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "kind": "decision",
+  "narrative": {
+    "path": "work-packages/261214-2140-pilot-defects-codec-interface-first/decisions/261214-2148-does-setup-write-ignore-lines-for-per-checkout-state-and-commit-its-own-files.md"
+  },
+  "filed_by": {
+    "actor": "implementation-planner",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "references": [],
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {},
+  "control": {
+    "state": "open",
+    "answer_ref": null,
+    "implementation_ref": null,
+    "superseded_by": null,
+    "deferral": null
+  }
+}
