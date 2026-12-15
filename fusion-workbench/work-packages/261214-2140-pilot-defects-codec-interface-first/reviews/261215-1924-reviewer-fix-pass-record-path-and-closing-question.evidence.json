@@ -1,0 +1,28 @@
+{
+  "schema": "fusion.evidence/v1",
+  "id": "40b3b9dc-d61b-42e8-97df-f1e89cc4eb94",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "subject": {
+    "git_tree": "a00473b9f69a2729f59ef420451dd9d14db8484d",
+    "git_range": null
+  },
+  "brief_revision": "sha256:135162a378f83be430a6fd6a7b3e202a6638a0d889acb1508a663c50b89fd32f",
+  "plan_revision": "sha256:b9e337808c331d3e1e060e8ae019bfbe490e08de366b4fb2e412e9ab48a810bc",
+  "role": {
+    "profile": "reviewer",
+    "version": "13.6.2"
+  },
+  "host": "claude-code",
+  "execution_policy": "claude-guided",
+  "verdict": "accept",
+  "uncertainties": [],
+  "checks": [],
+  "report": {
+    "path": "work-packages/261214-2140-pilot-defects-codec-interface-first/reviews/261215-1924-reviewer-fix-pass-record-path-and-closing-question.md",
+    "sha256": "sha256:dc7a8c98540de9e4a34151106e49a63bb51f4fb1cb819f0e1c0a6fb7a3785272",
+    "kind": "review"
+  },
+  "predecessor": null,
+  "accepted_at": "2026-12-15T18:25:37Z",
+  "extensions": {}
+}
