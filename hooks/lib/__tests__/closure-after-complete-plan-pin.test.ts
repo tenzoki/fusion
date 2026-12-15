@@ -19,6 +19,8 @@ describe("closure follows a complete plan, in one question", () => {
     expect(closing).toContain("The user says when an item is done, or under `autonomous` the field once its plan is complete");
     expect(closing).toContain("the question confirms the Finish alone. Otherwise put **all** remaining clauses in that question");
     expect(closing).toContain("One stop for the Finish and every clause.");
+    expect(closing).toContain("Its last option is *do not finish*. Choosing it declines the Finish: no status write, the item stays claimed, and the log carries one `gate_response` reading `do not finish`.");
+    expect(closing).toContain("A clause marked as not holding does not stop the Finish: the status write goes ahead, and the clause goes into the closure note.");
     expect(closing).toContain("Emit `gate_hit` once with reason `Circle stop conditions` — that exact string");
     expect(closing).toContain("`clause N: not put — answered by **Mode:** autonomous on <container>`");
   });

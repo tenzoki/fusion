@@ -18,12 +18,12 @@
   data-implementer.md 16036
   document-editor.md 13230
   implementation-planner.md 20773
-  orchestrator.md 98834
+  orchestrator.md 98921
   policy-curator.md 79045
   requirements-designer.md 17664
   reviewer.md 13820
   state-auditor.md 21781
-  total 327941
+  total 328028
 
 [skills bytes]
   archive/SKILL.md 26480
@@ -57,7 +57,7 @@
   citation-grammar-boundaries.test.ts 255
   citation-sweep.test.ts 813
   claude-md-weight.test.ts 209
-  closure-after-complete-plan-pin.test.ts 25
+  closure-after-complete-plan-pin.test.ts 27
   commit-message-path.test.ts 401
   committed-dist.test.ts 328
   config.test.ts 950
@@ -81,7 +81,7 @@
   fusion-paths.test.ts 744
   fusion-prose-metric.test.ts 173
   fusion-session-domain.test.ts 142
-  fusion-stores.test.ts 76
+  fusion-stores.test.ts 87
   fusion-tmp.test.ts 377
   fusion-work-order.test.ts 154
   glob-nomatch-lint.test.ts 138
@@ -133,4 +133,4 @@
   window-bound.test.ts 24
   work-graph.test.ts 134
   workbench-citation-lint.test.ts 333
-  total 28741
+  total 28754
