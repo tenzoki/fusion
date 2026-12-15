@@ -12,3 +12,5 @@ Scope: `bin/fusion-record show`, `bin/fusion-write --evidence` and `--record` on
 **Fix direction:** build `controlPathOf` on `stores.ts`. Test control shape with `isControlFile(basename) || basename === CAMPAIGN_RECORD`. Map a narrative to its partner as the inverse of `narrativeOf`: `.record.json`, the container's `package.json`, or the report's evidence record. When more than one `.evidence.json` exists (a correction counter), refuse and name them, as the basename branch already does. Then the resolver has no regex of its own to pin.
 
 **Acceptance:** (a) `record-path.ts` declares no control-file regex or suffix literal of its own (a grep test, or the `fusion-stores.test.ts` pin extended to it); (b) `show <review>.md` with one `.evidence.json` beside it answers that evidence record; with `<stem>.evidence.json` and `<stem>.2.evidence.json` both present, it exits 2 naming both. Both fail at `bf5bf302`.
+
+**Resolved:** fixed in `2aeb3089` (code-implementer, verified by the orchestrator: catalog, codec and hooks suites exit 0).

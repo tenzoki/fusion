@@ -15,3 +15,5 @@ Scope: `bin/fusion-record show`, and every path flag of `bin/fusion-write`.
 **Fix direction:** decide containment on resolved paths. `realpath` the workbench once, and `realpath` the argument (or its deepest existing ancestor, for a control path not yet written) before `relative`. Then refuse every result that lands outside, whichever branch produced it, so both cases above end in the resolver's own exit 2.
 
 **Acceptance:** in `hooks/lib/__tests__/` or `codec/src/__tests__/round-trip-cli.test.ts`, with a fixture workbench reached through a symlinked parent: (a) `show <absolute narrative path through the symlink>` answers `ok:true` at the control path; (b) `show ../outside/package.json` and `show sub/../../outside/x.record.json` exit 2 from the resolver with nothing on stdout. Both fail at `bf5bf302`.
+
+**Resolved:** fixed in `2aeb3089` (code-implementer, verified by the orchestrator: catalog, codec and hooks suites exit 0).

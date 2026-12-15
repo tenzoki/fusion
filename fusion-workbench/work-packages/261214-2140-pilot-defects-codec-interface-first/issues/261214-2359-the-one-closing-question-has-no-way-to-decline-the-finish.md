@@ -17,3 +17,5 @@ The pin `hooks/lib/__tests__/closure-after-complete-plan-pin.test.ts` holds the 
 **Fix direction:** one sentence in step 3. It names the answer's second dimension as an explicit option, for example "a last option, *do not finish*", and states what a marked clause does without the agent judging it. Either the Finish proceeds and the clause goes into the note, or the Finish waits. Which of the two is a user call, if the plan did not already intend one. Keep the `Circle stop conditions` strings byte-identical.
 
 **Acceptance:** the rendered `## Closing a work package` step 3 names the option that declines the Finish and the effect of a clause marked "does not hold" on the status write. The pin test asserts both sentences, and `cd catalog && npm test` and `cd hooks && npm test` exit 0 within the agents growth bound.
+
+**Resolved:** fixed in `62357266`. The question ends with *do not finish*; a clause marked as not holding does not stop the Finish and goes into the closure note (orchestrator ruling under the autonomous mandate). Verified: catalog and hooks suites exit 0.
