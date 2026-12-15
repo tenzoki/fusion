@@ -11,28 +11,51 @@
  * basename. This turns each into the control path, decided on disk, and
  * otherwise refuses naming what it found; it never picks among candidates.
  *
- *   absolute               made workbench-relative; outside the workbench refused
+ *   absolute               made workbench-relative
  *   contains a `/`         workbench-relative when it exists there, else relative
- *                          to `cwd` when that lands inside the workbench, else as given
+ *                          to `cwd` when that exists inside the workbench, else
+ *                          workbench-relative as given
  *   no `/`                 a basename (`_*_` a glob): one workbench-wide lookup,
  *                          a migration's kept originals skipped
  *                          (`rules/fusion-workbench-conventions.md` `## Filename Patterns`)
  *
- * The path that results is then returned as given when it has a control
- * file's shape (the codec answers for it, existing or not), mapped to its
- * pair partner when it is a narrative `<stem>.md` (`<stem>.record.json`
- * beside it, or `package.json` when it is its container's narrative), and
- * refused otherwise.
+ * Containment is decided on physical paths, never on spellings: the workbench
+ * and the argument (or, for a file not yet written, its deepest existing
+ * ancestor) are each resolved through their symlinks first, because
+ * `bin/fusion-workbench-root` prints `pwd -P` while a caller may hold an alias
+ * of the same directory. A result outside the workbench is refused, whichever
+ * branch produced it.
+ *
+ * The control-file grammar is `./stores.ts`'s, not a copy: the path that
+ * results is returned as given when `isControlFile` admits its name or it is a
+ * campaign record (the codec answers for it, existing or not); a narrative is
+ * mapped to the one control file beside it that `narrativeOf` pairs with it
+ * (its record, its container's package file, or the evidence record of the
+ * report it is), several such files are refused naming each, and anything else
+ * is refused.
  */
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } from "node:path";
 import { isMigrationOriginal } from "./citation-corpus.js";
-/** `$defs/record_selector`'s pattern, the control file of a pair. */
-const CONTROL = /(^|\/)(package|campaign|[^/]+\.record|[^/]+\.evidence)\.json$/;
-/** The workbench-relative form of `abs`, or null when it lies outside the workbench. */
+import { CAMPAIGN_RECORD, isControlFile, narrativeOf } from "./stores.js";
+/** `p` with its deepest existing ancestor resolved through symlinks and the missing rest appended. */
+function physical(p) {
+    const missing = [];
+    for (let at = resolve(p);; at = dirname(at)) {
+        try {
+            return join(realpathSync(at), ...missing);
+        }
+        catch {
+            if (dirname(at) === at)
+                return resolve(p);
+            missing.unshift(basename(at));
+        }
+    }
+}
+/** The workbench-relative form of the physical `abs`, or null when it lies outside the physical `workbench`. */
 function inside(workbench, abs) {
     const rel = relative(workbench, abs);
-    return rel === "" || rel.startsWith("..") || isAbsolute(rel) ? null : rel.split(sep).join("/");
+    return rel === "" || rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel) ? null : rel.split(sep).join("/");
 }
 /** Every workbench-relative file whose name matches `name`, `*` a glob, a migration's originals skipped. */
 function lookup(workbench, name) {
@@ -43,34 +66,48 @@ function lookup(workbench, name) {
         .filter((rel) => rel !== null && !isMigrationOriginal(rel))
         .sort();
 }
+/** The control files beside the narrative `rel` that `narrativeOf` pairs with it. */
+function partners(workbench, rel) {
+    const dir = posix.dirname(rel);
+    const abs = join(workbench, dir);
+    if (!existsSync(abs))
+        return [];
+    return readdirSync(abs, { withFileTypes: true })
+        .filter((e) => e.isFile() && isControlFile(e.name) && narrativeOf(posix.join(dir, e.name)) === rel)
+        .map((e) => posix.join(dir, e.name))
+        .sort();
+}
 export function controlPathOf(workbench, arg, cwd = process.cwd()) {
+    const wb = physical(workbench);
     let rel;
     if (isAbsolute(arg)) {
-        const r = inside(workbench, arg);
-        if (r === null)
-            return { error: `${arg} lies outside the workbench ${workbench}` };
-        rel = r;
+        rel = inside(wb, physical(arg));
     }
     else if (arg.includes("/")) {
-        const fromCwd = inside(workbench, resolve(cwd, arg));
-        rel = !existsSync(join(workbench, arg)) && fromCwd !== null && existsSync(join(workbench, fromCwd)) ? fromCwd : arg;
+        const fromWorkbench = inside(wb, physical(join(wb, arg)));
+        const fromCwd = inside(wb, physical(resolve(cwd, arg)));
+        const exists = (r) => r !== null && existsSync(join(wb, r));
+        rel = exists(fromWorkbench) ? fromWorkbench : exists(fromCwd) ? fromCwd : fromWorkbench;
     }
     else {
-        const found = lookup(workbench, arg);
+        const found = lookup(wb, arg);
         if (found.length !== 1)
             return { error: found.length === 0 ? `no file named ${arg} in the workbench` : `${arg} names ${found.length} files, so none is chosen: ${found.join(", ")}` };
         rel = found[0];
     }
-    if (CONTROL.test(rel))
+    if (rel === null)
+        return { error: `${arg} lies outside the workbench ${wb}` };
+    const name = posix.basename(rel);
+    if (isControlFile(name) || name === CAMPAIGN_RECORD)
         return { ok: rel };
     if (!rel.endsWith(".md"))
         return { error: `${rel} is neither a control file nor a narrative (.md)` };
-    const dir = dirname(rel);
-    const stem = basename(rel, ".md");
-    const record = posix.join(dir, `${stem}.record.json`);
-    if (existsSync(join(workbench, record)))
-        return { ok: record };
-    if (basename(dir) === stem && existsSync(join(workbench, dir, "package.json")))
-        return { ok: posix.join(dir, "package.json") };
-    return { error: `${rel} has no control file beside it (${stem}.record.json, or package.json for its container's narrative)` };
+    const found = partners(wb, rel);
+    if (found.length === 1)
+        return { ok: found[0] };
+    return {
+        error: found.length === 0
+            ? `${rel} has no control file beside it (its record, its container's package file, or the evidence record of the report it is)`
+            : `${rel} pairs with ${found.length} control files, so none is chosen: ${found.join(", ")}`,
+    };
 }

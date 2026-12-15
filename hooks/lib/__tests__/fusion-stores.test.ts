@@ -74,3 +74,14 @@ it("holds the codec's control-file names equal to the hooks' plus the campaign r
   expect(() => further("name === NO_SUCH_CONSTANT")).toThrow(/resolves to no string constant/);
   expect(() => further("/x/.test(name)")).toThrow(/neither an equality nor an ending/);
 });
+
+// The record-path resolver asks this module for the grammar and holds none of its own: no JSON name in its code,
+// comments stripped (261214-2359-record-path-copies-the-pair-grammar-and-misses-the-evidence-pair.md).
+it("hooks/lib/record-path.ts carries no control-file name, suffix or pattern of its own", () => {
+  const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  const own = (src: string) => code(src).split("\n").filter((l) => /json/i.test(l));
+  const source = readFileSync(join(pluginRoot, "hooks", "lib", "record-path.ts"), "utf-8");
+  expect(own(source)).toEqual([]);
+  expect(source).toMatch(/import \{[^}]*\bisControlFile\b[^}]*\bnarrativeOf\b[^}]*\} from "\.\/stores\.js";/);
+  expect(own('const CONTROL = /(^|\\/)(package|campaign|[^/]+\\.record|[^/]+\\.evidence)\\.json$/;'), "sensitivity").toHaveLength(1);
+});

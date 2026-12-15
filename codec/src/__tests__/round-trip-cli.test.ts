@@ -59,7 +59,7 @@
 
 import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -291,6 +291,47 @@ describe("the wrapper's own two answers", () => {
     expect(r.status).toBe(3);
     expect(r.stdout).toBe("");
     expect(r.stderr).toMatch(/^fusion-record: .*codec\/dist\/fusion-record\.js is missing/);
+  });
+});
+
+// hooks/lib/record-path.ts, the resolver behind `show <path>`: issues 261214-2359-record-path-decides-workbench-containment-lexically
+// and 261214-2359-record-path-copies-the-pair-grammar-and-misses-the-evidence-pair.
+describe("the show resolver: containment on physical paths, and a report paired with its evidence record", () => {
+  const RECORD_ARGS = resolve(CODEC_DIR, "../hooks/dist/record-args.js");
+  const { FUSION_WORKBENCH: _drop, ...env } = process.env;
+  const run = (...args: string[]) => spawnSync(WRAPPER, args, { cwd: project, encoding: "utf-8", env: { ...env, HOME: tmp } });
+
+  it("an absolute narrative path through a symlinked parent answers at the control path", () => {
+    // The shape of this machine's /projects -> /System/Volumes/Data/Projects, and of macOS's /tmp and /var.
+    const alias = join(tmp, "alias");
+    if (!existsSync(alias)) symlinkSync(project, alias);
+    const r = run("show", join(alias, "fusion-workbench", "work-packages", "260928-1200-parser-fix", "260928-1200-parser-fix.md"));
+    expect(r.status, r.stderr).toBe(0);
+    expect(parse(r.stdout)).toMatchObject({ ok: true, result: { path: OPEN } });
+  });
+
+  it("a relative path that escapes the workbench is the resolver's exit 2, nothing on stdout", () => {
+    mkdirSync(join(tmp, "outside"), { recursive: true });
+    writeFileSync(join(tmp, "outside", "package.json"), "{}\n");
+    for (const arg of ["../outside/package.json", "sub/../../outside/x.record.json"]) {
+      const r = run("show", arg);
+      expect([r.status, r.stdout, r.stderr], arg).toEqual([2, "", expect.stringMatching(/^fusion-record: .* lies outside the workbench /)]);
+    }
+  });
+
+  it("a review report names its one evidence record, and two counters are refused naming both", () => {
+    const wb = join(tmp, "grammar", "fusion-workbench");
+    const reviews = join(wb, "shared", "reviews");
+    mkdirSync(reviews, { recursive: true });
+    for (const f of ["261214-0000-review.md", "261214-0000-review.evidence.json"]) writeFileSync(join(reviews, f), "x\n");
+    const ask = () => spawnSync(process.execPath, [RECORD_ARGS, "show", "261214-0000-review.md"], { cwd: wb, encoding: "utf-8", env: { ...env, HOME: tmp, FUSION_WORKBENCH: wb } });
+    const one = ask();
+    expect([one.status, one.stderr, one.stdout]).toEqual([0, "", `${JSON.stringify({ op: "show", record: { path: "shared/reviews/261214-0000-review.evidence.json" } })}\n`]);
+    writeFileSync(join(reviews, "261214-0000-review.2.evidence.json"), "x\n");
+    const two = ask();
+    expect([two.status, two.stdout]).toEqual([2, ""]);
+    expect(two.stderr).toMatch(/261214-0000-review\.2\.evidence\.json/);
+    expect(two.stderr).toMatch(/261214-0000-review\.evidence\.json/);
   });
 });
 
