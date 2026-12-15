@@ -297,20 +297,25 @@ export type FetchedRef = {
     rel: string;
     /** True when the ref belongs to no remote, so nothing was fetched. */
     local: boolean;
-} | {
+}
+/** `stderr` is git's, on a bounded fetch that failed and nowhere else. */
+ | {
     state: NoRef;
     branch?: string;
     ref?: string;
+    stderr?: string;
 };
 /**
  * Resolve the ref to read, fetch its remote, and name the commit it stands
  * at. `override` is the ref the caller names in place of the branch's
  * upstream; with it no branch is needed, so a detached HEAD and a branch
  * tracking nothing are both readable. `cwd` is inside the working tree and
- * `workbench` is the workbench directory found above it. git's own stderr
- * passes through on a failed fetch. `timeoutMs` kills a fetch that has not
- * finished by then, which is `fetch-failed`; only `watch --report` passes one
- * (`lib/campaign-watch.ts`), and `overview`, `sync` and `answer` fetch unbounded.
+ * `workbench` is the workbench directory found above it. `timeoutMs` kills a
+ * fetch that has not finished by then, which is `fetch-failed`; only `watch
+ * --report` passes one (`lib/campaign-watch.ts`), and `overview`, `sync` and
+ * `answer` fetch unbounded. Unbounded, git's own stderr passes through as it
+ * comes; bounded, a failed fetch returns it as `stderr`, because the watch
+ * tells an outage once over many fetches.
  */
 export declare function fetchRef(cwd: string, workbench: string, override: string | null, timeoutMs?: number): FetchedRef;
 /**
@@ -453,11 +458,13 @@ export interface Ready {
     package: string;
 }
 export declare const readyOf: (lanes: LaneState[]) => Ready[];
-/** The questions and the ready lanes of the workbench at `workbench`, an extract: what `--since` compares against. */
-export declare function steeringAt(workbench: string, ask?: Ask): {
+/** What a steering session acts on at one commit. */
+export interface Steering {
     questions: Question[];
     ready: Ready[];
-} | {
+}
+/** The questions and the ready lanes of the workbench at `workbench`, an extract: what `--since` compares against. */
+export declare function steeringAt(workbench: string, ask?: Ask): Steering | {
     unread: Unread;
 };
 /**
@@ -471,10 +478,7 @@ export declare function steeringSince(at: {
     gitRoot: string;
     head: string;
     rel: string;
-}, sha: string, into: string, ask?: Ask): {
-    questions: Question[];
-    ready: Ready[];
-} | "unknown";
+}, sha: string, into: string, ask?: Ask): Steering | "unknown";
 /** The workbench entries the steering read needs: the manifest and the marker, the two root stores, the shared decisions. */
 export declare const STEERING_ENTRIES: readonly string[];
 /** What the overview extracts: the steering read's entries and the event log. */
@@ -628,14 +632,17 @@ export declare function readOverview(at: {
     bin?: string;
 }): OverviewRead;
 /**
- * The overview with `--since`'s rows: each question whose decision path, and
- * each ready lane whose campaign, lane and package, the read at that commit
- * did not hold. `unknown` counts every row as new and says so in a note.
+ * The one rule of what is new since an older read: each question whose
+ * decision path, and each ready lane whose campaign, lane and package, that
+ * read did not hold. `unknown` counts every row as new; the caller says so in
+ * its `since-unknown` note.
  */
-export declare function withSince(o: Overview, prior: {
-    questions: Question[];
-    ready: Ready[];
-} | "unknown"): Overview;
+export declare function withSince(now: Steering, prior: Steering | "unknown"): {
+    newQuestions: Question[];
+    newReady: Ready[];
+};
+/** The `question=` and `ready=` lines, or under `new-` the `new-question=` and `new-ready=` lines, of the overview and of `watch --report steering`. `rel` is the workbench's path in a commit. */
+export declare function steeringLines(prefix: "" | "new-", rel: string, { questions, ready }: Steering): string[];
 /** Milliseconds as RFC 3339 in UTC at second resolution, the one time format the output carries. */
 export declare function rfc3339(ms: number): string;
 /** The `silent` condition: the lane has a checkout, it holds nothing, and its last push is none or older than the window. */

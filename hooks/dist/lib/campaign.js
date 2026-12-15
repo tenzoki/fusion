@@ -396,10 +396,12 @@ function remoteOf(cwd, ref) {
  * at. `override` is the ref the caller names in place of the branch's
  * upstream; with it no branch is needed, so a detached HEAD and a branch
  * tracking nothing are both readable. `cwd` is inside the working tree and
- * `workbench` is the workbench directory found above it. git's own stderr
- * passes through on a failed fetch. `timeoutMs` kills a fetch that has not
- * finished by then, which is `fetch-failed`; only `watch --report` passes one
- * (`lib/campaign-watch.ts`), and `overview`, `sync` and `answer` fetch unbounded.
+ * `workbench` is the workbench directory found above it. `timeoutMs` kills a
+ * fetch that has not finished by then, which is `fetch-failed`; only `watch
+ * --report` passes one (`lib/campaign-watch.ts`), and `overview`, `sync` and
+ * `answer` fetch unbounded. Unbounded, git's own stderr passes through as it
+ * comes; bounded, a failed fetch returns it as `stderr`, because the watch
+ * tells an outage once over many fetches.
  */
 export function fetchRef(cwd, workbench, override, timeoutMs) {
     if (git(cwd, "rev-parse", "--is-inside-work-tree").stdout.trim() !== "true")
@@ -423,9 +425,14 @@ export function fetchRef(cwd, workbench, override, timeoutMs) {
     }
     if (remote !== null) {
         // Every credential prompt becomes an immediate failure; a slow transfer stays visible and interruptible.
-        const fetched = spawnSync("git", ["fetch", "--quiet", remote], { cwd, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_SSH_COMMAND: "ssh -oBatchMode=yes" }, stdio: ["ignore", "ignore", "inherit"], timeout: timeoutMs });
-        if (fetched.status !== 0)
-            return { state: "fetch-failed", branch, ref };
+        const fetched = spawnSync("git", ["fetch", "--quiet", remote], { cwd, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_SSH_COMMAND: "ssh -oBatchMode=yes" }, encoding: "utf-8", stdio: ["ignore", "ignore", timeoutMs === undefined ? "inherit" : "pipe"], timeout: timeoutMs });
+        if (fetched.status !== 0) {
+            if (timeoutMs === undefined)
+                return { state: "fetch-failed", branch, ref };
+            const { code } = (fetched.error ?? {});
+            const why = code === "ETIMEDOUT" ? `git fetch did not finish within ${timeoutMs / 1000} s and was stopped.\n` : fetched.error === undefined ? "" : `${String(fetched.error)}\n`;
+            return { state: "fetch-failed", branch, ref, stderr: `${fetched.stderr ?? ""}${why}` };
+        }
     }
     // Both sides physical, so a symlinked directory is not read as a workbench outside the repository.
     const gitRoot = realpathSync(mustGit(cwd, "rev-parse", "--show-toplevel").trim());
@@ -1015,19 +1022,22 @@ export function readOverview(at, workbench, cwd, options = {}) {
     return { kind: "overview", overview: { ref: at.ref, head: at.head, rel: at.rel, headTime, campaigns, unreadable, held, lanes, conditions, questions: questionsOf(states, pk), ready: readyOf(states), newQuestions: null, newReady: null, notes } };
 }
 /**
- * The overview with `--since`'s rows: each question whose decision path, and
- * each ready lane whose campaign, lane and package, the read at that commit
- * did not hold. `unknown` counts every row as new and says so in a note.
+ * The one rule of what is new since an older read: each question whose
+ * decision path, and each ready lane whose campaign, lane and package, that
+ * read did not hold. `unknown` counts every row as new; the caller says so in
+ * its `since-unknown` note.
  */
-export function withSince(o, prior) {
+export function withSince(now, prior) {
     const readyKey = (r) => `${r.campaign}\t${r.lane}\t${r.package}`;
     const seen = prior === "unknown" ? { questions: new Set(), ready: new Set() } : { questions: new Set(prior.questions.map((q) => q.path)), ready: new Set(prior.ready.map(readyKey)) };
-    return {
-        ...o,
-        newQuestions: o.questions.filter((q) => !seen.questions.has(q.path)),
-        newReady: o.ready.filter((r) => !seen.ready.has(readyKey(r))),
-        notes: prior === "unknown" ? [...o.notes, ["since-unknown"]] : o.notes,
-    };
+    return { newQuestions: now.questions.filter((q) => !seen.questions.has(q.path)), newReady: now.ready.filter((r) => !seen.ready.has(readyKey(r))) };
+}
+/** The `question=` and `ready=` lines, or under `new-` the `new-question=` and `new-ready=` lines, of the overview and of `watch --report steering`. `rel` is the workbench's path in a commit. */
+export function steeringLines(prefix, rel, { questions, ready }) {
+    return [
+        ...questions.map((q) => `${prefix}question=${[q.campaign, q.lane, q.checkout ?? "-", q.package, q.decision, `${rel}/${q.path}`, q.answer ?? "none"].join("\t")}`),
+        ...ready.map((r) => `${prefix}ready=${[r.campaign, r.lane, r.package].join("\t")}`),
+    ];
 }
 /** Milliseconds as RFC 3339 in UTC at second resolution, the one time format the output carries. */
 export function rfc3339(ms) {
@@ -1072,16 +1082,7 @@ export function renderOverview(o, windowHours, now) {
         out.push(`cross-lane=${[r.hash, r.path, r.committerLane, r.declaringLane].join("\t")}`);
     for (const r of c.unconfirmed)
         out.push(`unconfirmed=${[r.campaign, r.lane, r.checkout, r.revision, time(r.last)].join("\t")}`);
-    const question = (q) => [q.campaign, q.lane, q.checkout ?? "-", q.package, q.decision, `${o.rel}/${q.path}`, q.answer ?? "none"].join("\t");
-    const ready = (r) => [r.campaign, r.lane, r.package].join("\t");
-    for (const q of o.questions)
-        out.push(`question=${question(q)}`);
-    for (const r of o.ready)
-        out.push(`ready=${ready(r)}`);
-    for (const q of o.newQuestions ?? [])
-        out.push(`new-question=${question(q)}`);
-    for (const r of o.newReady ?? [])
-        out.push(`new-ready=${ready(r)}`);
+    out.push(...steeringLines("", o.rel, o), ...steeringLines("new-", o.rel, { questions: o.newQuestions ?? [], ready: o.newReady ?? [] }));
     for (const n of o.notes)
         out.push(`note=${n.join("\t")}`);
     return out.join("\n") + "\n";

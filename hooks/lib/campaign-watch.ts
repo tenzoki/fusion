@@ -54,8 +54,12 @@
  *
  * An outage is told once per session, by a state file
  * `campaign-watch-<session>.state` beside the pid file. Every failed probe
- * writes it or refreshes its mtime; a file older than two intervals is stale
- * and counts as absent. A failed probe with no fresh file writes it, prints
+ * writes it or refreshes its mtime; a file older than two intervals and two
+ * bounds on the remote (below) is stale and counts as absent. The bounds are
+ * in it because between two marks of one watch lie one interval and one
+ * probe, whose `ls-remote` and whose fetch may each take the whole bound: two
+ * intervals alone would make the file stale at every probe of a hanging
+ * remote once the interval is no longer than the probe. A failed probe with no fresh file writes it, prints
  * `failed=` and returns; with a fresh file it stays silent. A success removes
  * the file and prints nothing. So a re-armed watch, a new process, stays
  * silent in the outage its predecessor reported, and a new process, or a
@@ -68,6 +72,8 @@
  * the bound a remote that accepts the connection and never answers would
  * silence a watch that no expiry restarts (issue
  * `261120-2050-campaign-watch-sets-no-timeout-on-ls-remote-so-a-hanging-remote-silences-it.md`).
+ * The stderr of either is held and passed on once, with the `failed=` line
+ * that tells the outage.
  *
  * ## One watch per session and checkout
  *
@@ -81,7 +87,7 @@
 import { spawn } from "node:child_process";
 import { readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { extractAt, fetchRef, mustGit, readCampaignsAt, run, steeringAt, STEERING_ENTRIES, withScratch, withSince, type CampaignAtRef, type Overview, type Question, type Ready } from "./campaign.js";
+import { extractAt, fetchRef, mustGit, readCampaignsAt, run, steeringAt, steeringLines, STEERING_ENTRIES, withScratch, withSince, type CampaignAtRef, type Steering } from "./campaign.js";
 import { laneViewOf, mineOf } from "./campaign-sync.js";
 import { ask as askCodec, type Ask } from "./record-client.js";
 
@@ -216,18 +222,15 @@ const leftRunning = (before: Side, now: Side): CampaignAtRef[] => now.campaigns.
 function steeringRows(rel: string, now: Side & { workbench: string }, before: Side | null, ask: Ask): string[] | null {
   const read = steeringAt(now.workbench, ask);
   if ("unread" in read) return null;
-  let prior: { questions: Question[]; ready: Ready[] } | "unknown" = "unknown";
+  let prior: Steering | "unknown" = "unknown";
   if (before !== null && before.workbench === null) prior = { questions: [], ready: [] };
   else if (before !== null && before.workbench !== null) {
     const old = steeringAt(before.workbench, ask);
     if (!("unread" in old)) prior = old;
   }
-  // `withSince` reads the questions, the ready lanes and the notes of an overview, and is the one rule of what is new.
-  const delta = withSince({ ...read, notes: [] } as unknown as Overview, prior);
-  // The row text is `renderOverview`'s for `new-question=` and `new-ready=`.
+  const { newQuestions, newReady } = withSince(read, prior);
   const rows = [
-    ...(delta.newQuestions ?? []).map((q) => `new-question=${[q.campaign, q.lane, q.checkout ?? "-", q.package, q.decision, `${rel}/${q.path}`, q.answer ?? "none"].join("\t")}`),
-    ...(delta.newReady ?? []).map((r) => `new-ready=${[r.campaign, r.lane, r.package].join("\t")}`),
+    ...steeringLines("new-", rel, { questions: newQuestions, ready: newReady }),
     ...(before === null ? [] : leftRunning(before, now).map((c) => `campaign=${c.id}\t${c.state}`)),
   ];
   return prior === "unknown" && rows.length > 0 ? [...rows, "note=since-unknown"] : rows;
@@ -247,14 +250,17 @@ function laneRows(now: Side & { workbench: string }, before: Side | null, checko
   return !known && rows.length > 0 ? [...rows, "note=since-unknown"] : rows;
 }
 
+/** What a move came to: its rows and the head they were read at, or the state that makes it a failed probe, with the stderr that says why where there is one. */
+export type Moved = { rows: string[]; head: string } | { failed: string; stderr?: string };
+
 /**
  * The rows `mode` reports for the move from `since` to the head one bounded
  * fetch lands on, with that head; or the state that makes the move a failed
  * probe: `fetchRef`'s, or `unread` where the new head did not read.
  */
-export function reportRows(cwd: string, workbench: string, since: string, mode: ReportMode, checkout: string | null, timeoutMs: number = REMOTE_TIMEOUT_MS, ask: Ask = askCodec): { rows: string[]; head: string } | { failed: string } {
+export function reportRows(cwd: string, workbench: string, since: string, mode: ReportMode, checkout: string | null, timeoutMs: number = REMOTE_TIMEOUT_MS, ask: Ask = askCodec): Moved {
   const at = fetchRef(cwd, workbench, null, timeoutMs);
-  if (at.state !== "ok") return { failed: at.state };
+  if (at.state !== "ok") return { failed: at.state, stderr: at.stderr };
   return withScratch(cwd, (scratch) => {
     const now = sideAt(at, at.head, join(scratch, "new"), ask);
     if (typeof now === "string" || now.workbench === null) return { failed: "unread" };
@@ -266,18 +272,18 @@ export function reportRows(cwd: string, workbench: string, since: string, mode: 
   });
 }
 
-/** The per-session outage memory of the header's `## The report mode`, at `file`, stale after two intervals. */
+/** The per-session outage memory of the header's `## The report mode`, at `file`, stale after two intervals and two bounds. */
 export interface Outage {
   fresh: () => boolean;
   mark: (state: string) => void;
   clear: () => void;
 }
 
-export function outageAt(file: string, intervalMs: number): Outage {
+export function outageAt(file: string, intervalMs: number, timeoutMs: number): Outage {
   return {
     fresh: () => {
       try {
-        return Date.now() - statSync(file).mtimeMs < 2 * intervalMs;
+        return Date.now() - statSync(file).mtimeMs < 2 * (intervalMs + timeoutMs);
       } catch {
         return false;
       }
@@ -290,7 +296,7 @@ export function outageAt(file: string, intervalMs: number): Outage {
 
 export interface ReportDeps extends WatchDeps {
   /** `reportRows` from the last head seen. */
-  delta: (since: string) => { rows: string[]; head: string } | { failed: string };
+  delta: (since: string) => Moved;
   outage: Outage;
 }
 
@@ -305,17 +311,18 @@ export async function reportLoop(since: string | null, intervalMs: number, deps:
     // An abbreviated `--since` that the head begins with is the same commit, not a move; without one the first answer is the baseline.
     else if (seen === null || probed.head.startsWith(seen)) seen = probed.head;
     else {
-      let moved: ReturnType<ReportDeps["delta"]>;
+      let moved: Moved;
       try {
         moved = deps.delta(seen);
       } catch (e) {
         // A read of the new head that stopped on an error is a head that did not read: the outage rule tells it, with the error as its stderr line.
         const message = e instanceof Error ? e.message : String(e);
-        moved = { failed: "unread" };
-        stderr = message.endsWith("\n") ? message : `${message}\n`;
+        moved = { failed: "unread", stderr: message.endsWith("\n") ? message : `${message}\n` };
       }
-      if ("failed" in moved) failed = moved.failed;
-      else if (moved.rows.length === 0) seen = moved.head;
+      if ("failed" in moved) {
+        failed = moved.failed;
+        stderr = moved.stderr ?? said;
+      } else if (moved.rows.length === 0) seen = moved.head;
       else {
         deps.outage.clear();
         for (const row of moved.rows) deps.emit(row);

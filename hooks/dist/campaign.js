@@ -259,7 +259,9 @@ function overview(args, lib) {
         const o = lib.readOverview(at, lib.extractAt(at, lib.OVERVIEW_ENTRIES, scratch), cwd);
         if (o.kind === "failed" || args.since === null)
             return o;
-        return { kind: "overview", overview: lib.withSince(o.overview, lib.steeringSince(at, args.since, join(scratch, "since"))) };
+        const prior = lib.steeringSince(at, args.since, join(scratch, "since"));
+        const notes = prior === "unknown" ? [...o.overview.notes, ["since-unknown"]] : o.overview.notes;
+        return { kind: "overview", overview: { ...o.overview, ...lib.withSince(o.overview, prior), notes } };
     });
     if (read.kind === "failed") {
         // The extract is gone by now, so the workbench is named as git names it: the commit and the path in it.
@@ -403,7 +405,7 @@ async function watch(args, lib) {
     return lib.poll.reportLoop(args.since, intervalMs, {
         ...deps,
         delta: (since) => lib.poll.reportRows(cwd, join(root, "fusion-workbench"), since, mode, checkout, timeoutMs),
-        outage: lib.poll.outageAt(lib.poll.stateFileOf(file), intervalMs),
+        outage: lib.poll.outageAt(lib.poll.stateFileOf(file), intervalMs, timeoutMs),
     });
 }
 function main(argv, lib) {

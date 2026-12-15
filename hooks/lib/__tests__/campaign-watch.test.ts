@@ -74,19 +74,20 @@ function world(tag: string): { origin: string; watcher: string; push: () => stri
 interface Watch {
   child: ChildProcess;
   lines: string[];
+  err: string;
 }
 function startWatch(cwd: string, session: string, args: string[] = [], extra: Record<string, string> = {}): Watch {
   const interval = args.includes("--interval") ? [] : ["--interval", "1"];
   const child = spawn(script, ["watch", ...interval, ...args], { cwd, env: env({ FUSION_SESSION_ID: session, ...extra }), stdio: ["ignore", "pipe", "pipe"] });
   live.add(child);
-  const w: Watch = { child, lines: [] };
+  const w: Watch = { child, lines: [], err: "" };
   let buffered = "";
   child.stdout?.on("data", (d: Buffer) => {
     const parts = (buffered + d.toString("utf-8")).split("\n");
     buffered = parts.pop() ?? "";
     w.lines.push(...parts);
   });
-  child.stderr?.resume();
+  child.stderr?.on("data", (d: Buffer) => void (w.err += d.toString("utf-8")));
   return w;
 }
 function stop(child: ChildProcess, signal: NodeJS.Signals): Promise<void> {
@@ -223,9 +224,13 @@ function publish(dir: string, subject: string): string {
   return git(dir, "rev-parse", "HEAD");
 }
 const campaign = (cwd: string, ...args: string[]) => spawnSync(script, args, { cwd, encoding: "utf-8", env: env() });
-const askQ3 = (peer: string): void => placeRecord(join(peer, "fusion-workbench"), "decision-open", `work-packages/${HELD}/decisions/${Q3}`, "open");
+/** Q3 asked and pushed from `peer`; the pushed head. */
+function askQ3(peer: string): string {
+  placeRecord(join(peer, "fusion-workbench"), "decision-open", `work-packages/${HELD}/decisions/${Q3}`, "open");
+  return publish(peer, "a question");
+}
 const newQ3 = `new-question=${ID}\tlane-1\t${A}\t${HELD}\t${Q3}\tfusion-workbench/work-packages/${HELD}/decisions/${Q3}\tnone`;
-const exited = (w: Watch): Promise<void> => until("the exit", () => w.child.exitCode !== null, 60_000);
+const exited = (w: Watch): Promise<Watch> => until("the exit", () => w.child.exitCode !== null, 60_000).then(() => w);
 /** The watch has had time to probe, and to read the move to `head` in `cwd` once its fetch landed it, and has printed nothing and not exited. */
 async function quiet(w: Watch, cwd?: string, head?: string): Promise<void> {
   if (cwd !== undefined) await until("the watch's fetch", () => git(cwd, "rev-parse", "origin/main") === head, 30_000);
@@ -236,13 +241,11 @@ const report = (cwd: string, session: string, mode: string, since: string, ...mo
 
 describe("bin/fusion-campaign watch --report: a wake only with a row to act on, an outage told once per session", () => {
   it("steering: a new question and an ended campaign each print their row and head= and exit; a push carrying neither, its own included, prints nothing", async () => {
-    const clone = campaignWorld("steer");
-    const [peer, steer] = [clone(A), clone(C)];
+    const [peer, steer] = [A, C].map(campaignWorld("steer"));
     const w = report(steer, "sid-steer", "steering", git(steer, "rev-parse", "HEAD"));
     writeFileSync(join(steer, "e.txt"), "E\n");
     await quiet(w, steer, publish(steer, "the steering checkout's own push"));
-    askQ3(peer);
-    const asked = publish(peer, "a question");
+    const asked = askQ3(peer);
     await exited(w);
     expect([w.lines, w.child.exitCode]).toEqual([[newQ3, `head=${asked}`], 0]);
     git(steer, "pull", "-q");
@@ -254,8 +257,7 @@ describe("bin/fusion-campaign watch --report: a wake only with a row to act on, 
   }, CASE_TIMEOUT * 6);
 
   it("lane: an answer to this checkout's question and a pause each print and exit; an answer to another checkout's prints nothing", async () => {
-    const clone = campaignWorld("lane");
-    const [peer, steer] = [clone(A), clone(C)];
+    const [peer, steer] = [A, C].map(campaignWorld("lane"));
     const w = report(peer, "sid-lane", "lane", git(peer, "rev-parse", "HEAD"));
     expect(campaign(steer, "answer", "--question", Q2, "--option", "yes").status).toBe(0);
     await quiet(w, peer, publish(steer, "the answer to B"));
@@ -277,18 +279,16 @@ describe("bin/fusion-campaign watch --report: a wake only with a row to act on, 
     const state = pidFile("sid-out").replace(/\.pid$/, ".state");
     const arm = (session: string): Watch => report(watcher, session, "steering", since, "--interval", "2");
     renameSync(origin, `${origin}.gone`);
-    const first = arm("sid-out");
-    await exited(first);
+    const first = await exited(arm("sid-out"));
     const second = arm("sid-out");
     await quiet(second);
-    const other = arm("sid-out-2");
-    await exited(other);
+    const other = await exited(arm("sid-out-2"));
     expect([first.lines, other.lines]).toEqual([["failed=fetch-failed"], ["failed=fetch-failed"]]);
     await stop(second.child, "SIGTERM");
-    const old = new Date(Date.now() - 10_000);
+    // Past two intervals and two 60 s bounds.
+    const old = new Date(Date.now() - 600_000);
     utimesSync(state, old, old);
-    const stale = arm("sid-out");
-    await exited(stale);
+    const stale = await exited(arm("sid-out"));
     expect(stale.lines).toEqual(["failed=fetch-failed"]);
     const last = arm("sid-out");
     await until("the claim", () => holds("sid-out", last.child));
@@ -297,48 +297,48 @@ describe("bin/fusion-campaign watch --report: a wake only with a row to act on, 
     await quiet(last);
   }, CASE_TIMEOUT * 4);
 
-  it("a move whose fetch fails keeps the last head, prints failed= once, and reports the question it carried after the recovery", async () => {
-    const clone = campaignWorld("delta");
-    const [peer, steer] = [clone(A), clone(C)];
+  it("a move whose fetch fails keeps the last head, prints failed= and git's stderr once, and reports the question it carried after the recovery", async () => {
+    const [peer, steer] = [A, C].map(campaignWorld("delta"));
     const since = git(steer, "rev-parse", "HEAD");
     // ls-remote and the upstream still resolve; the fetch also asks for a branch the remote does not have, and fails.
     git(steer, "config", "--add", "remote.origin.fetch", "refs/heads/absent:refs/remotes/origin/absent");
-    askQ3(peer);
-    const asked = publish(peer, "a question");
-    const first = report(steer, "sid-delta", "steering", since, "--interval", "2");
-    await exited(first);
-    expect(first.lines).toEqual(["failed=fetch-failed"]);
+    const asked = askQ3(peer);
+    const first = await exited(report(steer, "sid-delta", "steering", since, "--interval", "2"));
+    expect([first.lines, first.err.includes("refs/heads/absent")]).toEqual([["failed=fetch-failed"], true]);
     const second = report(steer, "sid-delta", "steering", since, "--interval", "2");
     await quiet(second);
+    expect(second.err).not.toContain("refs/heads/absent");
     git(steer, "config", "--unset", "remote.origin.fetch", "absent");
     await exited(second);
     expect(second.lines).toEqual([newQ3, `head=${asked}`]);
   }, CASE_TIMEOUT * 4);
 
   it("a move whose extraction throws is failed=unread with the error on stderr, and its question is reported after a restart from the same --since", async () => {
-    const clone = campaignWorld("throw");
-    const [peer, steer] = [clone(A), clone(C)];
+    const [peer, steer] = [A, C].map(campaignWorld("throw"));
     const since = git(steer, "rev-parse", "HEAD");
     const shim = scratch("throw-shim");
     writeFileSync(join(shim, "tar"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
-    askQ3(peer);
-    const asked = publish(peer, "a question");
-    const first = startWatch(steer, "sid-throw", ["--report", "steering", "--since", since], { PATH: `${shim}:${base.PATH ?? ""}` });
-    let err = "";
-    first.child.stderr?.on("data", (d: Buffer) => void (err += d.toString("utf-8")));
-    await exited(first);
-    expect([first.lines, first.child.exitCode, err.includes("tar")]).toEqual([["failed=unread"], 0, true]);
-    const second = report(steer, "sid-throw", "steering", since);
-    await exited(second);
+    const asked = askQ3(peer);
+    const first = await exited(startWatch(steer, "sid-throw", ["--report", "steering", "--since", since], { PATH: `${shim}:${base.PATH ?? ""}` }));
+    expect([first.lines, first.child.exitCode, first.err.includes("tar")]).toEqual([["failed=unread"], 0, true]);
+    const second = await exited(report(steer, "sid-throw", "steering", since));
     expect(second.lines).toEqual([newQ3, `head=${asked}`]);
   }, CASE_TIMEOUT * 4);
 
-  it("a remote that accepts the connection and never answers is failed=fetch-failed within the bound", async () => {
-    const { watcher } = world("hang");
-    git(watcher, "config", "remote.origin.uploadpack", "sleep 20;:");
-    const began = Date.now();
-    const w = startWatch(watcher, "sid-hang", ["--report", "steering"], { FUSION_CAMPAIGN_TIMEOUT: "2" });
-    await exited(w);
-    expect([w.lines, Date.now() - began < 10_000]).toEqual([["failed=fetch-failed"], true]);
-  }, CASE_TIMEOUT);
+  it("a remote call that never answers is failed=fetch-failed within the bound, the fetch as the ls-remote, and once over successive probes at an interval shorter than the bound", async () => {
+    const { watcher, push } = world("hang");
+    const since = git(watcher, "rev-parse", "HEAD");
+    push();
+    // The first connection, the first watch's ls-remote, is served; its fetch and every later call hang.
+    const serve = join(scratch("serve"), "serve");
+    writeFileSync(serve, '#!/bin/sh\n[ -e "$0.served" ] && exec sleep 20\n: > "$0.served"\nexec git-upload-pack "$@"\n', { mode: 0o755 });
+    git(watcher, "config", "remote.origin.uploadpack", serve);
+    const arm = (session: string): Watch => startWatch(watcher, session, ["--report", "steering", "--since", since], { FUSION_CAMPAIGN_TIMEOUT: "3" });
+    for (const [session, said] of [["sid-hang-fetch", "git fetch did not finish"], ["sid-hang", "git ls-remote did not answer"]]) {
+      const began = Date.now();
+      const w = await exited(arm(session));
+      expect([w.lines, w.err.includes(said), Date.now() - began < 12_000]).toEqual([["failed=fetch-failed"], true, true]);
+    }
+    await quiet(arm("sid-hang")); // two more probes of the same outage, each 3 s
+  }, CASE_TIMEOUT * 2);
 });

@@ -54,8 +54,12 @@
  *
  * An outage is told once per session, by a state file
  * `campaign-watch-<session>.state` beside the pid file. Every failed probe
- * writes it or refreshes its mtime; a file older than two intervals is stale
- * and counts as absent. A failed probe with no fresh file writes it, prints
+ * writes it or refreshes its mtime; a file older than two intervals and two
+ * bounds on the remote (below) is stale and counts as absent. The bounds are
+ * in it because between two marks of one watch lie one interval and one
+ * probe, whose `ls-remote` and whose fetch may each take the whole bound: two
+ * intervals alone would make the file stale at every probe of a hanging
+ * remote once the interval is no longer than the probe. A failed probe with no fresh file writes it, prints
  * `failed=` and returns; with a fresh file it stays silent. A success removes
  * the file and prints nothing. So a re-armed watch, a new process, stays
  * silent in the outage its predecessor reported, and a new process, or a
@@ -68,6 +72,8 @@
  * the bound a remote that accepts the connection and never answers would
  * silence a watch that no expiry restarts (issue
  * `261120-2050-campaign-watch-sets-no-timeout-on-ls-remote-so-a-hanging-remote-silences-it.md`).
+ * The stderr of either is held and passed on once, with the `failed=` line
+ * that tells the outage.
  *
  * ## One watch per session and checkout
  *
@@ -113,32 +119,30 @@ export interface WatchDeps {
 /** The poll. `since` is a full or abbreviated hash the caller last read, or null for "the first answer is the baseline". */
 export declare function watchLoop(since: string | null, intervalMs: number, deps: WatchDeps): Promise<never>;
 export type ReportMode = "steering" | "lane";
+/** What a move came to: its rows and the head they were read at, or the state that makes it a failed probe, with the stderr that says why where there is one. */
+export type Moved = {
+    rows: string[];
+    head: string;
+} | {
+    failed: string;
+    stderr?: string;
+};
 /**
  * The rows `mode` reports for the move from `since` to the head one bounded
  * fetch lands on, with that head; or the state that makes the move a failed
  * probe: `fetchRef`'s, or `unread` where the new head did not read.
  */
-export declare function reportRows(cwd: string, workbench: string, since: string, mode: ReportMode, checkout: string | null, timeoutMs?: number, ask?: Ask): {
-    rows: string[];
-    head: string;
-} | {
-    failed: string;
-};
-/** The per-session outage memory of the header's `## The report mode`, at `file`, stale after two intervals. */
+export declare function reportRows(cwd: string, workbench: string, since: string, mode: ReportMode, checkout: string | null, timeoutMs?: number, ask?: Ask): Moved;
+/** The per-session outage memory of the header's `## The report mode`, at `file`, stale after two intervals and two bounds. */
 export interface Outage {
     fresh: () => boolean;
     mark: (state: string) => void;
     clear: () => void;
 }
-export declare function outageAt(file: string, intervalMs: number): Outage;
+export declare function outageAt(file: string, intervalMs: number, timeoutMs: number): Outage;
 export interface ReportDeps extends WatchDeps {
     /** `reportRows` from the last head seen. */
-    delta: (since: string) => {
-        rows: string[];
-        head: string;
-    } | {
-        failed: string;
-    };
+    delta: (since: string) => Moved;
     outage: Outage;
 }
 /** The report mode's poll: returns 0 after printing rows and `head=`, or the first `failed=` of an outage this session was not told of. */

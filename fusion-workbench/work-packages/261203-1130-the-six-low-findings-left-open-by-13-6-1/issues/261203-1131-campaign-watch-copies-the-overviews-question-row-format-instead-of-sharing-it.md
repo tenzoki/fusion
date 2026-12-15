@@ -13,3 +13,5 @@
 **Evidence:** `hooks/lib/campaign-watch.ts:226-230`; `hooks/lib/campaign.ts:1274-1279` (`renderOverview`'s `question` and `ready` formatters) and `:1229` (`withSince(o: Overview, …)`).
 
 **Acceptance:** one exported formatter for the two rows, used by `renderOverview` and `steeringRows`, and a `withSince` over the questions and ready lanes alone, so the cast goes. The existing campaign tests pass unchanged.
+---
+Resolved: 2026-12-15 by code-implementer. `steeringLines` in `hooks/lib/campaign.ts` is the one formatter of the question and ready rows, used by `renderOverview` and by `steeringRows` in `hooks/lib/campaign-watch.ts`. `withSince` takes and returns the questions and ready lanes alone (`Steering`), so the cast is gone; `overview` in `hooks/campaign.ts` adds the `since-unknown` note itself. The existing row assertions pass unchanged.

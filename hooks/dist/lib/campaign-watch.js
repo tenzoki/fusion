@@ -54,8 +54,12 @@
  *
  * An outage is told once per session, by a state file
  * `campaign-watch-<session>.state` beside the pid file. Every failed probe
- * writes it or refreshes its mtime; a file older than two intervals is stale
- * and counts as absent. A failed probe with no fresh file writes it, prints
+ * writes it or refreshes its mtime; a file older than two intervals and two
+ * bounds on the remote (below) is stale and counts as absent. The bounds are
+ * in it because between two marks of one watch lie one interval and one
+ * probe, whose `ls-remote` and whose fetch may each take the whole bound: two
+ * intervals alone would make the file stale at every probe of a hanging
+ * remote once the interval is no longer than the probe. A failed probe with no fresh file writes it, prints
  * `failed=` and returns; with a fresh file it stays silent. A success removes
  * the file and prints nothing. So a re-armed watch, a new process, stays
  * silent in the outage its predecessor reported, and a new process, or a
@@ -68,6 +72,8 @@
  * the bound a remote that accepts the connection and never answers would
  * silence a watch that no expiry restarts (issue
  * `261120-2050-campaign-watch-sets-no-timeout-on-ls-remote-so-a-hanging-remote-silences-it.md`).
+ * The stderr of either is held and passed on once, with the `failed=` line
+ * that tells the outage.
  *
  * ## One watch per session and checkout
  *
@@ -80,7 +86,7 @@
 import { spawn } from "node:child_process";
 import { readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { extractAt, fetchRef, mustGit, readCampaignsAt, run, steeringAt, STEERING_ENTRIES, withScratch, withSince } from "./campaign.js";
+import { extractAt, fetchRef, mustGit, readCampaignsAt, run, steeringAt, steeringLines, STEERING_ENTRIES, withScratch, withSince } from "./campaign.js";
 import { laneViewOf, mineOf } from "./campaign-sync.js";
 import { ask as askCodec } from "./record-client.js";
 /** How long one `ls-remote` or the report mode's fetch may take before it is killed and counts as `fetch-failed`. */
@@ -201,12 +207,9 @@ function steeringRows(rel, now, before, ask) {
         if (!("unread" in old))
             prior = old;
     }
-    // `withSince` reads the questions, the ready lanes and the notes of an overview, and is the one rule of what is new.
-    const delta = withSince({ ...read, notes: [] }, prior);
-    // The row text is `renderOverview`'s for `new-question=` and `new-ready=`.
+    const { newQuestions, newReady } = withSince(read, prior);
     const rows = [
-        ...(delta.newQuestions ?? []).map((q) => `new-question=${[q.campaign, q.lane, q.checkout ?? "-", q.package, q.decision, `${rel}/${q.path}`, q.answer ?? "none"].join("\t")}`),
-        ...(delta.newReady ?? []).map((r) => `new-ready=${[r.campaign, r.lane, r.package].join("\t")}`),
+        ...steeringLines("new-", rel, { questions: newQuestions, ready: newReady }),
         ...(before === null ? [] : leftRunning(before, now).map((c) => `campaign=${c.id}\t${c.state}`)),
     ];
     return prior === "unknown" && rows.length > 0 ? [...rows, "note=since-unknown"] : rows;
@@ -235,7 +238,7 @@ function laneRows(now, before, checkout, ask) {
 export function reportRows(cwd, workbench, since, mode, checkout, timeoutMs = REMOTE_TIMEOUT_MS, ask = askCodec) {
     const at = fetchRef(cwd, workbench, null, timeoutMs);
     if (at.state !== "ok")
-        return { failed: at.state };
+        return { failed: at.state, stderr: at.stderr };
     return withScratch(cwd, (scratch) => {
         const now = sideAt(at, at.head, join(scratch, "new"), ask);
         if (typeof now === "string" || now.workbench === null)
@@ -247,11 +250,11 @@ export function reportRows(cwd, workbench, since, mode, checkout, timeoutMs = RE
         return rows === null ? { failed: "unread" } : { rows, head: at.head };
     });
 }
-export function outageAt(file, intervalMs) {
+export function outageAt(file, intervalMs, timeoutMs) {
     return {
         fresh: () => {
             try {
-                return Date.now() - statSync(file).mtimeMs < 2 * intervalMs;
+                return Date.now() - statSync(file).mtimeMs < 2 * (intervalMs + timeoutMs);
             }
             catch {
                 return false;
@@ -282,11 +285,12 @@ export async function reportLoop(since, intervalMs, deps) {
             catch (e) {
                 // A read of the new head that stopped on an error is a head that did not read: the outage rule tells it, with the error as its stderr line.
                 const message = e instanceof Error ? e.message : String(e);
-                moved = { failed: "unread" };
-                stderr = message.endsWith("\n") ? message : `${message}\n`;
+                moved = { failed: "unread", stderr: message.endsWith("\n") ? message : `${message}\n` };
             }
-            if ("failed" in moved)
+            if ("failed" in moved) {
                 failed = moved.failed;
+                stderr = moved.stderr ?? said;
+            }
             else if (moved.rows.length === 0)
                 seen = moved.head;
             else {
