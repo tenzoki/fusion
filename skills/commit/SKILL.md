@@ -67,16 +67,15 @@ When the user invokes `/fusion:commit`, help them commit their changes with a we
    - Display the proposed commit message
    - Ask user to confirm, edit, or cancel
 
-Steps 6 and 7 are headed sections rather than items of the list above. Step 6
-has to show a here-document at column 0, and a column-0 block ends the list it
-sits in — so the list ends at step 5 and the last two steps carry their own
-headings. The procedure is still seven steps in order.
+Steps 6 and 7 are headed sections, not items of the list above: step 6 shows a
+here-document at column 0, which would end it. The procedure is still
+seven steps in order.
 
 ### 6. Stage and commit as one held pair
 
 Write the confirmed message to a scratch file, then run stage and commit as a
 single command under the project's commit lock — it serialises access to the
-shared git index against any parallel session's agents
+shared git index against any parallel session
 (`rules/commit-lock.md` `## Commit lock`; the `with` form acquires,
 runs, and releases on any exit). The pair must be held together: the lock only
 defends against commit absorption if no path is staged outside it.
@@ -96,25 +95,27 @@ Write the scratch file with a **quoted** heredoc delimiter, so the shell expands
 nothing in the message — a body written under a bare `<<EOF` still substitutes
 `$var` and runs backtick commands.
 
-The block below sits at column 0 deliberately, and a copy of it must too. A
+The block below sits at column 0 deliberately, and every copy must too. A
 here-document opened with `<<` ends only at a terminator that is the whole
 line, at column 0, with nothing before it — `<<-` strips leading **tabs**
-only, never spaces, so there is no operator that rescues an indented copy.
+only, never spaces, so no operator rescues an indented copy.
 An indented terminator is never matched and the heredoc runs to EOF; an
 indented body line puts those same leading spaces on that line of the commit
 message, subject line included.
 
 ```bash
-cat > <msg-file> <<'FUSION_MSG_EOF'
+cat > '<msg-file>' <<'FUSION_MSG_EOF'
 <the confirmed message, verbatim>
 FUSION_MSG_EOF
 ```
 
 The message reaches `git` only as `-F <msg-file>`. It is never an argument on a
-command line, so apostrophes in it cannot end a quoted string.
+command line, so apostrophes in it cannot end a quoted string. The message
+file and each path are single-quoted arguments of their own: on a path holding
+a `'`, stop and ask the user.
 
 ```bash
-"$FUSION_PLUGIN_ROOT/bin/fusion-commit-lock" with commit -- bash -c 'git add <absolute-path> <absolute-path> && git commit -F <msg-file>'
+"$FUSION_PLUGIN_ROOT/bin/fusion-commit-lock" with commit -- bash -c 'git add -- "$@" && git commit -F "$0"' '<msg-file>' '<absolute-path>' '<absolute-path>'
 ```
 
 **Write the staging paths absolute.** `with` `cd`s to the workbench root — the
@@ -127,7 +128,7 @@ Only when there is nothing to stage (everything to commit was already staged
 before the workflow started) does the bare form apply:
 
 ```bash
-"$FUSION_PLUGIN_ROOT/bin/fusion-commit-lock" with commit -- git commit -F <msg-file>
+"$FUSION_PLUGIN_ROOT/bin/fusion-commit-lock" with commit -- git commit -F '<msg-file>'
 ```
 
 **Then commit the event log alone.** The commit just landed appended a `commit`
