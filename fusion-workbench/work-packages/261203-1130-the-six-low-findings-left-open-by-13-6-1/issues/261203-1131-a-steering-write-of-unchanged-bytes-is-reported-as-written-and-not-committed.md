@@ -18,3 +18,6 @@ When a write leaves its file byte-identical, `git commit -F <file> -- <path>` ex
 - Reachable: `lanes` from a proposal equal to the stored lanes, measured by the analyst. It also follows an earlier act whose push was rejected and that the user re-runs.
 
 **Acceptance:** Step 6 separates "nothing to commit" from a failed commit. One way is to test `git diff --quiet HEAD -- <paths>` first and go straight to `sync`. Another is to treat exit 1 with an empty stderr as nothing to commit. Either way, the case reaches `sync` and is not reported as a failure. The text stays within its ceiling.
+
+---
+Resolved: 2026-12-16 by code-implementer, commit 04cd43fe. The commit route of `skills/campaign/SKILL.md` Step 6 tests the staged state of its own paths after `git add`: unchanged bytes print `unchanged`, exit 0 and go on to `sync`, and a new file is still committed. The sentence about what to say after `unchanged` is too strict for a repeated act whose push was rejected; that is issue `261216-2235-the-unchanged-branch-forbids-saying-that-an-earlier-act-is-still-unpushed.md`.

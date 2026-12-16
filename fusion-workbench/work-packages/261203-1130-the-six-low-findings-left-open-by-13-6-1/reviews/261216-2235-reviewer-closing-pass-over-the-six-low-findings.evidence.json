@@ -1,0 +1,28 @@
+{
+  "schema": "fusion.evidence/v1",
+  "id": "9c269d4f-15de-4c79-a375-8b02ef273466",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "subject": {
+    "git_tree": "303e15f9786b97770bb117d5c075620807860bf3",
+    "git_range": null
+  },
+  "brief_revision": "sha256:339175d3be5b5c14ed7c1e368675eb3f78771c2ba451e801abb7f8f091b773cf",
+  "plan_revision": null,
+  "role": {
+    "profile": "reviewer",
+    "version": "13.6.2"
+  },
+  "host": "claude-code",
+  "execution_policy": "claude-guided",
+  "verdict": "accept",
+  "uncertainties": [],
+  "checks": [],
+  "report": {
+    "path": "work-packages/261203-1130-the-six-low-findings-left-open-by-13-6-1/reviews/261216-2235-reviewer-closing-pass-over-the-six-low-findings.md",
+    "sha256": "sha256:4ca683839ef1e1ee6e8e9f73e814c5f926362abb8543ed0d2b0edee2a3eb5a23",
+    "kind": "review"
+  },
+  "predecessor": null,
+  "accepted_at": "2026-12-16T21:35:49Z",
+  "extensions": {}
+}

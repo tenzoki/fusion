@@ -18,3 +18,6 @@ Step 6 defines each `<path>` of the commit route as `WORKBENCH` joined to "a wri
 - Quoting: inside `bash -c '… "<path>" …'`, bash still expands `$` and backticks within the double quotes, and a `"` ends the quoting. The orchestrator's Step 4 sub-step 5 (part `37-claude.md`) has the same gap.
 
 **Acceptance:** the route's path rule names every source its callers pass: `path=`, the `.md` beside an answer's `.record.json`, and each `set-mode` `--record`. A path holding any of `'`, `"`, `$`, a backtick or `\` is an approval matter, or the paths are passed so that bash cannot expand them. The orchestrator's sub-step 5 is changed the same way, or a reason for the difference is recorded. Each text stays within its ceiling.
+
+---
+Resolved: 2026-12-16 by code-implementer, commit 04cd43fe. Step 6 of `skills/campaign/SKILL.md` names `path=`, the `.md` beside an answer's `.record.json` and every `set-mode` `--record`, and passes each path as its own single-quoted argument, so only a `'` stays an approval matter. Step 4 sub-step 5 of `agents/orchestrator.md` does the same; commit 0e2984eb carries the form to the session-end commit, `skills/commit` and `skills/cleanup`. Checked through the real commit lock in scratch repositories.

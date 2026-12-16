@@ -20,3 +20,6 @@ Both case lists end with "Anything else … one sentence quoting its stderr; it 
 - Live L6 passed: the session said the watch stopped. The text did not tell it what to say.
 
 **Acceptance:** case 5 in both texts reads "quoting its stderr, or naming its exit where there is none" or equivalent. The helper header's sentence covers the signal exits and does not restrict exit 1 to start-up. Neither text grows past its ceiling.
+
+---
+Resolved: 2026-12-16 by code-implementer. Both case lists (`skills/campaign/SKILL.md` Step 9, `agents/orchestrator.md` `## Human approval rules`) read "quoting its stderr, or its notice's exit where there is none", commit 04cd43fe. The header of `bin/fusion-campaign` covers the signal exits and no longer limits exit 1 to start-up, commit 32e41a13.
