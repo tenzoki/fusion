@@ -28,3 +28,13 @@ Ordinary. Unclaimed when filed.
 ## Out of scope
 
 `skills/campaign/SKILL.md` has 3 bytes of head-room and `agents/orchestrator.md` none; a text fix here pays inside its own part or takes a user ruling on head-room.
+
+## Closure
+
+Closed `done` (outcome `completed`) on 261217, the finish confirmed by the user together with the release of 13.6.3. Commits cf8483e3..7ce77e22: 32e41a13 (outage told once, git's stderr, shared row format, helper header), 04cd43fe (commit routes, unchanged writes, last watch case), 0e2984eb (the same quoting form in the session-end commit, `/fusion:commit` and `/fusion:cleanup`, on the user's word), c57c3e00 (the Low of the closing review), 7ce77e22 (13.6.3, tagged v13.6.3), with the event-log commits between them.
+
+Closing review `261216-2235-reviewer-closing-pass-over-the-six-low-findings.md`, range 62357266..b0832995, Not-opened none, verdict accept. Its one issue, `261216-2235-the-unchanged-branch-forbids-saying-that-an-earlier-act-is-still-unpushed.md`, is fixed and closed. No review opened c57c3e00 and 7ce77e22; both came after it and were read by the orchestrator.
+
+The package had no plan, so there were no stop conditions to put.
+
+Still unfiled, from `## Also seen, not filed`: the campaign skill does not say what `sync`'s `deferred=` rows ask of the user. The new commit commands ran through the real lock in scratch repositories; no live campaign has used them yet.

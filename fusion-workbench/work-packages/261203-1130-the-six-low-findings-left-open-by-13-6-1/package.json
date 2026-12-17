@@ -3,7 +3,7 @@
   "id": "cbc6b30f-7f19-41a3-8a7c-e595b0421024",
   "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
   "domain": "code",
-  "status": "claimed",
+  "status": "done",
   "claim": {
     "checkout_id": "114caf11",
     "person": "Kai Stalmann <ks@qantr.com>",
@@ -28,7 +28,20 @@
   "active_documents": [],
   "references": [],
   "evidence": [],
-  "outcome": null,
+  "outcome": {
+    "class": "completed",
+    "reason": "All six Low findings fixed (32e41a13, 04cd43fe), the same quoting form carried to three more commit commands (0e2984eb), the one Low of the closing review fixed (c57c3e00), shipped in 13.6.3 (7ce77e22, tag v13.6.3).",
+    "evidence": [
+      {
+        "ref": {
+          "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+          "record_id": "9c269d4f-15de-4c79-a375-8b02ef273466",
+          "revision": "sha256:cf7d17df2be690675699dbacbd024a80ea44bc1bded154d799c8ff62970a4df2"
+        },
+        "policy": "claude-guided"
+      }
+    ]
+  },
   "provenance": {
     "source": "created",
     "legacy_fields": {}
