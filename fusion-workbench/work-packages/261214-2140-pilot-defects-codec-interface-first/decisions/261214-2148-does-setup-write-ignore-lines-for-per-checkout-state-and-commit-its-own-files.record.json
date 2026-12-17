@@ -17,8 +17,8 @@
   },
   "extensions": {},
   "control": {
-    "state": "open",
-    "answer_ref": null,
+    "state": "answered",
+    "answer_ref": "261214-2148-does-setup-write-ignore-lines-for-per-checkout-state-and-commit-its-own-files.md",
     "implementation_ref": null,
     "superseded_by": null,
     "deferral": null

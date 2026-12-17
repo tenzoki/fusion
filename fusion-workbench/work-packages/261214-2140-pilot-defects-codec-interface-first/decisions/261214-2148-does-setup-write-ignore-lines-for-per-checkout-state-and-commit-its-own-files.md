@@ -30,3 +30,6 @@ Both halves are rulings as the source stands, and no defect part was found to se
 ## Recommendation
 
 None. Option 2 reverses the reported-not-repaired half of `260825-1030_*`, and option 3 also reverses the project-decides principle.
+
+---
+Answered: 261214-2148-does-setup-write-ignore-lines-for-per-checkout-state-and-commit-its-own-files.md `## Options` — option 2: setup appends the class L ignore lines to the root `.gitignore` without a question, reports them and commits nothing; this reverses the reported-not-repaired half of the two `260825-1030_*` records named above; ruled by user, Kai Stalmann <ks@qantr.com>

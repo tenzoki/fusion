@@ -17,8 +17,8 @@
   },
   "extensions": {},
   "control": {
-    "state": "open",
-    "answer_ref": null,
+    "state": "answered",
+    "answer_ref": "261214-2148-may-a-helper-stage-the-control-file-beside-a-narrative-the-caller-named.md",
     "implementation_ref": null,
     "superseded_by": null,
     "deferral": null

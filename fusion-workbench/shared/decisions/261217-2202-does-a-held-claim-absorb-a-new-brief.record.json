@@ -1,0 +1,35 @@
+{
+  "schema": "fusion.record/v1",
+  "id": "d246af78-9a87-46df-8064-0df18af60071",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "kind": "decision",
+  "narrative": {
+    "path": "shared/decisions/261217-2202-does-a-held-claim-absorb-a-new-brief.md"
+  },
+  "filed_by": {
+    "actor": "orchestrator",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "references": [],
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {},
+  "control": {
+    "state": "deferred",
+    "answer_ref": null,
+    "implementation_ref": null,
+    "superseded_by": null,
+    "deferral": {
+      "target": {
+        "kind": "external",
+        "name": "discussion of the pilot design ranks 4 and 7"
+      },
+      "ruled_by": {
+        "actor": "user",
+        "person": "Kai Stalmann <ks@qantr.com>"
+      }
+    }
+  }
+}

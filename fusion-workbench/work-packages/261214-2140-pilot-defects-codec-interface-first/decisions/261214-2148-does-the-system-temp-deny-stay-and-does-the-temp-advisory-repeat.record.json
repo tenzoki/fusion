@@ -17,8 +17,8 @@
   },
   "extensions": {},
   "control": {
-    "state": "open",
-    "answer_ref": null,
+    "state": "answered",
+    "answer_ref": "261214-2148-does-the-system-temp-deny-stay-and-does-the-temp-advisory-repeat.md",
     "implementation_ref": null,
     "superseded_by": null,
     "deferral": null

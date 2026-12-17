@@ -27,3 +27,6 @@ The second half reverses a stated design. `agents/orchestrator.md` `## Staging c
 ## Recommendation
 
 Option 1 until step 5 is measured. Step 5 removes the cause the pilot measured (the read came before the commit, but its rows went into the next one). Option 2 is worth its exception to the shape rule only if misses remain after that.
+
+---
+Answered: 261214-2148-may-a-helper-stage-the-control-file-beside-a-narrative-the-caller-named.md `## Options` — option 2: `fusion-commit-lock with` stages the modified or untracked other half of each staged pair and prints each path it added, nothing else; ruled by user, Kai Stalmann <ks@qantr.com>

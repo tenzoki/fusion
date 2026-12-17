@@ -35,3 +35,6 @@ Plan step 6 fixes the part that changes no ruling. When the bound plan's steps a
 ## Recommendation
 
 None. The pilot's evidence for (b) comes from a stand-in, not from a person, and (a) is a contract change that belongs with the design ranks held for the later discussion.
+
+---
+Answered: 261214-2148-who-judges-a-plans-stop-conditions-and-what-does-built-but-unclosed-work-say-about-itself.md `## Options` — part (b) yes, as in option 3: the orchestrator judges each clause against cited evidence and puts only the clauses it cannot show to hold to the user; part (a) is deferred, not refused, in 261217-2205-does-a-package-get-a-state-between-claimed-and-done.md; ruled by user, Kai Stalmann <ks@qantr.com>

@@ -27,3 +27,6 @@ Rank 13 has three parts. Plan step 4 fixes the first: the bare-`mktemp` branch p
 ## Recommendation
 
 Option 2. It removes the repetition the pilot measured and leaves the deny, whose blocking is the measured and accepted behaviour.
+
+---
+Answered: 261214-2148-does-the-system-temp-deny-stay-and-does-the-temp-advisory-repeat.md `## Options` — option 2: each mention is named once per session through a throttle record, the deny stays; ruled by user, Kai Stalmann <ks@qantr.com>

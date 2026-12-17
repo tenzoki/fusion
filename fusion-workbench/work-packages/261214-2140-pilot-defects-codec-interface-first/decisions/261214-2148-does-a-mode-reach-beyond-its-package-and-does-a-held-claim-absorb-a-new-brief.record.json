@@ -17,8 +17,8 @@
   },
   "extensions": {},
   "control": {
-    "state": "open",
-    "answer_ref": null,
+    "state": "answered",
+    "answer_ref": "261214-2148-does-a-mode-reach-beyond-its-package-and-does-a-held-claim-absorb-a-new-brief.md",
     "implementation_ref": null,
     "superseded_by": null,
     "deferral": null
