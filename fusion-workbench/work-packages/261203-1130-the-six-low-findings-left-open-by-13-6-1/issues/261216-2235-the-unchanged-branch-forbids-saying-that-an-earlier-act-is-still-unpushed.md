@@ -15,3 +15,6 @@ Step 6 tells the steering session that after `unchanged` it says "what `state=` 
 - `hooks/lib/campaign-sync.ts` `sync` pushes whatever the branch is ahead by and knows nothing of the act, so it can again end in `rejected`, `conflict` or `fetch-failed`. The session then quotes the state and may not say what it means for the act. Inference from text and code; no live run was made.
 
 **Acceptance:** after `unchanged`, the text lets the session say that an earlier commit of this act may still be unpushed when `state=` is anything but `ok`, and still forbids calling the act uncommitted. On `state=ok` nothing about an unpushed act is said. The part stays within its ceiling.
+
+---
+Resolved: 2026-12-17 by code-implementer. After `unchanged`, Step 6 of `skills/campaign/SKILL.md` never calls the act uncommitted and, on any state but `ok`, adds that an earlier commit of it may still be unpushed. The two rules after it open with "After a commit", so they no longer reach the `unchanged` case. The file keeps its 20948 bytes. Shipped in 13.6.3.
