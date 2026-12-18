@@ -129,6 +129,8 @@
  *
  * It never stages anything, never commits, never writes a workbench record.
  * The only file it writes is its own throttle record under `.guard-state/`.
+ * The one place that stages from its answer is `bin/fusion-commit-lock with`,
+ * which adds what `missingHalves` names inside the caller's own commit.
  * That is the same refusal `lib/review-coverage.ts` states and for a stronger
  * reason here: a mechanism that staged files on its own behalf would be a
  * second author of the staging list, and the shape whose whole value is that
@@ -692,6 +694,30 @@ function markSplitPairs(rows: StagingRow[]): void {
     open.pair = done.path;
     open.why = `pair-split: ${done.path} is staged and its other half ${open.path} is not — stage both or neither`;
   }
+}
+
+/**
+ * The other half of each staged pair that this commit would leave behind,
+ * workbench-relative: the staged half's index column is neither blank, `?` nor
+ * `D`, and the other half is untracked or modified in the working tree with a
+ * blank index column. A deletion is never returned and a staged deletion
+ * completes nothing, because adding a deletion is the `f38f37d` defect. A half
+ * staged and modified again (`MM`) stays as the caller staged it. The one
+ * caller that acts on the answer is `bin/fusion-commit-lock with`.
+ */
+export function missingHalves(rows: StagingRow[]): string[] {
+  const byPath = new Map(rows.map((r) => [r.path, r]));
+  const staged = (r: StagingRow) => !" ?D".includes(r.code[0]);
+  const open = (r: StagingRow) => r.code === "??" || r.code === " M";
+  const out: string[] = [];
+  for (const control of rows) {
+    const narrative = control.klass === "record" && isControlFile(basename(control.path)) ? narrativeOf(control.path) : null;
+    const other = narrative === null ? undefined : byPath.get(narrative);
+    if (other === undefined || other.klass !== "record") continue;
+    if (staged(control) && open(other)) out.push(other.path);
+    if (staged(other) && open(control)) out.push(control.path);
+  }
+  return out;
 }
 
 /* ------------------------------------------------------------------ *

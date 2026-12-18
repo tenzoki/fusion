@@ -3,6 +3,9 @@
 #
 # Usage:
 #   fusion-staging-drift
+#   fusion-staging-drift --missing-halves
+#       Prints only the absolute path of each pair's other half that the index
+#       leaves behind, one per line, and stages nothing.
 #
 # Output on stdout, one KEY=value per line, then one line per entry:
 #
@@ -64,7 +67,10 @@
 # It reports. It never stages, never commits, and never writes a workbench
 # record — a mechanism that staged on its own behalf would be a second author of
 # the staging list, and the shape's whole value is that every path in it was
-# written out by the party that knows why.
+# written out by the party that knows why. The one exception lives elsewhere:
+# the pre-commit wrapper of `fusion-commit-lock with` adds what
+# `--missing-halves` names, inside the caller's own commit (the ruling
+# on whether a helper may stage the control file, option 2).
 #
 # The work is hooks/dist/staging-drift.js, resolved relative to this script
 # rather than through $FUSION_PLUGIN_ROOT, so an install copy and a work tree

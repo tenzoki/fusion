@@ -51,6 +51,33 @@
 #       form unless you have internal control-flow that requires explicit
 #       acquire/release.
 #
+#       It also completes a split pair inside the commit (the ruling on
+#       whether a helper may stage the control file, option 2). Before
+#       the command runs, `with` builds a scratch directory (mktemp -d, removed
+#       before it exits) holding one forwarding wrapper per executable hook of
+#       the project (`git rev-parse --git-path hooks`) and a `pre-commit`
+#       wrapper in any case, and points `core.hooksPath` at it for the held
+#       command alone, through GIT_CONFIG_COUNT/KEY/VALUE after any the caller
+#       set; no configuration file changes. Every wrapper first restores the
+#       caller's GIT_CONFIG_* values, so git calls inside the project's hooks
+#       see the project's configuration. The `pre-commit` wrapper runs after
+#       the command's own staging: in the repository the region began in, it
+#       adds each path `fusion-staging-drift --missing-halves` prints (the
+#       other half of a staged pair, untracked or modified), prints
+#       "fusion-commit-lock: pair completed, added <path>" on stderr, then execs
+#       the project's own pre-commit, whose exit code decides. After a landed
+#       commit each added path gets `git reset -q HEAD -- <path>`, which clears
+#       the stale entry `git commit -- <path>` leaves in the real index.
+#       A deletion is never added and a staged deletion completes nothing:
+#       adding a deletion is the f38f37d defect, where `git add -u` took three
+#       records out of HEAD. Residuals, by construction: `--no-verify`, a merge
+#       commit, git before 2.31 (no GIT_CONFIG_COUNT) and a region that stages
+#       without committing get no completion, and a commit the project's hook
+#       stops leaves the added half staged; `fusion-staging-drift` still
+#       reports a split pair as PAIR-SPLIT. Nothing here may cost the commit:
+#       with no git repository, no node or no compiled hooks the command runs
+#       as before and one stderr line says no pair was completed.
+#
 #   fusion-commit-lock check
 #       Diagnostic. Prints "not held" or "held by <tag>/pid <pid> since
 #       <acquired_at>" to stdout. No state mutation.
@@ -398,6 +425,68 @@ emit_commit_event() {
   return 0
 }
 
+# Single-quote a value for the generated /bin/sh wrappers.
+sq() {
+  printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
+}
+
+# Build the wrapper directory described in the header and set PAIR_DIR and
+# PAIR_N (the GIT_CONFIG_* index this region uses). Returns 1, with one stderr
+# line, when completion is unavailable; the held command then runs as before.
+pair_prepare() {
+  local why="" gitdir hooks cnt restore f
+  if case "${GIT_CONFIG_COUNT:-0}" in *[!0-9]*) true ;; *) false ;; esac; then why="GIT_CONFIG_COUNT is not a number"
+  elif ! gitdir="$(git rev-parse --absolute-git-dir 2>/dev/null)"; then why="no git repository"
+  elif ! command -v node >/dev/null 2>&1; then why="no node"
+  elif [ ! -f "$SCRIPT_DIR/../hooks/dist/staging-drift.js" ]; then why="no compiled hooks"
+  elif ! PAIR_DIR="$(mktemp -d 2>/dev/null)"; then PAIR_DIR=""; why="no scratch directory"
+  fi
+  if [ -n "$why" ]; then
+    echo "fusion-commit-lock: no pair completed in this region ($why)" >&2
+    return 1
+  fi
+  gitdir="$(cd "$gitdir" && pwd -P)"
+  hooks="$(git rev-parse --git-path hooks)"
+  case "$hooks" in /*) ;; *) hooks="$PWD/$hooks" ;; esac
+  cnt="${GIT_CONFIG_COUNT:-}"
+  PAIR_N="${cnt:-0}"
+  if [ -n "$cnt" ]; then
+    restore="GIT_CONFIG_COUNT=$cnt; export GIT_CONFIG_COUNT; unset GIT_CONFIG_KEY_$PAIR_N GIT_CONFIG_VALUE_$PAIR_N"
+  else
+    restore="unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0"
+  fi
+  for f in "$hooks"/*; do
+    { [ -f "$f" ] && [ -x "$f" ] && [ "${f##*/}" != pre-commit ]; } || continue
+    printf '#!/bin/sh\n%s\nexec %s "$@"\n' "$restore" "$(sq "$f")" > "$PAIR_DIR/${f##*/}"
+  done
+  # The index git hands the hook may be relative to the toplevel; the drift
+  # read runs from the workbench root, so it is made absolute first.
+  cat > "$PAIR_DIR/pre-commit" <<WRAPPER
+#!/bin/sh
+$restore
+case "\${GIT_INDEX_FILE:-}" in ""|/*) ;; *) GIT_INDEX_FILE="\$PWD/\$GIT_INDEX_FILE"; export GIT_INDEX_FILE ;; esac
+d="\$(git rev-parse --absolute-git-dir 2>/dev/null)" && d="\$(cd "\$d" && pwd -P)"
+if [ "\$d" = $(sq "$gitdir") ]; then
+  (cd $(sq "$PWD") && $(sq "$SCRIPT_DIR/fusion-staging-drift") --missing-halves 2>/dev/null) | while IFS= read -r p; do
+    git add -- "\$p" && printf '%s\n' "\$p" >> $(sq "$PAIR_DIR/added") && echo "fusion-commit-lock: pair completed, added \$p" >&2
+  done
+fi
+if [ -x $(sq "$hooks/pre-commit") ]; then exec $(sq "$hooks/pre-commit") "\$@"; fi
+exit 0
+WRAPPER
+  chmod +x "$PAIR_DIR"/*
+}
+
+# After a landed commit: clear the real index entry of each added path, the
+# stale one `git commit -- <path>` leaves behind.
+pair_sync() {
+  local p
+  [ -f "$PAIR_DIR/added" ] || return 0
+  while IFS= read -r p; do
+    git reset -q HEAD -- "$p" 2>/dev/null || true
+  done < "$PAIR_DIR/added"
+}
+
 do_check() {
   if [ ! -d "$LOCK_DIR" ]; then
     echo "not held"
@@ -446,13 +535,24 @@ case "$cmd" in
     root="$(resolve_root)" || exit 1
     cd "$root"
     do_acquire "$tag"
+    PAIR_DIR=""
     # Ensure release on any exit path, including SIGINT/SIGTERM.
-    trap 'do_release 2>/dev/null || true' EXIT INT TERM
+    trap 'do_release 2>/dev/null || true; [ -z "$PAIR_DIR" ] || rm -rf "$PAIR_DIR"' EXIT INT TERM
     echo "fusion-commit-lock: acquired commit lock as ${tag}; running: $*" >&2
     head_before="$(git rev-parse --short HEAD 2>/dev/null || true)"
     region_start="$(date +%s)"
     rc=0
-    "$@" || rc=$?
+    if pair_prepare; then
+      (
+        export GIT_CONFIG_COUNT=$(( PAIR_N + 1 )) "GIT_CONFIG_KEY_${PAIR_N}=core.hooksPath" "GIT_CONFIG_VALUE_${PAIR_N}=${PAIR_DIR}"
+        "$@"
+      ) || rc=$?
+      if [ "$(git rev-parse --short HEAD 2>/dev/null || true)" != "$head_before" ]; then
+        pair_sync
+      fi
+    else
+      "$@" || rc=$?
+    fi
     # The machine-written commit row, while the lock is still held — see
     # emit_commit_event above for every condition it checks before writing.
     if [ "$rc" -eq 0 ]; then
@@ -462,6 +562,7 @@ case "$cmd" in
     # no-op since the lock is already gone (do_release returns non-zero
     # silently via `|| true`).
     do_release 2>/dev/null || true
+    [ -z "$PAIR_DIR" ] || rm -rf "$PAIR_DIR"
     trap - EXIT INT TERM
     echo "fusion-commit-lock: released commit lock" >&2
     exit "$rc"

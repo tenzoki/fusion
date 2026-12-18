@@ -452,3 +452,39 @@ describe("fusion-commit-lock: the machine-written commit row", () => {
     expect(existsSync(join(projectRoot, EVENT_LOG))).toBe(false);
   });
 });
+
+// `with` completes a split pair inside the commit, through a pre-commit wrapper
+// (decision 261214-2148, may a helper stage the control file, option 2).
+describe("fusion-commit-lock with: the missing half of a pair", () => {
+  const P = "fusion-workbench/work-packages/p/plans";
+  const w = (rel: string, s: string) => { mkdirSync(join(projectRoot, rel, ".."), { recursive: true }); writeFileSync(join(projectRoot, rel), s); };
+  const held = (sh: string) => run(["with", "coder", "--", "sh", "-c", sh], { ...GIT_ENV, FUSION_SESSION_ID: "" });
+  const landed = () => git(["show", "--name-status", "--format=", "HEAD"]).stdout.trim().split("\n").sort();
+  beforeEach(() => { for (const n of ["x", "y"]) { w(`${P}/${n}.md`, "1\n"); w(`${P}/${n}.record.json`, "{}\n"); } gitRepo(); w(`${P}/x.record.json`, "{\"a\":1}\n"); });
+
+  it("(a) lands the modified control file of a staged narrative and the untracked narrative of a staged control file, and nothing else", () => {
+    w(`${P}/x.md`, "2\n"); w(`${P}/y.record.json`, "{\"b\":1}\n"); w("other.txt", "o\n"); w(`${P}/z.record.json`, "{}\n"); w(`${P}/z.md`, "z\n");
+    const r = held(`git add -- ${P}/x.md ${P}/z.record.json && git commit -qm a`); expect(r.status, r.stderr).toBe(0);
+    expect(landed()).toEqual([`A\t${P}/z.md`, `A\t${P}/z.record.json`, `M\t${P}/x.md`, `M\t${P}/x.record.json`]);
+    expect(r.stderr).toMatch(/pair completed, added \/\S*\/x\.record\.json\n/); expect(r.stderr).toMatch(/pair completed, added \/\S*\/z\.md\n/);
+    expect(porcelain()).toBe(`M ${P}/y.record.json\n?? other.txt`);
+  });
+
+  it("(b) adds no deletion, and a staged deletion completes nothing", () => {
+    rmSync(join(projectRoot, P, "y.record.json")); w(`${P}/y.md`, "2\n");
+    const r = held(`git rm -q -- ${P}/x.md && git add -- ${P}/y.md && git commit -qm b`); expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain("pair completed"); expect(landed()).toEqual([`D\t${P}/x.md`, `M\t${P}/y.md`]);
+  });
+
+  it("(c) the project's own pre-commit runs on the completed index, and its failure stops the commit", () => {
+    const head = git(["rev-parse", "HEAD"]).stdout; w(`${P}/x.md`, "2\n");
+    w(".git/hooks/pre-commit", `#!/bin/sh\ngit diff --cached --name-only > "${projectRoot}/seen"\nexit 1\n`); chmodSync(join(projectRoot, ".git/hooks/pre-commit"), 0o755);
+    expect(held(`git add -- ${P}/x.md && git commit -qm c`).status).not.toBe(0);
+    expect(readFileSync(join(projectRoot, "seen"), "utf-8")).toBe(`${P}/x.md\n${P}/x.record.json\n`); expect(git(["rev-parse", "HEAD"]).stdout).toBe(head);
+  });
+
+  it("(d) git commit -- <path> lands both halves and leaves a clean status", () => {
+    w(`${P}/x.md`, "2\n"); const r = held(`git commit -qm d -- ${join(projectRoot, P, "x.md")}`); expect(r.status, r.stderr).toBe(0);
+    expect(landed()).toEqual([`M\t${P}/x.md`, `M\t${P}/x.record.json`]); expect(porcelain(P)).toBe("");
+  });
+});

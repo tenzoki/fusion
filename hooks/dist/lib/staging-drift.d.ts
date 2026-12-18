@@ -129,6 +129,8 @@
  *
  * It never stages anything, never commits, never writes a workbench record.
  * The only file it writes is its own throttle record under `.guard-state/`.
+ * The one place that stages from its answer is `bin/fusion-commit-lock with`,
+ * which adds what `missingHalves` names inside the caller's own commit.
  * That is the same refusal `lib/review-coverage.ts` states and for a stronger
  * reason here: a mechanism that staged files on its own behalf would be a
  * second author of the staging list, and the shape whose whole value is that
@@ -345,6 +347,16 @@ export declare function classify(rel: string, sessionHistory: string): {
  * rather than assumed.
  */
 export declare function measureStagingDrift(root: string): StagingReport;
+/**
+ * The other half of each staged pair that this commit would leave behind,
+ * workbench-relative: the staged half's index column is neither blank, `?` nor
+ * `D`, and the other half is untracked or modified in the working tree with a
+ * blank index column. A deletion is never returned and a staged deletion
+ * completes nothing, because adding a deletion is the `f38f37d` defect. A half
+ * staged and modified again (`MM`) stays as the caller staged it. The one
+ * caller that acts on the answer is `bin/fusion-commit-lock with`.
+ */
+export declare function missingHalves(rows: StagingRow[]): string[];
 interface StagingState {
     /** HEAD as of the previous tool call. "" when none has been recorded. */
     head: string;

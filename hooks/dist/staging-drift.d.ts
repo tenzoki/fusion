@@ -12,6 +12,11 @@
  * `## Ending the session` before the report — plus anyone at a terminal who
  * wants to know what the workbench is holding that no commit carries.
  *
+ * `--missing-halves` prints instead the absolute path of each pair's other
+ * half that the current index leaves behind (`missingHalves`), one per line,
+ * and stages nothing. Its caller is the `pre-commit` wrapper of
+ * `bin/fusion-commit-lock with`, the one place that adds what it names.
+ *
  * Output, one `KEY=value` per line in the shape `bin/fusion-review-coverage`
  * uses, then one line per entry:
  *

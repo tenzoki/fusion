@@ -12,6 +12,11 @@
  * `## Ending the session` before the report — plus anyone at a terminal who
  * wants to know what the workbench is holding that no commit carries.
  *
+ * `--missing-halves` prints instead the absolute path of each pair's other
+ * half that the current index leaves behind (`missingHalves`), one per line,
+ * and stages nothing. Its caller is the `pre-commit` wrapper of
+ * `bin/fusion-commit-lock with`, the one place that adds what it names.
+ *
  * Output, one `KEY=value` per line in the shape `bin/fusion-review-coverage`
  * uses, then one line per entry:
  *
@@ -51,9 +56,11 @@
  * of output, where a reader can see which row produced it.
  */
 
+import { join } from "node:path";
 import {
   currentHead,
   measureStagingDrift,
+  missingHalves,
   renderStagingRow,
 } from "./lib/staging-drift.js";
 import { findWorkbenchRoot } from "./lib/workbench-root.js";
@@ -62,10 +69,11 @@ import { exitZeroOnStdoutEpipe } from "./lib/fail-open.js";
 // The reader may close stdout first; see exitZeroOnStdoutEpipe.
 exitZeroOnStdoutEpipe();
 
-const USAGE = "usage: fusion-staging-drift";
+const USAGE = "usage: fusion-staging-drift [--missing-halves]";
 
 function main(argv: string[]): number {
-  if (argv.length > 0) {
+  const halves = argv.length === 1 && argv[0] === "--missing-halves";
+  if (argv.length > 0 && !halves) {
     process.stderr.write(
       `fusion-staging-drift: unknown argument ${JSON.stringify(argv[0])}\n${USAGE}\n`,
     );
@@ -81,6 +89,12 @@ function main(argv: string[]): number {
   }
 
   const report = measureStagingDrift(root);
+
+  if (halves) {
+    const paths = missingHalves(report.rows).map((p) => join(root, "fusion-workbench", p));
+    if (paths.length > 0) process.stdout.write(paths.join("\n") + "\n");
+    return 0;
+  }
 
   const out: string[] = ["anchor=workbench-root"];
 
