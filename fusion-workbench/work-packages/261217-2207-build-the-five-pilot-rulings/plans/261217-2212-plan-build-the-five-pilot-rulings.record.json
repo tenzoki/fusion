@@ -1,0 +1,56 @@
+{
+  "schema": "fusion.record/v1",
+  "id": "bd4d6390-ba58-46ee-a9cf-7fae0a1e1984",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "kind": "plan",
+  "narrative": {
+    "path": "work-packages/261217-2207-build-the-five-pilot-rulings/plans/261217-2212-plan-build-the-five-pilot-rulings.md"
+  },
+  "filed_by": {
+    "actor": "implementation-planner",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "references": [],
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {},
+  "control": {
+    "state": "open",
+    "steps": [
+      {
+        "id": "1",
+        "state": "open"
+      },
+      {
+        "id": "2",
+        "state": "open"
+      },
+      {
+        "id": "3",
+        "state": "open"
+      },
+      {
+        "id": "4",
+        "state": "open"
+      },
+      {
+        "id": "5",
+        "state": "open"
+      },
+      {
+        "id": "6",
+        "state": "open"
+      }
+    ],
+    "criteria": [],
+    "acceptance": {
+      "ref": {
+        "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+        "record_id": "97a057ee-1b5d-4e7c-869a-98acdbafef16"
+      },
+      "revision": "sha256:774de9d169c0d91572b48d359c1362b35fac14139610370fe4f01690e3389e3a"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "fusion.package/v1",
+  "id": "97a057ee-1b5d-4e7c-869a-98acdbafef16",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "domain": "code",
+  "status": "claimed",
+  "claim": {
+    "checkout_id": "114caf11",
+    "person": "Kai Stalmann <ks@qantr.com>",
+    "claimed_at": "2026-12-17T21:08:12Z"
+  },
+  "mode": {
+    "value": "ordinary",
+    "source": null
+  },
+  "origin": {
+    "kind": "user-request",
+    "ref": null
+  },
+  "filed_by": {
+    "actor": "user",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "narrative": {
+    "path": "work-packages/261217-2207-build-the-five-pilot-rulings/261217-2207-build-the-five-pilot-rulings.md"
+  },
+  "depends_on": [],
+  "active_documents": [
+    {
+      "ref": {
+        "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+        "record_id": "bd4d6390-ba58-46ee-a9cf-7fae0a1e1984"
+      },
+      "role": "plan",
+      "revision": "sha256:774de9d169c0d91572b48d359c1362b35fac14139610370fe4f01690e3389e3a"
+    }
+  ],
+  "references": [],
+  "evidence": [],
+  "outcome": null,
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {}
+}
