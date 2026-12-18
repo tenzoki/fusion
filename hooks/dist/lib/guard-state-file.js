@@ -79,9 +79,11 @@
  * was deleted with the protected-path half of the guard on 2026-08-12, so the
  * recommendation is moot rather than done.
  *
- * The files that DO route through here are the two measurement throttle
- * records, and they are the whole of it: `escalation.json` was the third until
- * 2026-08-16 and is written by nothing at this version.
+ * The files that DO route through here are the throttle records, and they are
+ * the whole of it: `review-coverage.json`, `staging-drift.json`,
+ * `citation-form.json`, and `temp-mentions.json` (job 0d's mentions already
+ * named, per session; `temp-paths.ts`). `escalation.json` was routed here
+ * until 2026-08-16 and is written by nothing at this version.
  */
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";

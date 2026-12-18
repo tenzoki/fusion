@@ -11,7 +11,8 @@
  * It also owns the one boundary for a literal system temp path
  * (`systemTempTokens`), which the shipped-text lint gates with and the
  * tracker's job 0d reads `Bash` commands with, and the session-start line
- * (`tempRootLine`). Both only report; nothing here blocks. Neither speaks on
+ * (`tempRootLine`), and job 0d's throttle record (`untoldMentions`,
+ * `recordToldMentions`). Both only report; nothing here blocks. Neither speaks on
  * Prior (`runsOnPrior`), whose rule for scratch is `/tmp` and whose runs start
  * no launcher.
  *
@@ -100,6 +101,10 @@ export declare function sandboxEnabled(paths: string[]): boolean;
  * for what it will do.
  */
 export declare function systemTempMentions(command: string, root: string, home?: string, platform?: string, tmpdir?: string): string[];
+/** The mentions this session has not been told of yet, in their order. */
+export declare function untoldMentions(root: string, session: string, mentions: string[]): string[];
+/** Record `mentions` as told to `session`, which becomes the most recent. */
+export declare function recordToldMentions(root: string, session: string, mentions: string[]): void;
 /** The tracker's one sentence for a non-empty `systemTempMentions`. */
 export declare function tempSentence(mentions: string[]): string;
 /**

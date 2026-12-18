@@ -129,8 +129,8 @@
   store-name-migration.test.ts 316
   surface-growth-bound.test.ts 557
   temp-path-lint.test.ts 91
-  temp-paths.test.ts 206
+  temp-paths.test.ts 228
   window-bound.test.ts 24
   work-graph.test.ts 134
   workbench-citation-lint.test.ts 333
-  total 28754
+  total 28776

@@ -11,7 +11,8 @@
  * It also owns the one boundary for a literal system temp path
  * (`systemTempTokens`), which the shipped-text lint gates with and the
  * tracker's job 0d reads `Bash` commands with, and the session-start line
- * (`tempRootLine`). Both only report; nothing here blocks. Neither speaks on
+ * (`tempRootLine`), and job 0d's throttle record (`untoldMentions`,
+ * `recordToldMentions`). Both only report; nothing here blocks. Neither speaks on
  * Prior (`runsOnPrior`), whose rule for scratch is `/tmp` and whose runs start
  * no launcher.
  *
@@ -44,6 +45,7 @@
 import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadGuardState, saveGuardState } from "./guard-state-file.js";
 /** The directory under `$HOME` that holds one directory per checkout. */
 export const FUSION_TMP_BASE = ".fusion-tmp";
 /** The system temp directories a reboot or the OS cleaner empties. */
@@ -248,6 +250,46 @@ export function systemTempMentions(command, root, home, platform, tmpdir) {
     const leaves = bareMktempLeaves(home, platform, tmpdir);
     const bare = [...command.matchAll(MKTEMP)].filter((m) => leaves && bareMktemp(m[1])).map((m) => `mktemp${m[1]}`.trim());
     return [...new Set([...paths, ...bare])];
+}
+/**
+ * The throttle record of job 0d, on the `lib/guard-state-file.ts` seam:
+ * `{"sessions": {"<session_id>": ["<mention>", …]}}`, a mention being a string
+ * `systemTempMentions` returns. Ruled by decision
+ * `261214-2148-does-the-system-temp-deny-stay-and-does-the-temp-advisory-repeat.md`,
+ * option 2: each mention is named once per session. Child runs are expected to
+ * share the session's identifier (inference, not measured), so a mention named
+ * to the orchestrator is not named again to its children.
+ */
+const MENTIONS_FILE = "temp-mentions.json";
+/**
+ * Sessions kept, the most recently told last. Bounds the file, and is more than
+ * one so that two parallel sessions do not erase each other's entry.
+ */
+const SESSIONS_KEPT = 8;
+/** Total: anything malformed is dropped, at the level it is malformed. */
+function coerceMentions(value) {
+    const sessions = {};
+    if (isObject(value) && isObject(value.sessions)) {
+        for (const [id, list] of Object.entries(value.sessions)) {
+            if (Array.isArray(list))
+                sessions[id] = list.filter((m) => typeof m === "string");
+        }
+    }
+    return { sessions };
+}
+/** The mentions this session has not been told of yet, in their order. */
+export function untoldMentions(root, session, mentions) {
+    const told = new Set(loadGuardState(MENTIONS_FILE, coerceMentions, root).sessions[session] ?? []);
+    return mentions.filter((m) => !told.has(m));
+}
+/** Record `mentions` as told to `session`, which becomes the most recent. */
+export function recordToldMentions(root, session, mentions) {
+    const { sessions } = loadGuardState(MENTIONS_FILE, coerceMentions, root);
+    const told = [...new Set([...(sessions[session] ?? []), ...mentions])];
+    delete sessions[session];
+    sessions[session] = told;
+    const kept = Object.entries(sessions).slice(-SESSIONS_KEPT);
+    saveGuardState(MENTIONS_FILE, { sessions: Object.fromEntries(kept) }, root);
 }
 /** The tracker's one sentence for a non-empty `systemTempMentions`. */
 export function tempSentence(mentions) {

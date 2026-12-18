@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runsOnPrior, systemTempMentions, tempRootLine, tempSentence } from "../temp-paths.js";
-import { CASE_TIMEOUT, runSessionStart, runTracker, withProject } from "./helpers/guard-harness.js";
+import { CASE_TIMEOUT, childEnv, runSessionStart, runTracker, trackerEntry, withProject, type TrackerResult } from "./helpers/guard-harness.js";
 
 // The observation half of `temp-paths.ts`: job 0d's reading of a `Bash`
 // command (tracker.ts) and the session-start temp-root line. Both report and
@@ -111,6 +111,28 @@ describe("the hooks carry it: tracker job 0d and the session-start envelope", ()
         expect(hit.hookSpecificOutput?.additionalContext).toContain("`/tmp/x`");
         expect(runTracker(project.root, "Bash", { command: `ls ${project.root}/a` }, env)).toEqual({});
         expect(runTracker(project.root, "Read", { file_path: "/tmp/x" }, env)).toEqual({});
+      });
+    },
+    CASE_TIMEOUT,
+  );
+
+  // `runTracker` fixes the session id, and the throttle's subject is that id.
+  const bashAs = (root: string, session: string | undefined, command: string, env: Record<string, string>): string | undefined => {
+    const input = JSON.stringify({ session_id: session, hook_event_name: "PostToolUse", tool_name: "Bash", tool_input: { command } });
+    const run = spawnSync(trackerEntry().bin, trackerEntry().args, { cwd: root, encoding: "utf-8", env: childEnv(env), input });
+    return (JSON.parse(run.stdout) as TrackerResult).hookSpecificOutput?.additionalContext;
+  };
+
+  it(
+    "names each mention once per session, again to another session, and every time with no session id",
+    () => {
+      withProject(({ root }) => {
+        const env = { HOME: mk("tp-home-") };
+        expect(bashAs(root, "s1", "ls /tmp/a", env)).toBe(tempSentence(["/tmp/a"]));
+        expect(bashAs(root, "s1", "ls /tmp/a", env)).toBeUndefined();
+        expect(bashAs(root, "s1", "ls /tmp/a /tmp/b", env)).toBe(tempSentence(["/tmp/b"]));
+        expect(bashAs(root, "s2", "ls /tmp/a", env)).toBe(tempSentence(["/tmp/a"]));
+        expect([1, 2].map(() => bashAs(root, undefined, "ls /tmp/a", env))).toEqual(Array(2).fill(tempSentence(["/tmp/a"])));
       });
     },
     CASE_TIMEOUT,

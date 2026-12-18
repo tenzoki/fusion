@@ -40,7 +40,9 @@
  *      `~/.fusion-tmp`: on darwin always, elsewhere unless the hook's `TMPDIR`
  *      lies there (blind to a sandbox's replaced `TMPDIR`). One sentence
  *      says files there are lost at a reboot and names `bin/fusion-tmp path`;
- *      nothing is blocked, and there is no event row and no throttle. It is
+ *      nothing is blocked and no event row is written. Each mention is named
+ *      once per session (`.guard-state/temp-mentions.json`); a payload with
+ *      no session id is not throttled. It is
  *      not the retired classifier and not a fourth sibling of the family
  *      below: it predicts nothing about what the command will do, it reports
  *      what the text literally names, which is decidable. On Prior it says
@@ -124,7 +126,7 @@ import { foldCase } from "./lib/paths.js";
 import { coverageSentence, isMeasuredReview, lastReportedCoverage, measureReviewCoverage, recordReportedCoverage, } from "./lib/review-coverage.js";
 import { headMoved, measureStagingDrift, readStagingState, stagingSentence, writeStagingState, } from "./lib/staging-drift.js";
 import { citationFormSentence, lastReportedCitationForm, measureCitationForm, readRecord, recordReportedCitationForm, workbenchRecordPath, writtenLines, } from "./lib/citation-form.js";
-import { runsOnPrior, systemTempMentions, tempSentence } from "./lib/temp-paths.js";
+import { recordToldMentions, runsOnPrior, systemTempMentions, tempSentence, untoldMentions } from "./lib/temp-paths.js";
 /**
  * The four tools whose payload NAMES the path they write.
  *
@@ -491,7 +493,8 @@ function measureCitationFormForModel(input) {
  * Job 0d: the system temp paths a `Bash` command names, as one sentence, or
  * `null`. Read from the text, so it answers what the command says and not
  * what it does; a path built at run time is not seen. Correct work names no
- * such path, so the commonest path is silent.
+ * such path, so the commonest path is silent, and a mention this session has
+ * already been told of is not named again.
  */
 function observeTempPathsForModel(input) {
     if (runsOnPrior(process.env))
@@ -505,7 +508,18 @@ function observeTempPathsForModel(input) {
     if (root === null)
         return null;
     const mentions = systemTempMentions(command, root, process.env.HOME, process.platform, process.env.TMPDIR);
-    return mentions.length === 0 ? null : tempSentence(mentions);
+    if (mentions.length === 0)
+        return null;
+    // With no session id there is no "once per session" to keep, so every mention is named.
+    const session = input.session_id;
+    if (!session)
+        return tempSentence(mentions);
+    const untold = untoldMentions(root, session, mentions);
+    if (untold.length === 0)
+        return null;
+    // A failed write costs a repeat, never the sentence.
+    bestEffort("tracker", () => recordToldMentions(root, session, untold));
+    return tempSentence(untold);
 }
 async function main() {
     // Read hook input from stdin

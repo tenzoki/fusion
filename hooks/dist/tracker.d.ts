@@ -40,7 +40,9 @@
  *      `~/.fusion-tmp`: on darwin always, elsewhere unless the hook's `TMPDIR`
  *      lies there (blind to a sandbox's replaced `TMPDIR`). One sentence
  *      says files there are lost at a reboot and names `bin/fusion-tmp path`;
- *      nothing is blocked, and there is no event row and no throttle. It is
+ *      nothing is blocked and no event row is written. Each mention is named
+ *      once per session (`.guard-state/temp-mentions.json`); a payload with
+ *      no session id is not throttled. It is
  *      not the retired classifier and not a fourth sibling of the family
  *      below: it predicts nothing about what the command will do, it reports
  *      what the text literally names, which is decidable. On Prior it says
