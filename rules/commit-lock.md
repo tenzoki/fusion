@@ -12,10 +12,6 @@ committing workflows (`/fusion:commit`, `/fusion:cleanup`) carry it in their own
 they reach rule text by direct citation and are never served by `bin/fusion-rules` at
 all.
 
-This file carried a second protocol until 2026-08-15. The stash half was the definition
-for the two Circle stash-and-restore skills, and it was deleted with them; nothing in the
-shipped plugin freezes or restores a Circle any more.
-
 ## Commit lock
 
 A POSIX mutex around `git add` + `git commit` operations against the project's working tree. Defends against the cross-agent staging race where parallel agents' commit operations interleave at the git-index level (commit absorption, orphan commits, WT-left-dirty outcomes).
@@ -69,9 +65,9 @@ Since v10.8.0 the `with` form appends the machine-written `commit` row to `fusio
 
 **It is asked of the held region, and never of a merge.** The region is the same `before..HEAD` the paragraph above reads to decide that a commit landed at all, so a wrapped command landing a code commit and then a log-only one is owed its row; asking HEAD alone lost it (`260915-1845_*_the-log-only-predicate-reads-head-alone-so-a-wrapped-command-landing-two-commits-can-lose-its-row.md`). And a merge landed in the region always emits, whatever its diff lists: a merge's combined diff carries every path differing from **all** parents, so under the `merge=union` driver the workbench's own `.gitattributes` sets, the ordinary cross-checkout log merge lists the log alone and was read as log-only (`260915-1844_*_a-union-merged-log-merge-is-read-as-log-only-so-three-shipped-statements-about-merges-are-false.md`). A region that lists no path at all is not log-only either: an empty commit lists none, and it emits its row. Ruled in `260912-2041_*_should-the-commit-lock-skip-its-row-when-the-commit-carries-nothing-but-the-log.md`, whose residual is accepted as stated there: the log can no longer say when the log itself was committed.
 
-### Cross-reference
+### The lock completes a split pair
 
-This protocol closed the cross-agent staging-race defect — parallel agents' stage+commit operations interleaving at the git-index level. Its issue record did not survive the workbench reorganisations; the failure modes above carry its substance.
+`with` runs the held command under a `pre-commit` hook of its own (`core.hooksPath`, for the region alone). After the command has staged, that hook adds the other half of each staged control file and narrative pair when that half is untracked or modified, prints `fusion-commit-lock: pair completed, added <path>` on stderr, then runs the project's own hook, whose exit decides. It never adds a deletion (`f38f37d`) or any path outside a staged pair. `--no-verify` and a merge commit get no completion; the script's header states the rest.
 
 ## Two measured defects behind this procedure
 
