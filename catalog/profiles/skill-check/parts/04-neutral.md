@@ -8,7 +8,7 @@
 | `permissions` | the project has a permission file, so a session need not approve every write |
 | `gitattributes` | the event log has a union merge driver |
 | `identity` | this checkout is in the registry |
-| `gitignore` | a tracked workbench's `.gitignore` against the four-class partition |
+| `gitignore` | class L is ignored; a tracked workbench's `.gitignore` against the four-class partition |
 | `upstream` | how far this checkout is behind what it last saw of the remote |
 | `leftovers` | files written by mechanisms fusion no longer ships |
 | `claude-md` | where `CLAUDE.md` carries its weight |

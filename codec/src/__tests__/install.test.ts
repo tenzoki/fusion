@@ -1414,36 +1414,42 @@ describe("the shipped reconcile, cadence, check gitignore, migrate Step 7 and he
     expect([refused.status, refused.stderr]).toEqual([1, "fusion bug: WORKBENCH or OUT_MEMO empty — refusing to write the digest\n"]);
   }, 60_000);
 
-  it("/fusion:check ## gitignore: appends the negation an excluded workbench.json needs, reports an unignored .json-state/ as class L, and prints nothing on a clean project", () => {
+  it("/fusion:check ## gitignore: appends the class L lines an untracked workbench lacks, the negation an excluded workbench.json needs, and nothing on a second run", () => {
     expect(install.failure).toBeNull();
     expect(install.status).toBe(0);
     const p = setUp("check-gitignore-project");
     const [loop, ...rest] = shippedBlocks("check", "## gitignore —");
     expect(rest).toEqual([]);
     const sh = () => run("bash", ["-c", loop], { cwd: p.root, env: skillEnv() });
+    const appended = (...entries: string[]) => entries.map((e) => `gitignore: appended fusion-workbench/${e} to ${realpathSync(p.root)}/.gitignore\n`).join("");
+    const lines = (...entries: string[]) => entries.map((e) => `fusion-workbench/${e}\n`).join("");
 
-    // Not yet tracked: the project's choice, nothing to say.
-    expect([sh().status, sh().stdout]).toEqual([0, ""]);
+    // Not yet tracked: every class L entry no rule covers gets its line (decision 261214-2148, option 2); `.json-state/` carries the codec's own `*`.
+    const first = sh();
+    expect([first.status, first.stdout], first.stderr).toEqual([0, appended(".session-marker", ".checkout-id", ".cadence-anchors", ".check-stamps", "monitor", ".commit-lock/*", ".guard-state/*")]);
+    const again = sh();
+    expect([again.status, again.stdout], again.stderr).toEqual([0, ""]);
 
-    // Tracked, with workbench.json excluded and .checkout-id ignored as class L should be.
+    // Tracked, with workbench.json excluded and only .checkout-id of class L ignored.
     writeFileSync(join(p.root, ".gitignore"), "fusion-workbench/workbench.json\nfusion-workbench/.checkout-id\n");
     committed(p.root, "workbench tracked");
     expect(git(p.root, "ls-files", "--error-unmatch", "fusion-workbench/workbench.json").status).not.toBe(0);
-    // `.json-state/` is ignored by the `*` file the codec writes into it; without that file it is untracked and no rule covers it.
+    // `.json-state/` is ignored by the `*` file the codec writes into it; without that file no rule covers it.
     rmSync(join(p.wb, ".json-state", ".gitignore"));
     const repaired = sh();
     expect([repaired.status, repaired.stdout], repaired.stderr).toEqual([
       0,
-      `gitignore: workbench.json was excluded — negation appended to ${realpathSync(p.root)}/.gitignore\ngitignore: class L entry .json-state is untracked and covered by no ignore rule — not repaired, report it\n`,
+      `gitignore: workbench.json was excluded — negation appended to ${realpathSync(p.root)}/.gitignore\n${appended(".session-marker", ".cadence-anchors", ".check-stamps", "monitor", ".commit-lock/*", ".json-state/*", ".guard-state/*")}`,
     ]);
-    expect(readFileSync(join(p.root, ".gitignore"), "utf-8")).toBe("fusion-workbench/workbench.json\nfusion-workbench/.checkout-id\n!fusion-workbench/workbench.json\n");
+    const after = `fusion-workbench/workbench.json\nfusion-workbench/.checkout-id\n!fusion-workbench/workbench.json\n${lines(".session-marker", ".cadence-anchors", ".check-stamps", "monitor", ".commit-lock/*", ".json-state/*", ".guard-state/*")}`;
+    expect(readFileSync(join(p.root, ".gitignore"), "utf-8")).toBe(after);
     expect(git(p.root, "check-ignore", "-q", "fusion-workbench/workbench.json").status).toBe(1);
 
-    // The codec's ignore file back: a clean project, and the negation is not appended twice.
+    // The codec's ignore file back: a clean project, and no line is appended twice.
     writeFileSync(join(p.wb, ".json-state", ".gitignore"), "*\n");
     const clean = sh();
     expect([clean.status, clean.stdout], clean.stderr).toEqual([0, ""]);
-    expect(readFileSync(join(p.root, ".gitignore"), "utf-8")).toBe("fusion-workbench/workbench.json\nfusion-workbench/.checkout-id\n!fusion-workbench/workbench.json\n");
+    expect(readFileSync(join(p.root, ".gitignore"), "utf-8")).toBe(after);
   }, 60_000);
 
   it("/fusion:migrate ## Step 7's Node gate: NODE= on the host's node, the refusal for a node too old and for none on PATH", () => {

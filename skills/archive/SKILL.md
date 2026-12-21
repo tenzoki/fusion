@@ -8,7 +8,7 @@ allowed-tools: [Bash, Read, Write, Edit, AskUserQuestion]
 
 The user invoked `/fusion:archive`. Move a curated set of workbench artefacts out of the live workbench and into a timestamped archive subfolder. Archives are local, on-disk snapshots — moved, not copied — so the live workbench stays focused. **That is the whole of it**: this body runs no other pass and triggers none.
 
-**Whether git preserves the bytes is the project's decision, not this workflow's.** fusion ships no `.gitignore` rule for the workbench, so a consuming project's workbench may be tracked, ignored, or neither (`rules/workbench-tracking.md`). Only where the project tracks it does a past commit still hold what a move relocated. Where it does not, the archive folder is the **only** copy of every artefact this workflow moves: Step 7's collision guard prevents an overwrite, and nothing after that prevents a loss.
+**Whether git preserves the bytes is the project's decision, not this workflow's.** Setup ignores class L alone, so a consuming project's workbench may be tracked, ignored, or neither (`rules/workbench-tracking.md`). Only where the project tracks it does a past commit still hold what a move relocated. Where it does not, the archive folder is the **only** copy of every artefact this workflow moves: Step 7's collision guard prevents an overwrite, and nothing after that prevents a loss.
 
 ## Where archives go
 

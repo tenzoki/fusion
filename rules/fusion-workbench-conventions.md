@@ -85,7 +85,7 @@ The list is exhaustive, and a list rather than a count on purpose: a count goes 
 
 ### Which of them a tracked workbench tracks
 
-Whether a consuming project tracks its workbench at all is that project's decision: fusion ships no `.gitignore` rule for it. Which of the root entries above a project that *does* track it should commit, which it should not, and what preserves the evidence in the ones it does not, are authored in `rules/workbench-tracking.md`.
+Tracking the workbench is the project's choice; Setup writes ignore lines for class L alone. Which of the root entries above a project that *does* track it should commit, which not, and what preserves the evidence in the ones it does not, are authored in `rules/workbench-tracking.md`.
 
 **One kind, two candidate stores, and one decision between them.** A kind never has two stores inside one container, so all that is left to decide is container or `shared/`, and `## Origin Rule` decides it. What a citation carries is the record's basename and never its store, which is what lets a record be moved by an archive sweep without breaking a pointer to it (`## Filename Patterns`).
 

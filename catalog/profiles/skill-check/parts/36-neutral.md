@@ -1,8 +1,14 @@
   fi
   for p in .session-marker .cadence-anchors .check-stamps .commit-lock monitor .guard-state .json-state; do
-    if git ls-files --error-unmatch "fusion-workbench/$p" >/dev/null 2>&1; then echo "gitignore: class L entry $p is tracked — not repaired, report it"
-    elif [ -n "$(git ls-files --others --exclude-standard -- "fusion-workbench/$p")" ]; then echo "gitignore: class L entry $p is untracked and covered by no ignore rule — not repaired, report it"
-    fi
+    git ls-files --error-unmatch "fusion-workbench/$p" >/dev/null 2>&1 && echo "gitignore: class L entry $p is tracked — not repaired, report it"
+  done
+fi
+if [ "$(git rev-parse --is-inside-work-tree 2>/dev/null)" = "true" ]; then
+  for p in .session-marker .checkout-id .cadence-anchors .check-stamps monitor .commit-lock/ .json-state/ .guard-state/; do
+    l="fusion-workbench/$p"; q="$l"; case "$p" in */) l="$l*"; q="${q}x" ;; esac
+    git check-ignore -q --no-index "$q" && continue
+    grep -qxF "$l" ./.gitignore 2>/dev/null || { [ -s ./.gitignore ] && [ -n "$(tail -c1 ./.gitignore)" ] && echo >> ./.gitignore; echo "$l" >> ./.gitignore; }
+    git check-ignore -q --no-index "$q" && echo "gitignore: appended $l to $(pwd)/.gitignore" || echo "gitignore: $l still not ignored, a nested ignore file overrules it"
   done
 fi
 ```

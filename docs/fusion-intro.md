@@ -164,7 +164,7 @@ fusion-workbench/
 
 ## 8. Mehrere Personen, gemeinsame Workbench, und die Rolle von git
 
-**Git ist der einzige Transport.** Zwei Personen arbeiten in zwei Clones, und zwei Clones teilen genau das, was git zwischen ihnen trägt: kein gemeinsames Dateisystem, kein Server. Deshalb gilt: **wer zu mehreren arbeitet, trackt die Workbench in git.** Eine ungetrackte Workbench ist eine private Notizsammlung je Rechner; die Arbeitspakete, Decisions, Issues und Pläne wären dann keine gemeinsame Fläche mehr. Fusion liefert keine `.gitignore`-Regel dafür; ein Einzelner darf ignorieren, ein Team muss tracken.
+**Git ist der einzige Transport.** Zwei Personen arbeiten in zwei Clones, und zwei Clones teilen genau das, was git zwischen ihnen trägt: kein gemeinsames Dateisystem, kein Server. Deshalb gilt: **wer zu mehreren arbeitet, trackt die Workbench in git.** Eine ungetrackte Workbench ist eine private Notizsammlung je Rechner; die Arbeitspakete, Decisions, Issues und Pläne wären dann keine gemeinsame Fläche mehr. Ob die Workbench getrackt wird, entscheidet das Projekt; Setup schreibt nur die Ignore-Zeilen für Klasse L. Ein Einzelner darf ignorieren, ein Team muss tracken.
 
 **Nicht alles wird getrackt.** `rules/workbench-tracking.md` teilt jeden Eintrag der Workbench in vier Klassen:
 
@@ -195,7 +195,7 @@ fusion-workbench/orchestrator-events.jsonl merge=union
 
 **Praktisch heißt das für ein Team:**
 
-1. Workbench tracken, `.gitignore` nach der Vier-Klassen-Partition, `.gitattributes` mit `merge=union` (Setup schreibt sie).
+1. Workbench tracken, `.gitignore` nach der Vier-Klassen-Partition, `.gitattributes` mit `merge=union` (Setup schreibt die Klasse-L-Zeilen der `.gitignore` und die `.gitattributes`-Zeile).
 2. `git config user.name` und `user.email` in jedem Checkout gesetzt.
 3. Vor Sitzungsbeginn pullen, damit Presence und Claims aktuell sind; `/fusion:cleanup` pusht am Ende.
 4. Ein Paket gehört dem Checkout, dessen Kennung im Claim steht. Wer es in einem zweiten Checkout aufnimmt, überschreibt bewusst den Claim; wer es vorher hielt, steht im Commit, der ihn genommen hat.

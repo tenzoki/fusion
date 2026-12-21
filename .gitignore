@@ -79,8 +79,8 @@ credentials.json
 .claude/settings.local.json
 .claude/.needs-reanchor
 
-# fusion-workbench. In THIS repository it is deliberately tracked (a consuming project
-# decides for itself; fusion ships no rule for it). Tracked does not mean all of it:
+# fusion-workbench. In THIS repository it is deliberately tracked (tracking is a consuming
+# project's choice; Setup writes ignore lines for class L alone). Tracked does not mean all of it:
 # rules/workbench-tracking.md partitions every root-anchored entry into four classes and
 # is their authoring home. Git carries R1, R2 and R3; class L stays in the checkout that
 # wrote it, because it only ever produces diff noise and — restored by a checkout — a lie

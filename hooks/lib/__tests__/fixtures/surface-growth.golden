@@ -26,10 +26,10 @@
   total 327352
 
 [skills bytes]
-  archive/SKILL.md 26480
+  archive/SKILL.md 26456
   cadence/SKILL.md 23482
   campaign/SKILL.md 20948
-  check/SKILL.md 32403
+  check/SKILL.md 32619
   cleanup/SKILL.md 6979
   commit/SKILL.md 6167
   curate/SKILL.md 12587
@@ -43,7 +43,7 @@
   setup/SKILL.md 16345
   wp-order/SKILL.md 5591
   wp/SKILL.md 6337
-  total 247950
+  total 248142
 
 [hook-tests lines]
   agent-dispatch-observation.test.ts 338
@@ -84,6 +84,7 @@
   fusion-stores.test.ts 87
   fusion-tmp.test.ts 377
   fusion-work-order.test.ts 154
+  gitignore-class-l.test.ts 13
   glob-nomatch-lint.test.ts 138
   guard-bash-integration.test.ts 334
   guard-project-config-integration.test.ts 232
@@ -133,4 +134,4 @@
   window-bound.test.ts 24
   work-graph.test.ts 134
   workbench-citation-lint.test.ts 333
-  total 28858
+  total 28871
