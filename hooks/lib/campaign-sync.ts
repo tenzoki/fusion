@@ -74,7 +74,9 @@
  * names the checkout and no hash, since the rebase may replace any. Where
  * other tracked paths are dirty (a sibling executor's in-flight edit), nothing
  * is committed, every dirty path is reported as deferred, the rebase is
- * skipped and the push is still attempted, as a fast-forward. A rebase that
+ * skipped and the push is still attempted, as a fast-forward; the same holds,
+ * with a note naming each, where `<upstream>..HEAD` holds a merge commit,
+ * which a plain rebase would flatten into copies. A rebase that
  * stops is aborted here, its conflicting paths reported, and the user
  * resolves it: nothing in fusion resolves a conflict for a person.
  *
@@ -305,8 +307,12 @@ export function sync(cwd: string, workbench: string, options: SyncOptions = {}):
   const base = { ref: at.ref, head: at.head, campaigns: read.campaigns, unreadable: read.unreadable, mine, view, settled, deferred, notes };
   if (options.readOnly === true) return { kind: "synced", state: "ok", ...base, conflicts: [], pushed: [], rejection: null };
 
-  // --- 6 the rebase, skipped while a tracked path is deferred ----------------------------
-  if (deferred.length === 0) {
+  // --- 6 the rebase, skipped while a tracked path is deferred or a merge is in the range ---
+  // A plain rebase drops a merge and replays its merged commits as copies, and one that
+  // re-creates it can re-raise conflicts nobody resolves here: the merge is pushed as it stands.
+  const merges = deferred.length === 0 ? mustGit(at.gitRoot, "rev-list", "--merges", "--reverse", `${at.ref}..HEAD`).split("\n").filter((h) => h !== "") : [];
+  for (const m of merges) notes.push(["rebase-skipped-merge", m]);
+  if (deferred.length === 0 && merges.length === 0) {
     const rebased = run("git", ["rebase", "--quiet", at.ref], at.gitRoot, noPrompt(env));
     if (rebased.status !== 0) {
       const conflicts = mustGit(at.gitRoot, "diff", "--name-only", "-z", "--diff-filter=U").split("\0").filter((p) => p !== "").sort(ascending);

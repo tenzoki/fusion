@@ -14,7 +14,7 @@ import { campaignFile, claim, createPackage, jsonWorkbenchAt, must, placeRecord,
 // every path physical, no network. Under test is plan step 17's contract: the cycle with a second clone's push in
 // between (rebase, union merge on the log, push, the `campaign_read` row on origin, `overview` reading the rebased
 // commit, `pushed=` naming hashes a clone resolves and never the pre-rebase one, a decision taking one of them), the
-// aborted conflict, the deferred dirty tree, the paused campaign and the unreadable one.
+// aborted conflict, the deferred dirty tree, the merge pushed unrebased, the paused campaign and the unreadable one.
 //
 // The orchestrator's own commit is made as it is made in a session: `bin/fusion-commit-lock with` under a
 // `FUSION_SESSION_ID`, so the `commit` row the rebase then rewrites the hash of is the lock's and not a fixture's.
@@ -224,6 +224,48 @@ describe("bin/fusion-campaign sync, the commit-cycle read", () => {
     expect([run(a, {}, "sync").status, run(a, {}, "sync").stdout]).toEqual([5, "state=no-upstream\nbranch=side\n"]);
     for (const args of [["sync", "--ref", "origin/main"], ["sync", "--window", "1"], ["sync", "--read", "--read"]]) expect([run(a, {}, ...args).status, run(a, {}, ...args).stdout], args.join(" ")).toEqual([2, ""]);
   }, CASE_TIMEOUT * 5);
+
+  it("a merge commit in the range: no rebase, a note naming it, the merge pushed as it stands; with the upstream moved, rejected and nothing rewritten", () => {
+    const { origin } = world("merge", (p) => void campaignFile(p, ID, { state: { state: "running" } }));
+    /** A side branch merged with --no-ff, so `origin/main..HEAD` holds a merge; its tip and the merge's hash. */
+    const merged = (dir: string, tag: string): [string, string] => {
+      git(dir, "checkout", "-q", "-b", "side");
+      writeFileSync(join(dir, `side-${tag}.txt`), "side\n");
+      git(dir, "add", `side-${tag}.txt`);
+      git(dir, "commit", "-q", "-m", "feat: side");
+      const tip = git(dir, "rev-parse", "HEAD");
+      git(dir, "checkout", "-q", "main");
+      writeFileSync(join(dir, `main-${tag}.txt`), "main\n");
+      git(dir, "add", `main-${tag}.txt`);
+      git(dir, "commit", "-q", "-m", "feat: main");
+      git(dir, "merge", "-q", "--no-ff", "-m", "merge side", "side");
+      return [tip, git(dir, "rev-parse", "HEAD")];
+    };
+
+    // The upstream unmoved: the settling commit lands on the merge, the push is a fast-forward, the merge survives.
+    const a = clone(origin, "merge-a", A);
+    const [tip, merge] = merged(a, "a");
+    const r = run(a, { FUSION_SESSION_ID: "sid-a" }, "sync");
+    expect(r.status, r.stderr).toBe(0);
+    expect([r.value("state"), r.value("settled"), r.lines("note"), git(a, "rev-parse", "HEAD~1"), git(origin, "rev-parse", "main")]).toEqual(["ok", "yes", [`rebase-skipped-merge\t${merge}`], merge, git(a, "rev-parse", "HEAD")]);
+    expect(spawnSync("git", ["merge-base", "--is-ancestor", tip, "main"], { cwd: origin, env: env() }).status).toBe(0);
+    const pushed = r.lines("pushed").map((l) => l.split("\t")[0]);
+    expect([pushed.length, pushed.includes(tip), pushed.includes(merge), git(origin, "rev-list", "--merges", "main")]).toEqual([4, true, true, merge]);
+
+    // The upstream moved: no rebase, the push rejected with git's stderr, the merge still HEAD, nothing on origin rewritten.
+    const b = clone(origin, "merge-b", B);
+    const [, merge2] = merged(b, "b");
+    const c = clone(origin, "merge-c", C);
+    writeFileSync(join(c, "other.txt"), "other\n");
+    git(c, "add", "other.txt");
+    git(c, "commit", "-q", "-m", "feat: other");
+    git(c, "push", "-q", "origin", "main");
+    const upstream = git(origin, "rev-parse", "main");
+    const moved = run(b, {}, "sync");
+    expect([moved.status, moved.value("state"), moved.lines("note"), moved.lines("pushed"), moved.lines("conflict")]).toEqual([11, "rejected", [`rebase-skipped-merge\t${merge2}`], [], []]);
+    expect(moved.stderr).not.toBe("");
+    expect([git(b, "rev-parse", "HEAD"), git(b, "rev-list", "--merges", "-1", "HEAD"), git(origin, "rev-parse", "main"), existsSync(git(b, "rev-parse", "--git-path", "rebase-merge"))]).toEqual([merge2, merge2, upstream, false]);
+  }, CASE_TIMEOUT * 6);
 
   it("--read: this checkout's lane, its next with that package's own mode, each question with the shared record whose head answers it; nothing written, committed or pushed", () => {
     const [Q1, Q2, HELD] = ["261101-0006-which-parser.md", "261101-0007-which-schema.md", "261101-0010-held"];

@@ -557,9 +557,11 @@
 #      (no hash: the rebase may replace any). Where other tracked paths are
 #      dirty, nothing is committed, every dirty path is deferred, the rebase is
 #      skipped and the push is still attempted, as a fast-forward;
-#   6  `git rebase <upstream>`; on a stop, `git rebase --abort`, the
-#      conflicting paths named, `state=conflict`, exit 10. The user resolves
-#      it, nothing is forced;
+#   6  `git rebase <upstream>`, skipped like a deferral, the push still a
+#      fast-forward, where `git rev-list --merges <upstream>..HEAD` names a
+#      merge, which a plain rebase flattens into copies (`note=` below); on a
+#      stop, `git rebase --abort`, the conflicting paths named,
+#      `state=conflict`, exit 10. The user resolves it, nothing is forced;
 #   7  `git push` of HEAD to the upstream branch; a push that did not land,
 #      the remote's refusal and a transport failure alike, is `state=rejected`
 #      with git's stderr passed through, exit 11; after a push that landed, the
@@ -640,7 +642,9 @@
 #                       `several-campaigns-without-lanes\t<ids>`, the two
 #                       cases step 3 refuses to pick between; and
 #                       `package-unreadable`, `lane-member-unknown` and
-#                       `answers-several` as on `overview`.
+#                       `answers-several` as on `overview`; and
+#                       `rebase-skipped-merge\t<full hash>`, one per merge
+#                       that kept step 6 from rebasing, oldest first.
 #
 # ## probe and watch
 #

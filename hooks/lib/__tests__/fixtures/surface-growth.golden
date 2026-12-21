@@ -50,7 +50,7 @@
   archive-filter-key.test.ts 41
   campaign-cut.test.ts 214
   campaign-overview.test.ts 419
-  campaign-sync.test.ts 301
+  campaign-sync.test.ts 343
   campaign-watch.test.ts 344
   campaign-write.test.ts 313
   citation-form.test.ts 360
@@ -133,4 +133,4 @@
   window-bound.test.ts 24
   work-graph.test.ts 134
   workbench-citation-lint.test.ts 333
-  total 28812
+  total 28854

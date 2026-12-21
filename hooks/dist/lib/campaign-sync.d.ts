@@ -74,7 +74,9 @@
  * names the checkout and no hash, since the rebase may replace any. Where
  * other tracked paths are dirty (a sibling executor's in-flight edit), nothing
  * is committed, every dirty path is reported as deferred, the rebase is
- * skipped and the push is still attempted, as a fast-forward. A rebase that
+ * skipped and the push is still attempted, as a fast-forward; the same holds,
+ * with a note naming each, where `<upstream>..HEAD` holds a merge commit,
+ * which a plain rebase would flatten into copies. A rebase that
  * stops is aborted here, its conflicting paths reported, and the user
  * resolves it: nothing in fusion resolves a conflict for a person.
  *
