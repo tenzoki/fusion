@@ -23,6 +23,8 @@
  * suite importing the source does not run from.
  */
 
+import { afterAll } from "vitest";
+import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
@@ -219,4 +221,30 @@ export function campaignFile(project: JsonProject, id: string, overrides: Record
   const rel = `${CAMPAIGN_STORE}/${id}/${CAMPAIGN_RECORD}`;
   place(project, rel, JSON.stringify(document, null, 2) + "\n");
   return rel;
+}
+
+/**
+ * The campaign suites' shared setup: scratch directories under `<prefix>-`, removed after the file; a HOME of their own;
+ * `env` with the three identity exports cut and all three git config layers off, so the identity under test is the clone's.
+ */
+export function campaignScratch(prefix: string) {
+  const tmpRoots: string[] = [];
+  afterAll(() => {
+    for (const dir of tmpRoots) rmSync(dir, { recursive: true, force: true });
+  });
+  function scratch(tag: string): string {
+    const dir = realpathSync(mkdtempSync(resolve(tmpdir(), `${prefix}-${tag}-`)));
+    tmpRoots.push(dir);
+    return dir;
+  }
+  const home = scratch("home");
+  const base: Record<string, string | undefined> = { ...process.env };
+  for (const key of ["FUSION_PERSON", "FUSION_CHECKOUT", "FUSION_SESSION_ID"]) delete base[key];
+  const env = (extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({ ...base, HOME: home, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", ...extra });
+  function git(cwd: string, ...args: string[]): string {
+    const r = spawnSync("git", args, { cwd, encoding: "utf-8", env: env() });
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")} in ${cwd}: ${r.stderr}`);
+    return (r.stdout ?? "").trim();
+  }
+  return { scratch, home, base, env, git };
 }

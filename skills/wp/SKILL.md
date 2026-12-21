@@ -64,7 +64,7 @@ D="$OUT_PACKAGES/<YYMMDD-HHMM>-<topic>"; N="$D/<YYMMDD-HHMM>-<topic>.md"
 
 The domain is the user's where their content names one, else `domain=` of `"$FUSION_PLUGIN_ROOT/bin/fusion-session-domain"`. **`exit=0`**: filed at `open`; report the record's path. **Any other exit: the record you wrote stays, and no package was filed.** Name its path and the `fusion-write:` line to the user and delete nothing. `exit=7` alone may have filed it, outcome unknown: give the `operation_id=` and `id=` lines and resend nothing yourself.
 
-Only where the user's own words ask for `autonomous`, and after `exit=0`: keep their sentence verbatim in the directive, since the mode cites the record as their word, then:
+Only where the user's own words ask for `autonomous`, here or earlier in this session, and after `exit=0`: keep their sentence verbatim in the directive, since the mode cites the record as their word, then:
 
 ```bash
 H="$(shasum -a 256 "$WORKBENCH/$N" | cut -d' ' -f1)"

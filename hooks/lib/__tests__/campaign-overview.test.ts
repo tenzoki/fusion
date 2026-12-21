@@ -1,14 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { appendFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { commitListing, commitNamedBy } from "../campaign.js";
 import { buildFixture, fixture } from "./helpers/campaign-fixture.js";
 import { pluginRoot } from "./helpers/citation-scan.js";
 import { CASE_TIMEOUT } from "./helpers/guard-harness.js";
-import { campaignFile, claim, createPackage, jsonWorkbenchAt, must, placeRecord, setDependencies, type JsonProject, type Package } from "./helpers/json-workbench.js";
+import { campaignFile, campaignScratch, claim, createPackage, jsonWorkbenchAt, must, placeRecord, setDependencies, type JsonProject, type Package } from "./helpers/json-workbench.js";
 
 // Drives the real `bin/fusion-campaign overview` the way `fusion-forum.test.ts` drives its script: a bare origin, a
 // checkout that pushes into it and a checkout that reads, every path physical and no network. The pushing checkout's
@@ -23,17 +22,7 @@ import { campaignFile, claim, createPackage, jsonWorkbenchAt, must, placeRecord,
 const script = join(pluginRoot, "bin", "fusion-campaign");
 /** The reading checkout's identifier, pre-written so nothing is minted here. */
 const OWN = "abcdef01";
-const tmpRoots: string[] = [];
-afterAll(() => {
-  for (const dir of tmpRoots) rmSync(dir, { recursive: true, force: true });
-});
-
-function scratch(tag: string): string {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), `fusion-campaign-${tag}-`)));
-  tmpRoots.push(dir);
-  return dir;
-}
-const home = scratch("home");
+const { scratch, home } = campaignScratch("fusion-campaign");
 /** All three git config layers are cut off, so the identity under test is the fixture's. */
 const env = (extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({ ...process.env, HOME: home, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", ...extra });
 

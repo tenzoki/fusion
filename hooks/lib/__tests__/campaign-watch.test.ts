@@ -1,11 +1,10 @@
-import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, utimesSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, renameSync, utimesSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pluginRoot } from "./helpers/citation-scan.js";
 import { CASE_TIMEOUT } from "./helpers/guard-harness.js";
-import { campaignFile, claim, createPackage, jsonWorkbenchAt, must, placeRecord, type JsonProject, type Package } from "./helpers/json-workbench.js";
+import { campaignFile, campaignScratch, claim, createPackage, jsonWorkbenchAt, must, placeRecord, type JsonProject, type Package } from "./helpers/json-workbench.js";
 
 // Drives the real `bin/fusion-campaign probe` and `watch` over a local bare origin, a watching clone and a pushing
 // clone, at `--interval 1`: no network, every path physical. Under test is plan step 4 of
@@ -18,30 +17,12 @@ import { campaignFile, claim, createPackage, jsonWorkbenchAt, must, placeRecord,
 
 const script = join(pluginRoot, "bin", "fusion-campaign");
 const CHECKOUT = "e5e5e5e5";
-const tmpRoots: string[] = [];
 const live = new Set<ChildProcess>();
 afterEach(async () => {
   await Promise.all([...live].map((c) => stop(c, "SIGTERM")));
 });
-afterAll(() => {
-  for (const dir of tmpRoots) rmSync(dir, { recursive: true, force: true });
-});
 
-function scratch(tag: string): string {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), `fusion-campaign-watch-${tag}-`)));
-  tmpRoots.push(dir);
-  return dir;
-}
-const home = scratch("home");
-const base: Record<string, string | undefined> = { ...process.env };
-for (const key of ["FUSION_PERSON", "FUSION_CHECKOUT", "FUSION_SESSION_ID"]) delete base[key];
-const env = (extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({ ...base, HOME: home, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", ...extra });
-
-function git(cwd: string, ...args: string[]): string {
-  const r = spawnSync("git", args, { cwd, encoding: "utf-8", env: env() });
-  if (r.status !== 0) throw new Error(`git ${args.join(" ")} in ${cwd}: ${r.stderr}`);
-  return (r.stdout ?? "").trim();
-}
+const { scratch, home, base, env, git } = campaignScratch("fusion-campaign-watch");
 
 /** A bare origin with one commit on `main`, a watching clone carrying a workbench marker and an identity, and a pushing clone. */
 function world(tag: string): { origin: string; watcher: string; push: () => string } {

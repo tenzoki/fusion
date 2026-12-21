@@ -1,13 +1,12 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { campaignReadRow, mineOf, settleMessage, type CampaignAtRef } from "../campaign-sync.js";
 import { pluginRoot } from "./helpers/citation-scan.js";
 import { CASE_TIMEOUT } from "./helpers/guard-harness.js";
-import { campaignFile, claim, createPackage, jsonWorkbenchAt, must, placeRecord, type JsonProject, type Package } from "./helpers/json-workbench.js";
+import { campaignFile, campaignScratch, claim, createPackage, jsonWorkbenchAt, must, placeRecord, type JsonProject, type Package } from "./helpers/json-workbench.js";
 
 // Drives the real `bin/fusion-campaign sync` over a bare origin and two clones, the way `campaign-overview.test.ts`
 // drives `overview`: the workbench written by the kernel, the campaign file placed (the codec has no write for one),
@@ -28,27 +27,7 @@ const write = join(pluginRoot, "bin", "fusion-write");
 const LOG = "fusion-workbench/orchestrator-events.jsonl";
 const ID = "261101-0900-pipeline";
 const [A, B, C, D] = ["a1a1a1a1", "b2b2b2b2", "c3c3c3c3", "d4d4d4d4"];
-const tmpRoots: string[] = [];
-afterAll(() => {
-  for (const dir of tmpRoots) rmSync(dir, { recursive: true, force: true });
-});
-
-function scratch(tag: string): string {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), `fusion-campaign-sync-${tag}-`)));
-  tmpRoots.push(dir);
-  return dir;
-}
-const home = scratch("home");
-const base: Record<string, string | undefined> = { ...process.env };
-for (const key of ["FUSION_PERSON", "FUSION_CHECKOUT", "FUSION_SESSION_ID"]) delete base[key];
-/** All three git config layers cut off, no session export: the identity under test is the clone's. */
-const env = (extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({ ...base, HOME: home, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", ...extra });
-
-function git(cwd: string, ...args: string[]): string {
-  const r = spawnSync("git", args, { cwd, encoding: "utf-8", env: env() });
-  if (r.status !== 0) throw new Error(`git ${args.join(" ")} in ${cwd}: ${r.stderr}`);
-  return (r.stdout ?? "").trim();
-}
+const { scratch, env, git } = campaignScratch("fusion-campaign-sync");
 const resolves = (cwd: string, hash: string): boolean => spawnSync("git", ["cat-file", "-e", `${hash}^{commit}`], { cwd, env: env() }).status === 0;
 
 interface Run {

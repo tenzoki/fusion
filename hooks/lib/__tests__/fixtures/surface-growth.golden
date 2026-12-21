@@ -18,12 +18,12 @@
   data-implementer.md 16036
   document-editor.md 13230
   implementation-planner.md 20773
-  orchestrator.md 98245
+  orchestrator.md 98645
   policy-curator.md 79045
   requirements-designer.md 17664
   reviewer.md 13820
   state-auditor.md 21781
-  total 327352
+  total 327752
 
 [skills bytes]
   archive/SKILL.md 26456
@@ -42,16 +42,16 @@
   reconcile/SKILL.md 6792
   setup/SKILL.md 16345
   wp-order/SKILL.md 5591
-  wp/SKILL.md 6337
-  total 248142
+  wp/SKILL.md 6370
+  total 248175
 
 [hook-tests lines]
   agent-dispatch-observation.test.ts 338
   archive-filter-key.test.ts 41
   campaign-cut.test.ts 214
-  campaign-overview.test.ts 419
-  campaign-sync.test.ts 343
-  campaign-watch.test.ts 344
+  campaign-overview.test.ts 408
+  campaign-sync.test.ts 322
+  campaign-watch.test.ts 325
   campaign-write.test.ts 313
   citation-form.test.ts 360
   citation-grammar-boundaries.test.ts 255
@@ -93,7 +93,7 @@
   helpers/citation-scan.ts 56
   helpers/growth-bound.ts 178
   helpers/guard-harness.ts 1035
-  helpers/json-workbench.ts 222
+  helpers/json-workbench.ts 250
   helpers/prompt-blocks.ts 28
   hook-fail-open.test.ts 614
   hook-route-exclusion.test.ts 329
@@ -123,6 +123,7 @@
   rules-emission-golden.test.ts 1189
   rules-voice-profile.test.ts 319
   sentence-identifier-containment.test.ts 465
+  session-mode-pin.test.ts 16
   session-start-event.test.ts 150
   session-start-subdirectory.test.ts 289
   staging-check-this-commit-pin.test.ts 19
@@ -134,4 +135,4 @@
   window-bound.test.ts 24
   work-graph.test.ts 134
   workbench-citation-lint.test.ts 333
-  total 28871
+  total 28864
