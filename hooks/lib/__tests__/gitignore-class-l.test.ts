@@ -11,3 +11,6 @@ it("appends one line per uncovered class L entry, once, and commits nothing", ()
   const once = state(d); expect(once.startsWith(before) && once.includes("node_modules\nfusion-workbench/")).toBe(true); expect(sh(d, block).stdout).toBe(""); expect(state(d)).toBe(once);
 });
 it("writes nothing where the workbench is ignored whole", () => { const d = repo("fusion-workbench/\n"); expect(sh(d, block).stdout).toBe(""); expect(readFileSync(join(d, ".gitignore"), "utf-8")).toBe("fusion-workbench/\n"); });
+// The L row is found by prefix, so the table around it is checked as one block: a splice into a row (261222-0111) left an orphaned L row the prefix still matched.
+it("reads the L row out of an intact four-class table", () => { const t = readFileSync(join(pluginRoot, "rules", "workbench-tracking.md"), "utf-8").split("\n"), h = t.indexOf("| Class | Entries | What it means under several checkouts |"), end = t.findIndex((l, i) => i > h && !l.startsWith("|")), rows = t.slice(h + 2, end);
+  expect(rows.map((r) => r.slice(0, 7))).toEqual(["| **R1.", "| **R2.", "| **R3.", "| **L. "]); expect(rows[3]).toBe(row); expect(rows[2].endsWith("ruled 2026-09-24). |")).toBe(true); for (const r of rows) expect(r.endsWith(" |") && r.split("`").length % 2, r.slice(0, 7)).toBe(1); expect(t.filter((l) => /^## .*[`|]/.test(l))).toEqual([]); });

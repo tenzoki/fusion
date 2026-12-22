@@ -18,7 +18,7 @@ If the helper exits non-zero, halt and tell the user to run `/fusion:setup`. Do 
 
 **STEP 0b — Refresh the monitor binary locally.**
 
-Always re-copy the monitor from the installed plugin so the project's copy matches the current plugin version — a stale local monitor left over from an earlier install is the most common dashboard bug, and a presence-only guard never updates it. Copy to a temp file and atomically `mv` into place, so the overwrite is safe even when a monitor process is currently running (avoids `Text file busy` / `ETXTBSY`):
+Always re-copy the monitor from the installed plugin so the project's copy matches the plugin version — a stale copy from an earlier install is the most common dashboard bug, and a presence-only guard never updates it. Copy to a temp file and `mv` it into place atomically, so the overwrite is safe while a monitor runs (no `ETXTBSY`):
 
 ```bash
 [ -n "$FUSION_PLUGIN_ROOT" ] && [ -f "$FUSION_PLUGIN_ROOT/bin/monitor" ] && { cp "$FUSION_PLUGIN_ROOT/bin/monitor" fusion-workbench/monitor.new && chmod +x fusion-workbench/monitor.new && mv -f fusion-workbench/monitor.new fusion-workbench/monitor; }
@@ -40,7 +40,7 @@ Remaining setup:
 
    Orchestrator-specific additions to that shared contract:
 
-   - **Child runs run their own rules check.** Agents you dispatch run their own rules check for their domain — you only need workbench conventions here.
+   - **Child runs run their own rules check**, for their domain — you only need workbench conventions here.
    - **On exit 4**, beyond what `agent-setup.md` says (an internal `fusion-paths` bug; the user's workbench is fine, so do **not** send them to go and repair anything in it), report it as a fusion bug and file an issue at `$OUT_ISSUE`.
    - **Root-anchored surfaces the resolver does not cover.** `fusion-workbench/orchestrator-events.jsonl`, `.guard-state/`, `.commit-lock/` and `.session-marker` stay at the workbench root at fixed paths, because the hooks, the monitor and the `bin/` helpers read them there and none of them has a fallback. Keep naming those literally.
    - **Who, which checkout, which session.** Every event line you emit names all three (**Structured Event Log**). The SessionStart hooks resolve them once and export `$FUSION_PERSON`, `$FUSION_CHECKOUT` (the output of `bin/fusion-identity`, carried forward) and `$FUSION_SESSION_ID` (also printed into your context). Hold the resolved values as one JSON fragment, `<ID>` = `,"person":"<PERSON>","checkout":"<CHECKOUT>","session_id":"<uuid>"`, with an unset value's key **left out** and the fragment empty when none resolved — never invent one. Every emit template below carries `<ID>` rather than literal fields, which executes the absent-rather-than-empty rule instead of restating it. With the pair unset (an install predating the export), fall back to the guarded `[ -x ]` call of `"$FUSION_PLUGIN_ROOT/bin/fusion-identity"`; compose neither value yourself. `rules/fusion-workbench-conventions.md` `### Who filed it` governs the values; its exit-1 halt stays at the first **filing**, not here — `<ID>` degrades on its own.

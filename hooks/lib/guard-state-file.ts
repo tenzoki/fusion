@@ -30,11 +30,11 @@
  * `writeFileSync` where this one writes through a `.tmp` and a rename, and all
  * three read with an `as` cast where this one takes a coercion. Decision
  * `260811-1146_*_does-the-measurement-family-get-a-shared-chassis-before-the-fourth-module.md` moved them onto the seam and widened it by one optional `root`,
- * which is the only thing they needed and did not have. Two modules use it
- * today — `review-coverage.ts` and `staging-drift.ts`. `churn.ts` and
- * `state-drift.ts` were the third and fourth, both removed on 2026-08-15, and
- * `escalation.ts` the fifth, removed on 2026-08-16 with the halt it counted
- * toward.
+ * which is the only thing they needed and did not have. Four modules use it
+ * today — `citation-form.ts`, `review-coverage.ts`, `staging-drift.ts` and
+ * `temp-paths.ts`. `churn.ts` and `state-drift.ts` used it too, both removed
+ * on 2026-08-15, and so did `escalation.ts`, removed on 2026-08-16 with the
+ * halt it counted toward.
  *
  * So the seam is a parameter rather than a pattern to reproduce:
  * `loadGuardState` takes the coercion, and a state module that wants to persist

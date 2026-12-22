@@ -18,18 +18,18 @@
   data-implementer.md 16036
   document-editor.md 13230
   implementation-planner.md 20758
-  orchestrator.md 98928
+  orchestrator.md 98926
   policy-curator.md 79045
   requirements-designer.md 17664
   reviewer.md 13820
   state-auditor.md 21781
-  total 328020
+  total 328018
 
 [skills bytes]
   archive/SKILL.md 26456
   cadence/SKILL.md 23482
   campaign/SKILL.md 20948
-  check/SKILL.md 32619
+  check/SKILL.md 32636
   cleanup/SKILL.md 6979
   commit/SKILL.md 6167
   curate/SKILL.md 12587
@@ -43,7 +43,7 @@
   setup/SKILL.md 16345
   wp-order/SKILL.md 5591
   wp/SKILL.md 6370
-  total 248175
+  total 248192
 
 [hook-tests lines]
   agent-dispatch-observation.test.ts 338
@@ -84,7 +84,7 @@
   fusion-stores.test.ts 87
   fusion-tmp.test.ts 377
   fusion-work-order.test.ts 154
-  gitignore-class-l.test.ts 13
+  gitignore-class-l.test.ts 16
   glob-nomatch-lint.test.ts 138
   guard-bash-integration.test.ts 334
   guard-project-config-integration.test.ts 232
@@ -135,4 +135,4 @@
   window-bound.test.ts 24
   work-graph.test.ts 134
   workbench-citation-lint.test.ts 333
-  total 28868
+  total 28871

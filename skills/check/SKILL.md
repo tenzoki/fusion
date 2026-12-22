@@ -253,7 +253,7 @@ C="$FUSION_PLUGIN_ROOT/bin/fusion-checkout-name"
 
 The rest: that helper's header.
 
-## gitignore — a tracked workbench against the four-class partition
+## gitignore — class L ignored; a tracked workbench against the four-class partition
 
 `rules/workbench-tracking.md` `## The four classes` says which root entries travel and which stay. **In any git work tree, tracked workbench or not, a class L entry no ignore rule covers gets `fusion-workbench/<entry>` appended to `./.gitignore`** (`dir/*` for a directory), printed, never committed, never asked about: decision `261214-2148-does-setup-write-ignore-lines-for-per-checkout-state-and-commit-its-own-files.md`, option 2, which reverses "reported and not repaired" of the two `260825-1030_*` records below for that entry alone. A directory is probed by a file inside it (defect `260905-2234_*_step-0js-new-unignored-branch-fires-on-a-directory-whose-contents-are-ignored-by-the-dir-star-form.md`). Where the work tree tracks `fusion-workbench/`, decisions `260825-1030_*_may-a-project-depart-from-the-four-class-partition-deliberately-and-say-so-once.md` and `260825-1030_*_does-setup-repair-a-gitignore-that-departs-from-the-four-class-partition.md` say what fusion does when its `.gitignore` departs from the partition: repair an excluded R2/R3 entry with a negation line, report a tracked class L entry, repair `.checkout-id` alone (the one whose tracking gives a wrong answer, not noise), never touch an R1 exclusion, ask nothing. Every question is `git check-ignore`, never a text read of `.gitignore`, for the reason the rule gives for `git check-attr`.
 
