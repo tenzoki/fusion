@@ -1,0 +1,28 @@
+{
+  "schema": "fusion.evidence/v1",
+  "id": "55457f9c-d81e-4ee4-b575-61288069dd55",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "subject": {
+    "git_tree": "abff05353a66ac7df5794f99d4704ef05dc6e782",
+    "git_range": null
+  },
+  "brief_revision": "sha256:a928eadd99accb13348c25499b99108a39eb224a6387e1c7223c8e05fcdb3074",
+  "plan_revision": "sha256:774de9d169c0d91572b48d359c1362b35fac14139610370fe4f01690e3389e3a",
+  "role": {
+    "profile": "reviewer",
+    "version": "13.6.3"
+  },
+  "host": "claude-code",
+  "execution_policy": "claude-guided",
+  "verdict": "accept",
+  "uncertainties": [],
+  "checks": [],
+  "report": {
+    "path": "work-packages/261217-2207-build-the-five-pilot-rulings/reviews/261222-0157-reviewer-five-pilot-rulings-revfix.md",
+    "sha256": "sha256:e5c6f3d8d610d6535df225431dc89ec697c37869101b2638aae525fb421ea17b",
+    "kind": "review"
+  },
+  "predecessor": null,
+  "accepted_at": "2026-12-22T00:58:24Z",
+  "extensions": {}
+}
