@@ -375,6 +375,25 @@ Nothing migrates. No record is converted, no field is added, and the codec is un
 question and its answer are ordinary decision records whose head carries the lines `**Asked by:**`,
 `**Set aside:**` and `**Answers:**`. A project with no running campaign sees no change.
 
+## 13.7.0: per-checkout state is ignored without a question
+
+13.7.0's `gitignore` check (`/fusion:check --only gitignore`) runs in any git work tree, tracked
+workbench or not, and appends `fusion-workbench/<entry>` to the project root's `.gitignore` for each
+per-checkout entry no rule covers (class L in the tracking rule). It prints each line it
+wrote, asks nothing and commits nothing.
+
+1. Run `fusion --update` and restart. Every periodic check is then due once, because each stamp
+   names the previous version; the session start names them, and `/fusion:setup` runs them.
+2. Read the lines it appended and commit `.gitignore` yourself. A checkout that pulls them finds
+   its entries covered and writes nothing.
+
+The rest needs no action: the commit lock stages the missing half of a record pair
+whose other half the commit staged, and prints it; campaign sync no longer rebases a
+merge commit flat, pushes fast-forward only and prints `note=rebase-skipped-merge`; a mode you state
+in a session is written onto each item filed or claimed later in it; at closure in `ordinary` mode
+the orchestrator puts to you only the stop conditions it cannot show to hold; the system-temp
+advisory names each mention once per session, and the deny stays. Nothing migrates.
+
 ## Where to read more
 
 - `rules/fusion-workbench-conventions.md` `## Work packages`: every control field and the one
