@@ -16,8 +16,8 @@
 // PRESENCE, NEVER SUBSTANCE — the stated weakness of fix direction 1, accepted
 // here rather than worked around. Nothing below judges whether a clause is
 // good, complete, answerable, or true. A plan satisfies this gate with one
-// clause of any quality. Whether the clauses hold is what the human is asked at
-// `## Closing a work package` step 3, and that question is not moved here.
+// clause of any quality. Whether the clauses hold is judged on evidence at
+// `## Closing a work package` step 3, and that judgement is not moved here.
 //
 // WHAT COUNTS AS FILLED, and why the placeholder is judged too. The mandate has
 // two halves — the section is present, and it is never left as the angle-bracket
@@ -114,8 +114,8 @@ const REMEDY: Record<Exclude<Verdict, "ok">, string> = {
   placeholder:
     `'${SECTION}' still holds only its angle-bracket placeholder\n` +
     `    -> replace the '<...>' with the plan's own clauses. agents/implementation-planner.md:160 states the section is\n` +
-    `       mandatory and is never left as the placeholder; the orchestrator reads these clauses back to\n` +
-    `       the user before the work closes (agents/orchestrator.md:866), and a placeholder gives it\n` +
+    `       mandatory and is never left as the placeholder; the orchestrator judges these clauses, or asks\n` +
+    `       the user, before the work closes (agents/orchestrator.md:866), and a placeholder gives it\n` +
     `       nothing to read.`,
 };
 

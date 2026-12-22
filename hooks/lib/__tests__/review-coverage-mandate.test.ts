@@ -316,7 +316,7 @@ describe("review-coverage mandate: the consumer", () => {
     expect(section, "the `## Review coverage` section is gone or was renamed").not.toBe("");
     expect(section).toContain("bin/fusion-review-coverage");
     expect(
-      /\*\*The review — the one pass[\s\S]*?plus the carried[\s\S]*?\*\*Read the plan/.test(
+      /\*\*The review — the one pass[\s\S]*?plus the carried[\s\S]*?\*\*Judge the plan/.test(
         orchestrator(),
       ),
       "the one dispatch left (Closing a work package step 2, decision 260827-1120) never adds the carried out-of-scope list to its scope.",

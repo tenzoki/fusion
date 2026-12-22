@@ -43,7 +43,7 @@ The orchestrator **must stop and ask the user** before proceeding when any of th
 | Plan step explicitly flagged as requiring approval | The implementation-planner's judgment |
 | Task would modify files outside the project tree | Safety |
 | A hand-run reconciliation returned anything but `coherent`, or `coherent` with recommendation `state brief` | Aggregate Coherence not achieved, the brief stopped short, judged unreachable, or never stated |
-| A work package is about to close and its plan carries a stop-conditions section | The clauses bind nobody mechanically; a human answering them is the whole of the enforcement |
+| A work package is about to close and its plan carries a stop-conditions section | Each clause is judged on cited evidence; the user answers every clause not shown to hold |
 | A work package is to be claimed, released, paused, finished, dropped, split or merged | The store's maintenance is confirmed operation by operation |
 | The implementation-planner is about to be dispatched and this checkout holds no claimed work package | Work spanning more than one dispatch is claimable only as an item; two checkouts otherwise plan it in parallel |
 
