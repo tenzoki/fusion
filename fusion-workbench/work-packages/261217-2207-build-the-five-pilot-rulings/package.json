@@ -3,7 +3,7 @@
   "id": "97a057ee-1b5d-4e7c-869a-98acdbafef16",
   "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
   "domain": "code",
-  "status": "claimed",
+  "status": "done",
   "claim": {
     "checkout_id": "114caf11",
     "person": "Kai Stalmann <ks@qantr.com>",
@@ -37,7 +37,20 @@
   ],
   "references": [],
   "evidence": [],
-  "outcome": null,
+  "outcome": {
+    "class": "completed",
+    "reason": "The five pilot rulings are built, each covered by a test or a checked text; the closing review (revise) was fixed in ca014bec and the second review accepted it.",
+    "evidence": [
+      {
+        "ref": {
+          "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+          "record_id": "55457f9c-d81e-4ee4-b575-61288069dd55",
+          "revision": "sha256:a73c4b84ed6a358aeb54ccc17fa569447e279f41345c49c26c4e1f955ebe7407"
+        },
+        "policy": "claude-guided"
+      }
+    ]
+  },
   "provenance": {
     "source": "created",
     "legacy_fields": {}
