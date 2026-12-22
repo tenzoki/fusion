@@ -39,3 +39,6 @@ None. This is a scope decision about the mode, and it belongs in the same discus
 
 ---
 Answered: 261214-2148-does-a-mode-reach-beyond-its-package-and-does-a-held-claim-absorb-a-new-brief.md `## Options` — option 2, part (a) only: a mode stated in a session is written onto each item filed or claimed later in that session, the sentence copied into each narrative; part (b) is deferred in 261217-2202-does-a-held-claim-absorb-a-new-brief.md; ruled by user, Kai Stalmann <ks@qantr.com>
+
+---
+Implemented: `agents/orchestrator.md` `## Work packages` and `skills/wp/SKILL.md` — a mode stated in a session reaches each item filed or claimed later in it (option 2); the held-claim half stays with the deferred 261217-2202-does-a-held-claim-absorb-a-new-brief.md

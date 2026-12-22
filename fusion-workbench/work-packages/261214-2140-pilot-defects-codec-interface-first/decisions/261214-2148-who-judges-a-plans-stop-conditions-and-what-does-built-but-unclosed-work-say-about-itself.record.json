@@ -17,9 +17,9 @@
   },
   "extensions": {},
   "control": {
-    "state": "answered",
+    "state": "implemented",
     "answer_ref": "261214-2148-who-judges-a-plans-stop-conditions-and-what-does-built-but-unclosed-work-say-about-itself.md",
-    "implementation_ref": null,
+    "implementation_ref": "c0639aed9b3b0e75c54de98975e68955e63ac832",
     "superseded_by": null,
     "deferral": null
   }

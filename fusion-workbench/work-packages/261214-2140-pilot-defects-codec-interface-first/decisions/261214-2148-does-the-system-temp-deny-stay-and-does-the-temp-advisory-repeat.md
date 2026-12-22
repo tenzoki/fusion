@@ -30,3 +30,6 @@ Option 2. It removes the repetition the pilot measured and leaves the deny, whos
 
 ---
 Answered: 261214-2148-does-the-system-temp-deny-stay-and-does-the-temp-advisory-repeat.md `## Options` — option 2: each mention is named once per session through a throttle record, the deny stays; ruled by user, Kai Stalmann <ks@qantr.com>
+
+---
+Implemented: `hooks/lib/temp-paths.ts` `observeTempPathsForModel` and the temp-mentions throttle record — each system-temp mention is named once per session; the deny stays

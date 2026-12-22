@@ -38,3 +38,6 @@ None. The pilot's evidence for (b) comes from a stand-in, not from a person, and
 
 ---
 Answered: 261214-2148-who-judges-a-plans-stop-conditions-and-what-does-built-but-unclosed-work-say-about-itself.md `## Options` — part (b) yes, as in option 3: the orchestrator judges each clause against cited evidence and puts only the clauses it cannot show to hold to the user; part (a) is deferred, not refused, in 261217-2205-does-a-package-get-a-state-between-claimed-and-done.md; ruled by user, Kai Stalmann <ks@qantr.com>
+
+---
+Implemented: `agents/orchestrator.md` `## Closing a work package` step 3 — in ordinary mode the orchestrator judges each stop-condition clause against cited evidence and puts only the rest to the user (part (b) of option 3)

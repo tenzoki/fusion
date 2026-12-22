@@ -30,3 +30,6 @@ Option 1 until step 5 is measured. Step 5 removes the cause the pilot measured (
 
 ---
 Answered: 261214-2148-may-a-helper-stage-the-control-file-beside-a-narrative-the-caller-named.md `## Options` — option 2: `fusion-commit-lock with` stages the modified or untracked other half of each staged pair and prints each path it added, nothing else; ruled by user, Kai Stalmann <ks@qantr.com>
+
+---
+Implemented: `bin/fusion-commit-lock` `with` and `hooks/lib/staging-drift.ts` `missingHalves` — the lock stages the missing half of a pair the held command staged and prints it; documented in `rules/commit-lock.md` `### The lock completes a split pair` (c50e2109)
