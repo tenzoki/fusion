@@ -1,0 +1,23 @@
+{
+  "schema": "fusion.record/v1",
+  "id": "29f7f828-f090-46df-a8bd-08774dd3eec7",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "kind": "issue",
+  "narrative": {
+    "path": "work-packages/261217-2207-build-the-five-pilot-rulings/issues/261222-0111-workbench-tracking-rule-section-spliced-into-the-r3-table-row.md"
+  },
+  "filed_by": {
+    "actor": "reviewer",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "references": [],
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {},
+  "control": {
+    "state": "open",
+    "disposition": null
+  }
+}
