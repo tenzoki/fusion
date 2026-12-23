@@ -10033,3 +10033,4 @@
 {"ts":"2026-12-23T09:29:26","event":"portfolio_refresh","person":"Kai Stalmann <ks@qantr.com>","checkout":"73746f42","session_id":"bb9fbbe6-9d24-40cd-8734-d15f5910ae14","detail":"261223-0858-one-thread-by-default-roles-on-a-trigger"}
 {"ts":"2026-12-23T09:29:27","event":"commit","person":"Kai Stalmann <ks@qantr.com>","checkout":"73746f42","session_id":"bb9fbbe6-9d24-40cd-8734-d15f5910ae14","detail":"c929f162 docs(workbench): close the one-thread rebuild"}
 {"ts":"2026-12-23T11:54:41","event":"session_end","person":"Kai Stalmann <ks@qantr.com>","checkout":"73746f42","session_id":"bb9fbbe6-9d24-40cd-8734-d15f5910ae14","detail":"fusion 14.0.0 published at 1b7e74ec: one thread by default; cost measurement postponed by the user"}
+{"ts":"2026-12-23T12:12:10","event":"commit","person":"Kai Stalmann <ks@qantr.com>","checkout":"73746f42","session_id":"bb9fbbe6-9d24-40cd-8734-d15f5910ae14","detail":"77fd278b chore(workbench): register checkout 73746f42 as keen-shoal"}
