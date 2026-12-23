@@ -13,67 +13,67 @@
 
 [agents bytes]
   analyst.md 21484
-  code-implementer.md 12228
+  code-implementer.md 12217
   consultant.md 13046
-  data-implementer.md 16036
+  data-implementer.md 16011
   document-editor.md 13230
-  implementation-planner.md 20758
-  orchestrator.md 98926
-  policy-curator.md 79045
-  requirements-designer.md 17664
+  implementation-planner.md 21010
+  orchestrator.md 10213
+  policy-curator.md 79042
+  requirements-designer.md 17643
   reviewer.md 13820
-  state-auditor.md 21781
-  total 328018
+  state-auditor.md 21656
+  total 239372
 
 [skills bytes]
   archive/SKILL.md 26456
   cadence/SKILL.md 23482
-  campaign/SKILL.md 20948
+  campaign/SKILL.md 20989
   check/SKILL.md 32636
-  cleanup/SKILL.md 6979
-  commit/SKILL.md 6167
-  curate/SKILL.md 12587
+  cleanup/SKILL.md 6689
+  commit/SKILL.md 5893
+  curate/SKILL.md 12610
   discuss/SKILL.md 15700
-  help/SKILL.md 16009
+  help/SKILL.md 15666
   memo/SKILL.md 6824
-  migrate/SKILL.md 29643
-  news/SKILL.md 8223
+  migrate/SKILL.md 29790
+  news/SKILL.md 8672
   post/SKILL.md 6694
   reconcile/SKILL.md 6792
-  setup/SKILL.md 16345
+  setup/SKILL.md 14355
   wp-order/SKILL.md 5591
-  wp/SKILL.md 6370
-  total 247446
+  wp/SKILL.md 6375
+  total 245214
 
 [hook-tests lines]
   agent-dispatch-observation.test.ts 338
   archive-filter-key.test.ts 41
   campaign-cut.test.ts 214
   campaign-overview.test.ts 408
-  campaign-sync.test.ts 322
+  campaign-sync.test.ts 324
   campaign-watch.test.ts 325
   campaign-write.test.ts 313
   citation-form.test.ts 360
   citation-grammar-boundaries.test.ts 255
   citation-sweep.test.ts 813
   claude-md-weight.test.ts 209
-  closure-after-complete-plan-pin.test.ts 31
-  commit-message-path.test.ts 401
+  closure-after-complete-plan-pin.test.ts 25
+  commit-message-path.test.ts 334
   committed-dist.test.ts 328
   config.test.ts 950
-  context-manifest.test.ts 507
+  context-manifest.test.ts 491
   declared-citation-paths.test.ts 84
   deliverable-language-lint.test.ts 136
-  derivable-enumerations-lint.test.ts 475
+  derivable-enumerations-lint.test.ts 472
   domain-cascade-order-lint.test.ts 232
-  domain-cascade.test.ts 888
+  domain-cascade.test.ts 876
   edge-answers.test.ts 190
-  executor-verification-report-lint.test.ts 238
+  executor-verification-report-lint.test.ts 197
   fenced-code-exemption.test.ts 206
   fusion-checkout-name.test.ts 202
   fusion-citation-check.test.ts 381
   fusion-claimed-package.test.ts 219
-  fusion-commit-lock.test.ts 490
+  fusion-commit-lock.test.ts 571
   fusion-count-sources.test.ts 413
   fusion-events.test.ts 438
   fusion-forum.test.ts 251
@@ -96,8 +96,8 @@
   helpers/json-workbench.ts 250
   helpers/prompt-blocks.ts 28
   hook-fail-open.test.ts 614
-  hook-route-exclusion.test.ts 329
-  hooks-wiring.test.ts 136
+  hook-route-exclusion.test.ts 378
+  hooks-wiring.test.ts 139
   identity-mint-notice.test.ts 118
   legacy-halt-clearing.test.ts 213
   legacy-import.test.ts 178
@@ -105,7 +105,8 @@
   marker-format-lint.test.ts 163
   migrate.test.ts 938
   monitor-warnings-panel.test.ts 1327
-  path-literal-lint.test.ts 329
+  orchestrator-core.test.ts 88
+  path-literal-lint.test.ts 297
   paths.test.ts 31
   plan-size.test.ts 175
   plan-stopping-section-lint.test.ts 224
@@ -116,17 +117,16 @@
   record-client.test.ts 202
   record-index.test.ts 59
   record-short-form-lint.test.ts 16
-  record-write.test.ts 483
-  reference-resolution-lint.test.ts 1011
-  review-coverage-mandate.test.ts 353
+  record-write.test.ts 502
+  reference-resolution-lint.test.ts 1012
+  review-coverage-mandate.test.ts 313
   review-coverage.test.ts 927
-  rules-emission-golden.test.ts 1189
+  rules-emission-golden.test.ts 1113
   rules-voice-profile.test.ts 319
   sentence-identifier-containment.test.ts 465
   session-mode-pin.test.ts 16
   session-start-event.test.ts 150
   session-start-subdirectory.test.ts 289
-  staging-check-this-commit-pin.test.ts 19
   staging-drift.test.ts 777
   store-name-migration.test.ts 316
   surface-growth-bound.test.ts 557
@@ -135,4 +135,4 @@
   window-bound.test.ts 24
   work-graph.test.ts 134
   workbench-citation-lint.test.ts 333
-  total 28871
+  total 28802

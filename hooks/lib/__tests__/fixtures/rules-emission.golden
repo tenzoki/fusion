@@ -14,82 +14,76 @@
 # profiles are out of scope — they vary per consuming project.
 
 [analyst]
-  agent-setup.md 4349
-  fusion-workbench-conventions.md 68182
+  agent-setup.md 2228
+  workbench-essentials.md 4443
   critical-stance.md 10384
   design-diagrams.md 5305
-  total 88220
+  total 22360
 
 [code-implementer]
-  agent-setup.md 4349
-  fusion-workbench-conventions.md 68182
+  agent-setup.md 2228
+  workbench-essentials.md 4443
   critical-stance.md 10384
-  total 82915
+  total 17055
 
 [consultant]
-  agent-setup.md 4349
-  fusion-workbench-conventions.md 68182
+  agent-setup.md 2228
+  workbench-essentials.md 4443
   critical-stance.md 10384
-  user-facing-output.md 11020
-  total 93935
+  user-facing-output.md 11092
+  total 28147
 
 [data-implementer]
-  agent-setup.md 4349
-  fusion-workbench-conventions.md 68182
+  agent-setup.md 2228
+  workbench-essentials.md 4443
   critical-stance.md 10384
-  total 82915
+  total 17055
 
 [document-editor]
-  agent-setup.md 4349
-  fusion-workbench-conventions.md 68182
+  agent-setup.md 2228
+  workbench-essentials.md 4443
   critical-stance.md 10384
-  user-facing-output.md 11020
+  user-facing-output.md 11092
   project-language.md 5706
-  total 99641
+  total 33853
 
 [implementation-planner]
-  agent-setup.md 4349
-  fusion-workbench-conventions.md 68182
+  agent-setup.md 2228
+  workbench-essentials.md 4443
   critical-stance.md 10384
   decision-record-examples.md 4483
   design-diagrams.md 5305
-  total 92703
+  total 26843
 
 [orchestrator]
-  agent-setup.md 4349
-  fusion-workbench-conventions.md 68182
-  critical-stance.md 10384
-  user-facing-output.md 11020
-  decision-record-examples.md 4483
-  commit-lock.md 11526
-  total 109944
+  total 0
 
 [policy-curator]
-  agent-setup.md 4349
-  fusion-workbench-conventions.md 68182
+  agent-setup.md 2228
+  fusion-workbench-conventions.md 68290
   critical-stance.md 10384
-  user-facing-output.md 11020
-  total 93935
+  user-facing-output.md 11092
+  total 91994
 
 [requirements-designer]
-  agent-setup.md 4349
-  fusion-workbench-conventions.md 68182
+  agent-setup.md 2228
+  workbench-essentials.md 4443
   critical-stance.md 10384
-  user-facing-output.md 11020
+  user-facing-output.md 11092
   decision-record-examples.md 4483
   design-diagrams.md 5305
-  total 103723
+  total 37935
 
 [reviewer]
-  agent-setup.md 4349
-  fusion-workbench-conventions.md 68182
+  agent-setup.md 2228
+  workbench-essentials.md 4443
   critical-stance.md 10384
   review-contract.md 6801
-  total 89716
+  total 23856
 
 [state-auditor]
-  agent-setup.md 4349
-  fusion-workbench-conventions.md 68182
+  agent-setup.md 2228
+  fusion-workbench-conventions.md 68290
   critical-stance.md 10384
   decision-record-examples.md 4483
-  total 87398
+  total 85385

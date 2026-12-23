@@ -1,0 +1,28 @@
+{
+  "schema": "fusion.evidence/v1",
+  "id": "9e1a8b97-64c1-4898-823b-c74d6c0bf99c",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "subject": {
+    "git_tree": "ff7ec36f1401288ed75ce9a810d2dd4eb9dbf9fa",
+    "git_range": null
+  },
+  "brief_revision": "sha256:089556bb308361677223213ac8f903afb350bba75a497549c0c2d342f655a2bc",
+  "plan_revision": "sha256:88e54e0815bae0d456875c43e82eac337c1f1940466214255654e7a28bc85f27",
+  "role": {
+    "profile": "reviewer",
+    "version": "14.0.0"
+  },
+  "host": "claude-code",
+  "execution_policy": "claude-guided",
+  "verdict": "revise",
+  "uncertainties": [],
+  "checks": [],
+  "report": {
+    "path": "work-packages/261223-0858-one-thread-by-default-roles-on-a-trigger/reviews/261223-0955-reviewer-one-thread-by-default.md",
+    "sha256": "sha256:04ba5f2b6dd5f777cdfd60f595c90094f6c9f5ea8787e74a6dc566aa6dbffcb1",
+    "kind": "review"
+  },
+  "predecessor": null,
+  "accepted_at": "2026-12-23T08:55:12Z",
+  "extensions": {}
+}

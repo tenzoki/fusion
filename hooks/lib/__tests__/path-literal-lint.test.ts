@@ -275,38 +275,6 @@ describe("path-literal lint: the definition sites are enumerated, not assumed", 
   });
 });
 
-describe("path-literal lint: setup's key needs stay a subset of the orchestrator's", () => {
-  // Issue item 4. `skills/setup/SKILL.md` deliberately calls `fusion-paths
-  // orchestrator` (documented at skills/setup/SKILL.md Step 2): setup IS the
-  // orchestrator's Setup, and the values resolved there are held by the
-  // orchestrator for the whole session. So every $OUT_*/$SCAN_* key setup names
-  // must be one the orchestrator's prompt names, or `fusion-paths orchestrator`
-  // will not emit it and setup's snapshot silently under-reports.
-  //
-  // This is not the retired key-set-agreement gate (which became a tautology
-  // once fusion-paths derived each set by grepping the one prompt that names
-  // it). It relates two DIFFERENT prompts and can genuinely drift: drop a
-  // `$SCAN_BACKLOG` usage from orchestrator.md, or add a new `$`-key to setup,
-  // and the subset breaks.
-  function keysNamedIn(rel: string): Set<string> {
-    const body = readFileSync(join(pluginRoot, rel), "utf-8");
-    const found = body.match(/\$(?:OUT|SCAN)_[A-Z][A-Z_]*/g) ?? [];
-    return new Set(found.map((m) => m.slice(1)));
-  }
-
-  it("every key setup names is a key the orchestrator names", () => {
-    const setupKeys = keysNamedIn("skills/setup/SKILL.md");
-    const orchestratorKeys = keysNamedIn("agents/orchestrator.md");
-    const missing = [...setupKeys].filter((k) => !orchestratorKeys.has(k)).sort();
-    expect(
-      missing,
-      `setup calls 'fusion-paths orchestrator' but names keys the orchestrator prompt does not, ` +
-        `so the resolver will not emit them: ${missing.join(", ")}. ` +
-        `Add the usage to agents/orchestrator.md or stop relying on it in skills/setup/SKILL.md.`,
-    ).toEqual([]);
-  });
-});
-
 describe("path-literal lint: the store list is the layout tree's", () => {
   // Issue 260905-0933_*: three hand-kept copies of this set drifted by one element each way.
   // `hooks/lib/stores.ts` is the one copy now, and this is what keeps it equal to the definition.

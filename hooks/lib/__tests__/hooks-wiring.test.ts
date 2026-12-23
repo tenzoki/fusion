@@ -110,6 +110,9 @@ describe("hooks.json wiring — the working-directory warning runs at SessionSta
     );
     expect(commands.some((c) => c.includes("FUSION_PLUGIN_ROOT"))).toBe(true);
     expect(commands.some((c) => c.includes("Fusion loaded"))).toBe(true);
+    // A missing helper costs the session nothing.
+    expect(commands.find((c) => c.includes("bin/fusion-session-context"))).toMatch(/^\[ -x .* \|\| true$/);
+    expect(commands.join("\n"), "the banner names no setup duty").not.toContain("/fusion:setup");
   });
 });
 

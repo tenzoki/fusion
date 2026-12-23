@@ -1,6 +1,3 @@
-```
-
-Name each line in the Done report.
 
 ## Step 3 — The event log
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # fusion-count-sources — count a project's source files and structured-data
-# files, for the workbench-domain heuristic in agents/orchestrator.md Setup
-# Step 5 (`code_files`, `data_files`).
+# files, for the workbench-domain heuristic in rules/orchestrator-roles.md
+# `## Domain` (`code_files`, `data_files`).
 #
 # Usage:
 #   fusion-count-sources [<project-root>]     # default: cwd
@@ -60,13 +60,13 @@
 # has no source", and `data_files > code_files * 2` reads it as a right-hand
 # side of zero, which every project with a single data file then exceeds. A
 # silent zero is therefore worse than no number at all. The caller's contract
-# is in agents/orchestrator.md Setup Step 5: skip every branch that reads these
+# is in rules/orchestrator-roles.md `## Domain`: skip every branch that reads these
 # counts, fall back to domain `code`, and say so in the session log.
 #
 # That doctrine covers a count that FAILED exactly as it covers one that was
 # never possible, and the code below has one shape for both. What the caller
 # reads is `counted_by`: `git-ls-files` is this file asserting that it counted,
-# and Step 5's cascade puts the `counted_by == "none"` branch at the top
+# and the cascade puts the `counted_by == "none"` branch at the top
 # precisely so an absent count cannot be consumed as evidence. So every step
 # that can fail — the listing, and each filter over it — has its exit status
 # read, and any non-zero status routes to report_unavailable() rather than

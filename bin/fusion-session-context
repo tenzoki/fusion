@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# fusion-session-context: what a session needs to know about its workbench,
+# printed at SessionStart so that starting costs no call. `/fusion:setup` and
+# `/fusion:migrate` have the session run it again when they are done.
+#
+# Usage: fusion-session-context      (no arguments)
+#
+# Outside a workbench it prints nothing. Inside one, plain lines on stdout,
+# which a SessionStart command puts in front of the model:
+#
+#   WORKBENCH=, OUT_*=, SCAN_*=   the answer of `bin/fusion-paths orchestrator`
+#   package=<container> mode=<ordinary|autonomous>, or package=none
+#   campaign=live                 only while a campaign in this workbench is
+#                                 running or paused
+#   rule=<path>                   one per file `bin/fusion-rules orchestrator`
+#                                 emits, relative to the project root or absolute
+#   skill=<name>                  one per skill a context manifest names
+#   <part>=unresolved: <reason>   `paths`, `package`, `campaign` or `rule`: that
+#                                 part could not be read, and why, on one line.
+#                                 Every other part still prints. Beside
+#                                 paths=unresolved: the package's failure is not
+#                                 repeated, because the paths ask for it first.
+#
+# It runs unasked, so it writes nothing: FUSION_PLAIN_READ=1 has
+# `bin/fusion-claimed-package` read the control files on disk instead of asking
+# the codec, and no identity is minted (`hooks/session-scope.ts`). Always exit 0.
+
+set -u
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="$("$here/fusion-workbench-root" 2>/dev/null)" || exit 0
+cd "$root" || exit 0
+
+export FUSION_PLAIN_READ=1
+export FUSION_PLUGIN_ROOT="${FUSION_PLUGIN_ROOT:-$(cd "$here/.." && pwd)}"
+
+# unresolved <part> <command...>: the first stderr line of a failed command, asked for by running it again.
+unresolved() {
+  local part="$1" why
+  shift
+  why="$("$@" 2>&1 >/dev/null | sed '/^[[:space:]]*$/d' | head -n 1)"
+  printf '%s=unresolved: %s\n' "$part" "${why:-it failed and gave no reason}"
+}
+
+paths_ok=yes
+if paths="$("$here/fusion-paths" orchestrator 2>/dev/null)"; then
+  printf '%s\n' "$paths"
+else
+  paths_ok=no
+  unresolved paths "$here/fusion-paths" orchestrator
+fi
+
+context=(node "$here/../hooks/dist/session-scope.js" context "$root/fusion-workbench")
+if ! scope="$("${context[@]}" 2>/dev/null)"; then
+  scope="$(unresolved package "${context[@]}")"
+fi
+[ "$paths_ok" = yes ] || scope="$(printf '%s\n' "$scope" | grep -v '^package=unresolved:')"
+[ -z "$scope" ] || printf '%s\n' "$scope"
+
+rules="$("$here/fusion-rules" orchestrator 2>/dev/null)"
+rules_rc=$?
+[ -z "$rules" ] || printf '%s\n' "$rules" | sed -e 's/^/rule=/' -e 's/^rule=skill:/skill=/'
+[ "$rules_rc" -eq 0 ] || unresolved rule "$here/fusion-rules" orchestrator
+exit 0

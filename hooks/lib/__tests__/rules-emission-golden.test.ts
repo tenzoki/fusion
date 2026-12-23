@@ -260,109 +260,33 @@ interface Role {
  * left pointing at a figure the emission moved away from. The comments below say
  * what each role buys and why; the arithmetic is the map's.
  *
- * Every role is still below RELEASE_CAP, the orchestrator's by 229 bytes. A
- * role's floor is RULE_BASELINE summed over its files, and it is NOT what the
+ * A role's floor is RULE_BASELINE summed over its files, and it is NOT what the
  * role emits today: for a role's extras the gap is what the budget report prints.
  */
 const ROLES: Record<string, Role> = {
-  /**
-   * The agents that edit the tree as they work and carry nothing beyond the
-   * always-on core: code-implementer and data-implementer. `bugfixer` was the third until v11,
-   * when it was removed and its diagnose-before-editing contract moved into
-   * these two — prompt text, not a rule file, so the role's file set is
-   * unchanged by that.
-   * What the always-on set costs is the hard bound's measurement of the
-   * universal core, not this role's floor; the two are equal here.
-   */
+  // Every role carries one of two workbench files: the sheet, or the full
+  // conventions for the two agents whose act is to change records in number.
+
+  /** The orchestrator, whose prompt is its whole contract. */
   "(core only)": {},
-
-  /**
-   * The state-auditor: the worked transitions, because worked transition 1,
-   * `open -> answered`, is its act (gate 260827-0830). It carried
-   * `bounded-dispatch.md` beside them until the bound's retirement on
-   * 2026-09-10.
-   */
-  "decision-record-examples.md": {},
-
-  /**
-   * The agent that writes review files. It pays for `review-contract.md`, the
-   * single authoring home of the review header's two mandated fields, the
-   * per-topic working files and the final consolidated review. The file arrived
-   * on 2026-08-22 out of the two review prompts, where the same contract stood
-   * twice with no pointer between the copies; at v11 those two prompts merged
-   * as well, so the role that was two agents is one. It has no `RULE_BASELINE`
-   * entry, so this role's floor is the core alone.
-   */
-  "review-contract.md": {},
-
-  /**
-   * The design-diagram producers. They pay 5 673 for the shared Mermaid rubric
-   * so that one definition of "coherent" governs every diagram the fleet draws.
-   * Until 2026-08-15 the role also held the evaluator that judged their output;
-   * removing it left the role's file set unchanged, which is why this entry did
-   * not move.
-   */
-  "design-diagrams.md": {},
-
-  /** The implementation-planner: diagrams plus the worked transitions (gate 260827-0830). */
-  "decision-record-examples.md + design-diagrams.md": {},
-
-  /**
-   * The requirements-designer: the worked transitions plus the design diagram doctrine, over a
-   * user-read surface (gate 260827-0910). It carried `circle-records.md` as
-   * well until 2026-09-10 — it turned a Directive into a Circle record — and
-   * the two modes that did so went with the container, leaving the role one
-   * file lighter and its key one name shorter.
-   */
-  "decision-record-examples.md + design-diagrams.md + user-facing-output.md": {},
-
-  // consultant, and since 2026-09-10 the policy-curator too: a user-read surface (gate
-  // 260827-0910). The policy-curator held its own role while it also carried
-  // `bounded-dispatch.md` — the change ledger it puts to the user at the gate is
-  // read in the terminal, and its survey accumulated one normative surface at a
-  // time — and the retirement of the bound merged it into this one.
-  "user-facing-output.md": {},
-  "project-language.md + user-facing-output.md": {}, // document-editor: + the language cascade, its deliverable halt (decision 260827-1056)
-
-  /**
-   * NOT OVER THE RELEASE CAP, and the role that would cross it first. It was
-   * over by 3 094 bytes when this entry was written; the 2026-08-12 cut put
-   * 23 148 between them, and the 2026-08-14 arming re-baseline — which re-set the
-   * five core entries this role also pays for — brought that margin down to 229
-   * bytes. The `overRelease` reason below is kept rather than deleted: the
-   * justification duty is discharged by prose, the prose is still true of this
-   * role, and a floor that moves back up would otherwise silently find no reason
-   * where one had been written. The assertion skips it while the floor is under
-   * the cap, and nothing a document-editor writes to a rule file spends that margin: the
-   * floor is RULE_BASELINE summed over this role's files, so editing one moves
-   * what the role EMITS and not what it stands on, and a newly added always-on
-   * file has no baseline entry, contributes 0 to the floor and counts as growth
-   * in full against the hard bound instead. Two things can move a floor — a
-   * re-baseline at one of the three events in `## Re-baselining`, and an audience
-   * change in `bin/fusion-rules` that hands this role another already-baselined
-   * file. What the next core-file edit meets is the hard bound at
-   * +GROWTH_BUDGET, not this cap.
-   *
-   * `commit-lock.md` is `## Commit lock`, and nothing else since 2026-08-15,
-   * when the stash half was deleted with the two skills that consumed it. The
-   * commit lock is this role's to take: it is the agent that commits after a
-   * task completes, and the lock is what serialises that against the other
-   * agents' writes. Its baseline entry (9 250) did NOT move with the rename or
-   * with the truncation — a rename is neither re-baselining event, and the
-   * shrink is growth this role is credited with rather than absolved of.
-   *
-   * The most role-specific text of any role, because this is the agent with the
-   * most distinct jobs. The overage is not shaveable from the core, where every
-   * remaining byte is text every agent applies.
-   */
-  "commit-lock.md + decision-record-examples.md + user-facing-output.md": {
-    overRelease:
-      "commit-lock.md (9 250 at baseline) carries the commit lock this " +
-      "role takes before every commit, which bin/fusion-rules cannot deliver to the two " +
-      "committing skills; decision-record-examples.md (4 291) and user-facing-output.md (16 784) left the always-on floor into this role at gates 260827-0830/-0910. " +
-      "Two files left this role on 2026-09-10 with the Circle container — circle-records.md (9 302) and backlog-entries.md — and the overage is kept under review rather than assumed gone.",
-  },
-
+  /** The two implementers, who edit the tree and need nothing beyond the sheet. */
+  "workbench-essentials.md": {},
+  /** The state-auditor: worked transition 1, `open -> answered`, is its act (gate 260827-0830). */
+  "decision-record-examples.md + fusion-workbench-conventions.md": {},
+  /** The policy-curator: its change ledger is read in the terminal. */
+  "fusion-workbench-conventions.md + user-facing-output.md": {},
+  /** The reviewer: the one home of the review header's mandated fields and its working files. */
+  "review-contract.md + workbench-essentials.md": {},
+  /** The analyst: one Mermaid rubric governs every diagram the fleet draws. */
+  "design-diagrams.md + workbench-essentials.md": {},
+  /** The implementation-planner: diagrams plus the worked transitions. */
+  "decision-record-examples.md + design-diagrams.md + workbench-essentials.md": {},
+  /** The requirements-designer: the same, over a user-read surface (gate 260827-0910). */
+  "decision-record-examples.md + design-diagrams.md + user-facing-output.md + workbench-essentials.md": {},
+  /** The consultant: a user-read surface. */
+  "user-facing-output.md + workbench-essentials.md": {},
+  /** The document-editor: plus the language cascade, its deliverable halt (decision 260827-1056). */
+  "project-language.md + user-facing-output.md + workbench-essentials.md": {},
 };
 
 /**
@@ -397,9 +321,9 @@ function floorOf(e: Emission): number {
   return ruleGrowth(e.files).floor;
 }
 
-/** The files every agent loads — the intersection. */
+/** The files every dispatched agent loads — the intersection. The orchestrator is dispatched by nobody and loads none. */
 function universalCore(measured: Map<string, Emission>): Set<string> {
-  const sets = [...measured.values()].map((e) => new Set(e.files.map((f) => f.rel)));
+  const sets = [...measured].filter(([agent]) => agent !== "orchestrator").map(([, e]) => e).map((e) => new Set(e.files.map((f) => f.rel)));
   const [first, ...rest] = sets;
   if (!first) return new Set();
   return new Set([...first].filter((rel) => rest.every((s) => s.has(rel))));
@@ -463,7 +387,7 @@ function measure(agent: string): Emission {
 /** One agent's block, in the exact shape the golden stores. */
 function render(agent: string, e: Emission): string {
   const body = e.files.map((f) => `  ${f.rel} ${f.size}`).join("\n");
-  return `[${agent}]\n${body}\n  total ${e.total}`;
+  return `[${agent}]\n${body && `${body}\n`}  total ${e.total}`;
 }
 
 const GOLDEN_HEADER = [
@@ -575,7 +499,7 @@ describe("rules emission golden", () => {
     // which ships no rules at all — so every rule path emitted can only have
     // come from the work tree. Consuming-context behaviour is untouched, which
     // the golden above pins byte for byte.
-    const emitted = execFileSync(fusionRules, ["orchestrator"], {
+    const emitted = execFileSync(fusionRules, ["code-implementer"], {
       cwd: pluginRoot,
       encoding: "utf-8",
       env: { ...process.env, FUSION_PLUGIN_ROOT: neutralCwd },
@@ -849,7 +773,7 @@ describe("the audience argument", () => {
   });
 
   it("keeps the name list as the fallback, so no role loses the rule by default", () => {
-    for (const a of ["orchestrator", "document-editor", "policy-curator"]) {
+    for (const a of ["document-editor", "policy-curator"]) {
       expect(rel(runRules(a)), `${a} lost the user-facing contract`).toContain(
         "user-facing-output.md",
       );

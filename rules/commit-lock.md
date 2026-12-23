@@ -2,15 +2,9 @@
 
 **Provenance:** 260801-1244-guard-rules-write; narrowed to the commit lock and renamed in 260815-0007-remove-eight-mechanisms-and-cap-growth
 
-One workbench protocol, lifted verbatim out of `rules/fusion-workbench-conventions.md`.
-Its audience is bounded by a mechanism rather than by a guess about what an agent might
-need: the lock is taken by whoever is about to commit, and among the agents that is the
-orchestrator. So this file is emitted to `orchestrator` only. Every other agent reaches it
-through the pointer left at `## Commit lock` in the conventions file, the three agents that
-may commit directly carry the lock instruction inline in their own prompts, and the two
-committing workflows (`/fusion:commit`, `/fusion:cleanup`) carry it in their own bodies —
-they reach rule text by direct citation and are never served by `bin/fusion-rules` at
-all.
+Emitted to no agent: the core prompt carries the one call it needs, the agents that may
+commit directly carry the instruction inline, and `/fusion:commit` and `/fusion:cleanup`
+cite this file from their own bodies.
 
 ## Commit lock
 
@@ -41,7 +35,7 @@ The `with` form is canonical; explicit `acquire`/`release` exists for control-fl
 
 ### Who acquires
 
-- **Orchestrator** at `agents/orchestrator.md` `### Step 4 — commit` — staging and committing in the held command.
+- **Orchestrator** at `agents/orchestrator.md` `## Commit`: staging and committing in the held command.
 - **code-implementer / data-implementer** ONLY if they commit directly (rare; default is the orchestrator commits on their behalf).
 - **`/fusion:commit` and `/fusion:cleanup`** — the two workflows that commit; each wraps every stage+commit pair in `with <skillname> --` (tags `commit`, `cleanup`). Neither is served by `bin/fusion-rules`; their bodies carry the instruction and cite this section directly.
 - **Other agents** — never commit, never need the lock.
@@ -61,24 +55,16 @@ Mandatory. Used in stale-lock messages. Format: the agent name (`orchestrator`, 
 
 Since v10.8.0 the `with` form appends the machine-written `commit` row to `fusion-workbench/orchestrator-events.jsonl` after the wrapped command exits 0 — but only when a commit actually landed (HEAD is read from the repository before and after, never inferred from the command's text), only while `FUSION_SESSION_ID` is exported, and only when the held region carries more than the log itself — the third condition is the paragraph below. The row carries the short hash and subject as `detail`, plus `person`/`checkout` (env-first from the SessionStart export `FUSION_PERSON`/`FUSION_CHECKOUT`, else one run of `bin/fusion-identity`) and `session_id` (from `FUSION_SESSION_ID`); an unresolved value is an absent key, never an empty one. **No caller emits a `commit` event of its own** — a hand-written row beside this one is a duplicate. The emission is best-effort by construction: a failed row never changes the wrapped command's exit code. Since 2026-09-21 "a commit landed" also requires that HEAD be a commit object *created* in the held region, read as a committer date at or after the second the region began: a `git reset` onto an existing commit moves HEAD and writes no row, while an amend or a cherry-pick creates an object and keeps its row (`260918-0834_*_the-lock-reads-any-head-movement-as-a-landed-commit-so-a-reset-inside-the-held-region-writes-a-row.md`); the two residuals, a created commit whose committer date was set before the region and a fast-forward onto commits another party committed after it began, are stated in the script's header and accepted.
 
-**The tree is dirty after a landed commit, and one further commit settles it.** Where the orchestrator's commit step runs `bin/fusion-campaign sync`, that helper makes the settling commit once per cycle, holding the lock under the tag `campaign`. The log is tracked, and is meant to travel, so `git status --porcelain` is non-empty from the instant the row is appended. Three ways of avoiding that dirt were weighed and each rejected for the protocol property it costs: the measured hash, the append-only union-merged log, or the log travelling at all; `260830-1843_*_how-does-the-commit-lock-stop-leaving-the-tree-it-just-committed-dirty.md` records which costs which. A fourth costs none of them and is what the lock does: **a held region whose only path is the event log emits no row**, so committing that dirt settles the tree instead of regenerating it, and a loop that commits until clean terminates. The question is put to the repository after the command exits (`git diff --name-only`, whose toplevel-relative paths are compared against the log's path computed for that same toplevel, the workbench root not being it in every project) and never predicted from the command's text.
+**The row travels with the next ordinary commit.** The log is tracked, so it stands modified from the instant the row is appended, and nobody commits it for its own sake: `with` adds it to the next commit made under the lock when git tracks it, it is modified and not in conflict, and the index already holds another path. An untracked log is left alone. Accepted: a finished session may leave the log modified, and another checkout sees the last row one commit later. A log-only commit is made only where a pull or rebase needs a clean tree or a branch switch or merge would overwrite the log (`bin/fusion-campaign sync`, `/fusion:news`, `agents/orchestrator.md` `## Commit`), and **a held region whose only path is the log writes no row**, so that commit settles the tree instead of regenerating the dirt (`260912-2041_*_should-the-commit-lock-skip-its-row-when-the-commit-carries-nothing-but-the-log.md`). The question is put to the repository after the command exits, never predicted from its text.
 
-**It is asked of the held region, and never of a merge.** The region is the same `before..HEAD` the paragraph above reads to decide that a commit landed at all, so a wrapped command landing a code commit and then a log-only one is owed its row; asking HEAD alone lost it (`260915-1845_*_the-log-only-predicate-reads-head-alone-so-a-wrapped-command-landing-two-commits-can-lose-its-row.md`). And a merge landed in the region always emits, whatever its diff lists: a merge's combined diff carries every path differing from **all** parents, so under the `merge=union` driver the workbench's own `.gitattributes` sets, the ordinary cross-checkout log merge lists the log alone and was read as log-only (`260915-1844_*_a-union-merged-log-merge-is-read-as-log-only-so-three-shipped-statements-about-merges-are-false.md`). A region that lists no path at all is not log-only either: an empty commit lists none, and it emits its row. Ruled in `260912-2041_*_should-the-commit-lock-skip-its-row-when-the-commit-carries-nothing-but-the-log.md`, whose residual is accepted as stated there: the log can no longer say when the log itself was committed.
+It is asked of the whole held region, so a command landing a code commit and then a log-only one is owed its row. A merge in the region always writes its row, and so does an empty commit.
 
 ### The lock completes a split pair
 
 `with` runs the held command under a `pre-commit` hook of its own (`core.hooksPath`, for the region alone). After the command has staged, that hook adds the other half of each staged control file and narrative pair when that half is untracked or modified, prints `fusion-commit-lock: pair completed, added <path>` on stderr, then runs the project's own hook, whose exit decides. It never adds a deletion (`f38f37d`) or any path outside a staged pair. `--no-verify` and a merge commit get no completion; the script's header states the rest.
 
-## Two measured defects behind this procedure
+## The commit message and the staging list
 
-Two instructions in `agents/orchestrator.md` `### Step 4 — commit` read as preferences and are not. Each is
-the residue of a defect measured in this repository, and each is recorded here rather
-than in the prompt because the prompt is charged to every dispatch and this file is not.
-
-### The commit message goes to a file
-
-Measured in this repository: commit `045a14f` landed cut off mid-sentence at the apostrophe in `project's`, and the three message lines after it were executed as shell commands (`command not found: be`, `folder`, `were`). `git commit` still exited 0 and the commit's *content* was correct — the destroyed message is visible only to someone who reads the commit back. It was repaired as `4f16c60`. The record is fusion's own `260810-1535_*_the-orchestrators-commit-procedure-truncates-any-message-containing-an-apostrophe.md`.
-
-### The staging list is written out path by path
-
-Measured in this repository: a `git add -u` given the directory a batch of records had just been renamed inside staged three deletions and added nothing, because the renamed successors were untracked. Three `_o_` records left HEAD and returned only as the repair commit `f38f37d`. The instruction then in force named `-A` alone; `-A` is one instance of the hazard, the directory argument is the hazard.
+- **`git reset -q` never runs while git has a merge, cherry-pick, revert, rebase or squash to conclude.** It would delete `MERGE_HEAD` and unstage the other side, and the commit would land with one parent, exit 0 and without the other side's clean changes. The call in `agents/orchestrator.md` `## Commit` skips it while the git directory holds a `*_MSG` file (`MERGE_MSG`, `SQUASH_MSG`), which git writes for each of these and removes with the commit or the abort.
+- **The message never sits in a shell string.** An apostrophe in a `-m` argument once cut a message mid-sentence and ran the rest as commands, while `git commit` exited 0. It goes in through a quoted heredoc to `git commit -F -`, or from a file with `-F`.
+- **The staging list is written out path by path.** No `-A`, no `-u`, no directory, no glob: a `git add -u` on a directory once took three renamed records out of HEAD and added none of their successors (`f38f37d`).

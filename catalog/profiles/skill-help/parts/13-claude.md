@@ -1,1 +1,2 @@
-   - A goal to capture without starting work on it → `/fusion:wp` files it as its own work package in the work-package store, where it waits at `open` until somebody claims it. Its path is then a valid input to **requirements-designer**, which turns it into a spec without touching the package
+   - checking the records against the project → `/fusion:reconcile`
+   - a goal to keep for later → `/fusion:wp` files it as a work package

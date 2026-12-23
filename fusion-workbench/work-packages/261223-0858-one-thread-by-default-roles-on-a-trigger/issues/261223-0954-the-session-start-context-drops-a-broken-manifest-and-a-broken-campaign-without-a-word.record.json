@@ -1,0 +1,26 @@
+{
+  "schema": "fusion.record/v1",
+  "id": "48351c6d-4040-41ae-bcc4-ed724bb3803e",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "kind": "issue",
+  "narrative": {
+    "path": "work-packages/261223-0858-one-thread-by-default-roles-on-a-trigger/issues/261223-0954-the-session-start-context-drops-a-broken-manifest-and-a-broken-campaign-without-a-word.md"
+  },
+  "filed_by": {
+    "actor": "reviewer",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "references": [],
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {},
+  "control": {
+    "state": "closed",
+    "disposition": {
+      "kind": "fixed",
+      "reason_ref": null
+    }
+  }
+}

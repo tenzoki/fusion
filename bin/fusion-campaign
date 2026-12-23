@@ -523,7 +523,7 @@
 # ## sync — the commit-cycle read, in order
 #
 # The orchestrator runs it after its commit under the lock, every cycle
-# (`agents/orchestrator.md` `### Step 4 — commit`, from plan step 19 on). It
+# (`rules/orchestrator-campaign.md` `## After each commit`). It
 # takes no flag: it reads the branch's upstream and nobody's named ref. The
 # mechanism is `hooks/lib/campaign-sync.ts`, whose header argues each step.
 #

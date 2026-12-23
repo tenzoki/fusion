@@ -9,7 +9,7 @@
           },
           {
             "type": "command",
-            "command": "printf '%s\\n' '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"systemMessage\":\"Fusion loaded. Orchestrator sessions: run /fusion:setup before any other work.\"}}'"
+            "command": "printf '%s\\n' '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"systemMessage\":\"Fusion loaded.\"}}'"
           },
           {
             "type": "command",
@@ -18,6 +18,10 @@
           {
             "type": "command",
             "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/dist/session-id.js"
+          },
+          {
+            "type": "command",
+            "command": "[ -x \"${CLAUDE_PLUGIN_ROOT:-}/bin/fusion-session-context\" ] && \"${CLAUDE_PLUGIN_ROOT}/bin/fusion-session-context\" || true"
           },
           {
             "type": "command",

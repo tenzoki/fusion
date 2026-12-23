@@ -27,7 +27,7 @@
  *
  * ## Why the staging rule did not catch it, and what that implies
  *
- * `agents/orchestrator.md` `### Step 4 — commit`, item 4, installs a **shape**:
+ * `agents/orchestrator.md` `## Commit` installs a **shape**:
  * every path passed to `git add` is one you wrote out yourself — no `-A`, no
  * `-u`, no directory argument, no glob. That shape was installed after the opposite
  * defect (a `git add -u` over a directory staged three deletions whose renamed
@@ -79,8 +79,8 @@
  * So every entry is classified and every entry is printed, with the reason:
  *
  *   - `commit-message` — a file whose name says it holds a commit message AND
- *     that no artefact store owns. A fault of its own kind: item 3 of
- *     `agents/orchestrator.md` `### Step 4 — commit` prescribes
+ *     that no artefact store owns. A fault of its own kind:
+ *     `skills/commit/SKILL.md` prescribes
  *     `~/.fusion-tmp/<checkout-id>/fusion-commit-msg-<session-id>-<task-id>.txt`
  *     because that directory is outside every git tree and the workbench is the
  *     tree git status reports on, and `.commit-msg-tmp` is what improvising
@@ -140,19 +140,16 @@
  * ## Its callers
  *
  *   1. `hooks/tracker.ts` — the PostToolUse hook, on the HEAD-moved trigger.
- *   2. `hooks/staging-drift.ts` → `bin/fusion-staging-drift` — the CLI, read by
- *      `agents/orchestrator.md` `## Staging check` at its two points:
- *      `agents/orchestrator.md` `### Step 4 — commit` item 4, as the staging
- *      list is assembled, and
- *      `agents/orchestrator.md` `## Ending the session`, before the report.
+ *   2. `hooks/staging-drift.ts` → `bin/fusion-staging-drift` — the CLI, for
+ *      a person at a terminal.
  */
 /**
- * The path `agents/orchestrator.md` `### Step 4 — commit` prescribes for a
+ * The path `skills/commit/SKILL.md` prescribes for a
  * commit message, named here so the sentence this module hands back can quote
  * it rather than describe it.
  *
  * `commit-message-path.test.ts` asserts this constant and
- * `agents/orchestrator.md` still agree, so a prompt that moves the path fails
+ * `skills/commit/SKILL.md` still agree, so a prompt that moves the path fails
  * `npm test` instead of leaving the mechanism telling the model to use a path
  * the prompt no longer names.
  */
@@ -412,7 +409,7 @@ export declare function renderStagingRow(r: StagingRow): string;
  * a directory-wide `git add -u`: it staged the deletions of records that had
  * just been renamed, whose successors were untracked, and so took three of them
  * out of HEAD — `f38f37d`, which agrees with the account at the head of this
- * file and with `agents/orchestrator.md` `### Step 4 — commit`. The acceptance for this issue
+ * file and with `agents/orchestrator.md` `## Commit`. The acceptance for this issue
  * makes the staging shape a constraint rather than a nicety, so the sentence
  * carries it.
  */

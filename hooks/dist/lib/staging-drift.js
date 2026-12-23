@@ -27,7 +27,7 @@
  *
  * ## Why the staging rule did not catch it, and what that implies
  *
- * `agents/orchestrator.md` `### Step 4 — commit`, item 4, installs a **shape**:
+ * `agents/orchestrator.md` `## Commit` installs a **shape**:
  * every path passed to `git add` is one you wrote out yourself — no `-A`, no
  * `-u`, no directory argument, no glob. That shape was installed after the opposite
  * defect (a `git add -u` over a directory staged three deletions whose renamed
@@ -79,8 +79,8 @@
  * So every entry is classified and every entry is printed, with the reason:
  *
  *   - `commit-message` — a file whose name says it holds a commit message AND
- *     that no artefact store owns. A fault of its own kind: item 3 of
- *     `agents/orchestrator.md` `### Step 4 — commit` prescribes
+ *     that no artefact store owns. A fault of its own kind:
+ *     `skills/commit/SKILL.md` prescribes
  *     `~/.fusion-tmp/<checkout-id>/fusion-commit-msg-<session-id>-<task-id>.txt`
  *     because that directory is outside every git tree and the workbench is the
  *     tree git status reports on, and `.commit-msg-tmp` is what improvising
@@ -140,11 +140,8 @@
  * ## Its callers
  *
  *   1. `hooks/tracker.ts` — the PostToolUse hook, on the HEAD-moved trigger.
- *   2. `hooks/staging-drift.ts` → `bin/fusion-staging-drift` — the CLI, read by
- *      `agents/orchestrator.md` `## Staging check` at its two points:
- *      `agents/orchestrator.md` `### Step 4 — commit` item 4, as the staging
- *      list is assembled, and
- *      `agents/orchestrator.md` `## Ending the session`, before the report.
+ *   2. `hooks/staging-drift.ts` → `bin/fusion-staging-drift` — the CLI, for
+ *      a person at a terminal.
  */
 import { basename, resolve, relative, sep } from "node:path";
 import { git, GIT_TIMED_OUT, GIT_TIMEOUT_MS } from "./git.js";
@@ -171,12 +168,12 @@ const THROTTLE_FILE = "staging-drift.json";
  */
 const GIT_STATUS_TIMEOUT_MS = 20_000;
 /**
- * The path `agents/orchestrator.md` `### Step 4 — commit` prescribes for a
+ * The path `skills/commit/SKILL.md` prescribes for a
  * commit message, named here so the sentence this module hands back can quote
  * it rather than describe it.
  *
  * `commit-message-path.test.ts` asserts this constant and
- * `agents/orchestrator.md` still agree, so a prompt that moves the path fails
+ * `skills/commit/SKILL.md` still agree, so a prompt that moves the path fails
  * `npm test` instead of leaving the mechanism telling the model to use a path
  * the prompt no longer names.
  */
@@ -555,7 +552,7 @@ export function measureStagingDrift(root) {
         const code = line.slice(0, 2);
         // A rename is `R  <old> -> <new>`. The new name is the one on disk and the
         // one a staging list would have to carry; the old one is reported with it,
-        // because `### Step 4 — commit` item 4 states that a rename is two paths.
+        // because `## Commit` states that a rename is two paths.
         const paths = line
             .slice(3)
             .split(" -> ")
@@ -708,7 +705,7 @@ export function renderStagingRow(r) {
  * a directory-wide `git add -u`: it staged the deletions of records that had
  * just been renamed, whose successors were untracked, and so took three of them
  * out of HEAD — `f38f37d`, which agrees with the account at the head of this
- * file and with `agents/orchestrator.md` `### Step 4 — commit`. The acceptance for this issue
+ * file and with `agents/orchestrator.md` `## Commit`. The acceptance for this issue
  * makes the staging shape a constraint rather than a nicety, so the sentence
  * carries it.
  */
@@ -730,7 +727,7 @@ export function stagingSentence(report, env = process.env) {
             `${messages.map((r) => r.path).join(", ")}. ` +
             (runsOnPrior(env)
                 ? `On Prior a commit message goes to ${PRIOR_MESSAGE_PATH}, which is outside every git tree; `
-                : `The orchestrator's commit step writes the message to ${PRESCRIBED_MESSAGE_PATH}, in the directory ` +
+                : `A commit message goes to git on stdin, or to ${PRESCRIBED_MESSAGE_PATH}, in the directory ` +
                     "bin/fusion-tmp path prints, which is outside every git tree; ") +
             "the workbench is the tree git status reports on. Read the file before you act on it: if it is a " +
             "leftover commit message, delete it and write the next one to the prescribed path; if it is something " +
@@ -740,9 +737,8 @@ export function stagingSentence(report, env = process.env) {
     }
     parts.push("If you are the orchestrator, add these paths — written out in full, absolute — to the next commit's " +
         "staging list. " +
-        "Do NOT reach for `git add -A`, `-u`, a directory argument or a glob: the shape at `### Step 4 — commit` " +
-        "item 4 is what " +
-        "makes over-staging impossible, it is not what failed here, and each way of loosening it fails on its own " +
+        "Do NOT reach for `git add -A`, `-u`, a directory argument or a glob: the shape at `## Commit` " +
+        "is what makes over-staging impossible, it is not what failed here, and each way of loosening it fails on its own " +
         "— `-A`, a directory argument and a quoted pathspec glob are the over-staging that shape prevents; `-u` " +
         "stages a renamed record's deletion and adds nothing in its place, taking that record out of HEAD; an " +
         "unquoted shell glob does the reverse, staging the successor and leaving the deletion behind, so both " +

@@ -8,7 +8,7 @@ allowed-tools: [Read, Bash, Glob]
 
 The user invoked `/fusion:help`. Identify which topic they care about (from any argument they passed, or from the conversational context if no explicit arg), then answer focused on that topic.
 
-If no specific topic is identifiable, open with **the daily loop**: morning `/fusion:cadence`; work — start the orchestrator and say what you want; ideas `/fusion:wp`, notes `/fusion:memo`; done `/fusion:cleanup` and walk away. Then list the five topics with one-line summaries and ask which to drill into.
+If no specific topic is identifiable, open with **the daily loop**: start `fusion` and say what you want; it does the work, commits each finished piece and reports. Ideas go to `/fusion:wp`, notes to `/fusion:memo`; `/fusion:cadence` shows what you did, `/fusion:cleanup` commits and pushes what is left. Then list the five topics with one-line summaries and ask which to drill into.
 
 **Read the source files this workflow points at; do not paste them whole.** Synthesize a focused answer in your own voice and cite file paths so the user can read the originals if they want.
 
@@ -36,9 +36,9 @@ echo "source root: ${FUSION_SRC:-UNRESOLVED (FUSION_PLUGIN_ROOT is unset)}"
 
 ### 1. Philosophy — *why fusion exists*
 
-Read `$FUSION_SRC/docs/philosophy.md`. It covers the five "Why it's built this way" pillars of the fusion module — specialization beats generalists, coordination through files (not shared memory), traceability as a first-class output, compliance over speed, and one framework across many project shapes — the last being the domain-parameter design that lets the same plumbing serve `code` and `data` projects.
+Read `$FUSION_SRC/docs/philosophy.md`. It covers the five "Why it's built this way" pillars of the fusion module — one thread by default and a role when it pays, coordination through files (not shared memory), traceability as a first-class output, observation instead of enforcement, and one framework across many project shapes — the last being the domain-parameter design that lets the same plumbing serve `code` and `data` projects.
 
-For *how the machinery actually runs* — a work package's life from its brief to its closure, the spec-driven flow, the approvals, and the compliance guard end to end — point the user at `$FUSION_SRC/docs/working-model.md` (the operational companion to this "why" doc).
+For *how the machinery actually runs* — a work package's life from its brief to its closure, when a role runs, what the user is asked, and the hooks — point the user at `$FUSION_SRC/docs/working-model.md` (the operational companion to this "why" doc).
 
 If the user wants a fast answer, summarize the pillars in a few sentences. If they want to go deep, walk them through the doc.
 
@@ -48,17 +48,14 @@ Once `/fusion:setup` has run in a project, the day-to-day flow is:
 
 1. **Use the launcher.** If you installed via the HTTPS installer, `fusion` runs an agent: bare `fusion` invokes the orchestrator; `fusion code-implementer`, `fusion implementation-planner`, etc. dispatch a specific agent directly. Add `--yolo` to clear permission prompts (`fusion --yolo code-implementer`). If you installed via the Claude Code marketplace, start an agent directly with `claude --agent fusion:orchestrator`.
 
-2. **Pick the right entry point** depending on what you're doing:
-   - Multi-task batch session → **orchestrator**
-   - Vague request that needs scoping → **requirements-designer**, then implementation-planner
-   - Concrete change with a clear ask → **implementation-planner** directly
-   - One bug to fix → **code-implementer** or **data-implementer**, whichever owns the file; a task naming an error takes the diagnose-before-editing route in its own prompt
-   - Customer-ready deliverable, branded deck, or en↔de translation → **document-editor**
-   - A goal to capture without starting work on it → `/fusion:wp` files it as its own work package in the work-package store, where it waits at `open` until somebody claims it. Its path is then a valid input to **requirements-designer**, which turns it into a spec without touching the package
-   - "What should I work on next?" → read the work-package store yourself; the portfolio briefing and the session work queue both went at v11 with the agents that built them
-   - Tracking files feel stale → **state-auditor**
-   - Strategic advice or second opinion → **consultant**
-   - Deep document/problem study before work, or a forensic look at a captured failed run → **analyst**
+2. **Say what you want.** The session plans, changes, tests and commits by itself, in one thread, and reports once at the end. It asks only where the answer is yours: an unclear goal, a contradiction, a destructive step. You do not pick an agent. If you want a role's work, name it:
+   - a written plan for work over several packages → **implementation-planner**, or **requirements-designer** if the goal itself needs working out
+   - a review of code or data → **reviewer**; it also runs before a release and on changes to security, stored data, locking or public interfaces
+   - a customer document, deck or translation → **document-editor**
+   - a study before work, or tracing a failed run → **analyst**
+   - a second opinion → **consultant**
+   - checking the records against the project → `/fusion:reconcile`
+   - a goal to keep for later → `/fusion:wp` files it as a work package
 
 3. **The workbench is the project's cross-session memory.** `fusion-workbench/` holds one store per artefact kind (plans for the approach, issues for "go fix it", decisions for "decide and record", plus reviews, analyses and the frozen history corpus) in two places: each work package's own container in the `work-packages` store, and `shared/` for work belonging to no package. **The Origin Rule makes the placement decision**: an artefact belongs to the package whose brief caused it, and to `shared/` when no package is in scope.
 
@@ -68,7 +65,7 @@ Once `/fusion:setup` has run in a project, the day-to-day flow is:
 
 5. **Recovering after a crash:** just start the orchestrator again. There is no saved session to resume and no state file to find — a crashed session is restarted like any other. What it left behind is in git, in the event log and in the records it wrote, so say what you want done next and the session reads those.
 
-6. **Three workflows frame the work.** `/fusion:setup` at the start of a session, `/fusion:cleanup` at the end, `/fusion:cadence` whenever you want to see what you have actually been doing — it writes this checkout's activity log first, then digests it. **Cleanup is commit and push, and nothing else**: it stages explicit paths in meaningful splits, commits them under the project's commit lock, and pushes. `--dry-run` prints the splits and stops, `--no-push` keeps the commits local. It files nothing on your behalf — work a session left unfinished belongs in the commit message, or in a record you file yourself.
+6. **Three workflows beside the work.** `/fusion:setup` once per project and after an update, `/fusion:cleanup` when finished work should be committed and pushed in one go, `/fusion:cadence` whenever you want to see what you have actually been doing — it writes this checkout's activity log first, then digests it. **Cleanup is commit and push, and nothing else**: it stages explicit paths in meaningful splits, commits them under the project's commit lock, and pushes. `--dry-run` prints the splits and stops, `--no-push` keeps the commits local. It files nothing on your behalf — work a session left unfinished belongs in the commit message, or in a record you file yourself.
 
    **The other end-of-session jobs are their own commands now**, each invoked by name and triggering no other: `/fusion:reconcile` (verify the tracking records against the tree), `/fusion:archive` (move completed artefacts out of the live stores), `/fusion:curate` (reconcile `CLAUDE.md` and the project's rule files, with the user's approval) and `/fusion:post` (leave a note for whoever pulls this work next). The activity log went to `/fusion:cadence`, which writes it and then digests it. Tell a user who asks about archiving, the activity log or `CLAUDE.md` maintenance to type that command; cleanup no longer reaches any of them. `/fusion:check` runs the periodic installation checks that Setup used to carry.
 
@@ -86,11 +83,11 @@ Read `$FUSION_SRC/README.md`. Two paths:
 
 **If you installed via the marketplace:** pull the marketplace clone (caveat below), run `claude plugin update fusion@tenzoki-plugins` in a shell (add `--scope project` or `--scope local` if you installed at that scope), then restart Claude Code. That copy is separate from `~/.fusion`; `$FUSION_SRC/README.md` says how to keep only one.
 
+**Coming from 13.7.0:** 14.0.0: the session does the work itself in one thread; roles run on a trigger or when you name them. No data migration. No question after each commit, no automatic push outside a campaign lane, and the event log may stay modified after the last commit. `/fusion:setup` is once per project; after this update run it once in each project and restart every running session. Detail: `$FUSION_SRC/docs/upgrading-to-v14.md`.
+
 **Coming from 13.6.3:** 13.7.0: every periodic check is due once after the update; run `/fusion:setup`, whose `gitignore` check appends the ignore lines for per-checkout workbench state to the project's `.gitignore`, asks nothing and commits nothing, so commit that file yourself. The commit lock stages the missing half of a record pair the commit staged and prints it; campaign sync pushes a merge without rebasing it and prints `note=rebase-skipped-merge`; a mode you state applies to items filed or claimed later in the session; at closure in ordinary mode only the stop conditions not shown to hold reach you; the system-temp advisory names each mention once per session. Nothing migrates. Detail: `$FUSION_SRC/docs/upgrading-to-v13.md`.
 
 **Coming from 13.5.1, 13.6.0, 13.6.1 or 13.6.2:** 13.6.0: lane peers take their lane's next package and send approvals as questions to `/fusion:campaign`, which files the user's answer; both wait on `bin/fusion-campaign watch --report`. 13.6.1: an act or answer is committed by its paths alone and called delivered only after a landed push; a failed read reports `failed=unread` once; a watch's end takes the first case that holds. 13.6.2: `fusion-record show` and `fusion-write` path flags take a narrative path or bare basename, `fusion-record list [<store>]` lists records; helpers find the project from `~/.fusion-tmp/<id>`; the `mktemp` advisory fires only for the system temp; the orchestrator stages an unstaged record into the running commit and, once a plan is complete, proposes closing its package in one question that can decline; the planner cites records by basename. 13.6.3: commit commands accept a project path with a space, `"`, `$`, a backtick or `\`; a steering write that changes nothing is no failure; one remote outage is reported once, with git's message. Nothing migrates. Run `fusion --update` on every checkout, restart, and let Bash start the watch unprompted. Detail: `$FUSION_SRC/docs/campaign.md` and `$FUSION_SRC/docs/upgrading-to-v13.md`.
-
-**Coming from 13.4.4 or 13.5.0:** 13.5.1 changes only the Prior bundle: it reads `campaign.json` as a control file. 13.5.0 adds the campaign across checkouts: `/fusion:campaign` steers it, its record sits in a store at the workbench root, the orchestrator's commit step runs `bin/fusion-campaign sync`, `bin/fusion-write set-resources` declares a package's areas. Run `fusion --update` once on every checkout and restart before areas are declared or a campaign is opened; older codecs refuse both. Detail: `$FUSION_SRC/docs/campaign.md` and `$FUSION_SRC/docs/upgrading-to-v13.md`.
 
 **Older than that:** this section carries the last three install-from paragraphs and no more, because it is a per-release list on a surface with a fixed byte ceiling. For an older install, run `ls $FUSION_SRC/docs/` and read every `upgrading-to` note above the user's own version, in version order; not every release has one, and no filename is derivable from a version string. One of them still carries an action that fails silently when it is skipped: v9 retired the `strategic` and `knowledge` domain values, and a record still carrying one runs as `code` without saying so.
 

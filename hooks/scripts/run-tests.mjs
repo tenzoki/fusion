@@ -2,8 +2,8 @@
 // `npm test` — compile, then run vitest against a build no other run can touch.
 //
 // The suite has to survive being run concurrently with itself in one checkout:
-// `agents/orchestrator.md` Step 3a dispatches executors in parallel batches
-// whose FILE SETS are disjoint, and each of them runs this command to decide
+// an orchestrator may dispatch executors in parallel whose FILE SETS are
+// disjoint, and each of them runs this command to decide
 // whether its own change lands. Disjoint sources did not make the runs
 // disjoint, because `hooks/dist/` was shared build output every run deleted.
 // `scripts/build.mjs` explains what replaced the delete and why.

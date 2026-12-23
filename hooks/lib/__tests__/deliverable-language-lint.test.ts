@@ -115,7 +115,7 @@ describe("the conventions file's language split stays four-way", () => {
     // "the fourth case" once resolved silently to the bullet stating the
     // opposite rule (issue 260811-2245). Same-line window around the name.
     const hits: string[] = [];
-    for (const rel of ["agents/orchestrator.md", "agents/document-editor.md", "CLAUDE.md", CONVENTIONS]) {
+    for (const rel of ["rules/orchestrator-roles.md", "agents/document-editor.md", "CLAUDE.md", CONVENTIONS]) {
       read(rel).split("\n").forEach((line, i) => {
         if (/Project language/.test(line) && /\b(first|second|third|fourth|fifth) case\b/i.test(line)) {
           hits.push(`${rel}:${i + 1}`);

@@ -74,13 +74,13 @@ For each split, in order:
 
    The message reaches `git` only via `-F`, so an apostrophe in it cannot end a quoted string. The message file and each path are single-quoted arguments of their own: on a path holding a `'`, stop and ask the user.
 
-**Then commit the event log alone.** Each split appended a `commit` row to `fusion-workbench/orchestrator-events.jsonl`, so the log is dirty again. Stage that one absolute path, message file as above, and commit it in its own `with cleanup --` acquisition: a held region whose only path is the log emits no row (`rules/commit-lock.md` `### The lock writes the commit event`) and settles the log. Skip it when no split committed.
+The event log travels with each split by itself. The row the last split leaves behind waits for the next commit.
 
 Under `--dry-run`, print the splits and their draft messages and stop here.
 
 ## Step 3 — Push
 
-Unless `--no-push` was given: plain `git push`; `git push -u origin <branch>` when the branch has no upstream. **The precondition is not a clean tree** — `.fusion-setup` is live state a session dirties and no split names (`rules/workbench-tracking.md`) — it is that every split committed and the log was settled above.
+Unless `--no-push` was given: plain `git push`; `git push -u origin <branch>` when the branch has no upstream. **The precondition is not a clean tree** — `.fusion-setup` is live state a session dirties and no split names (`rules/workbench-tracking.md`) — it is that every split committed. The event log may show as modified for the same reason.
 
 ## Step 4 — Report
 

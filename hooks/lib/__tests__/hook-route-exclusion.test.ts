@@ -6,6 +6,7 @@ import { dirname, relative, resolve } from "node:path";
 import { parseLog } from "../events-query.js";
 import { workItemFromPrompt } from "../orchestrator-events.js";
 import { CASE_TIMEOUT, HOOKS_DIR, REPO_ROOT, TEST_DIST, childEnv, readOrchestratorEvents } from "./helpers/guard-harness.js";
+import { claim, createPackage, withJsonProject } from "./helpers/json-workbench.js";
 
 // ---------------------------------------------------------------------------
 // No automatic hook reaches the rule helper, the claimed-package helper or the
@@ -24,6 +25,11 @@ import { CASE_TIMEOUT, HOOKS_DIR, REPO_ROOT, TEST_DIST, childEnv, readOrchestrat
 // the place of the bundle. `PATH`, `CLAUDE_PLUGIN_ROOT` and
 // `FUSION_PLUGIN_ROOT` all name it, so a helper resolved beside the compiled
 // module, through the variable or by name lands on a stub.
+//
+// ONE ENTRY MAY CALL TWO OF THEM: `bin/fusion-session-context`, a SessionStart
+// command, runs the path and the rule helper with `FUSION_PLAIN_READ=1`, which
+// keeps them off the codec. The log marks such a call `[plain]`, and a case
+// below runs that route with the real helpers and only the bundle stubbed.
 //
 // THE EXPLICIT CALL at the end is the control: the real rule helper, called by
 // hand in the same project, does reach the claimed-package stub. It shows that
@@ -81,7 +87,7 @@ beforeAll(() => {
   renameSync(resolve(plugin, "bin", "fusion-rules"), resolve(plugin, "bin", RULES_BY_HAND));
   for (const name of STUBBED) {
     const path = resolve(plugin, "bin", name);
-    writeFileSync(path, `#!/usr/bin/env bash\nprintf '%s\\t%s\\n' "$(basename "$0")" "$*" >> "$(cd "$(dirname "$0")/.." && pwd)/calls.log"\n`, "utf-8");
+    writeFileSync(path, `#!/usr/bin/env bash\nprintf '%s\\t%s\\n' "$(basename "$0")" "$*\${FUSION_PLAIN_READ:+ [plain]}" >> "$(cd "$(dirname "$0")/.." && pwd)/calls.log"\n`, "utf-8");
     chmodSync(path, 0o755);
   }
   mkdirSync(resolve(plugin, "codec", "dist"), { recursive: true });
@@ -270,8 +276,51 @@ describe("every other configured hook command stays off the same helpers", () =>
     }
     // SubagentStop after a backgrounded launch is the one row that comes due late; it was run above.
     expect(ran).toBeGreaterThanOrEqual(configured().length);
-    expect(since(before), "an automatic hook command reached a helper it must not reach").toEqual([]);
+    const plain = ["fusion-paths\torchestrator [plain]", "fusion-rules\torchestrator [plain]"];
+    expect([...new Set(since(before).map((c) => c.join("\t")))].sort(), "an automatic hook command reached a helper it must not reach").toEqual(plain);
   }, 4 * CASE_TIMEOUT);
+
+  it("the session context names the claimed package with the real helpers, off the codec and without minting an identity", () => {
+    const real = resolve(base, "real");
+    cpSync(plugin, real, { recursive: true });
+    for (const d of ["bin", "agents"]) cpSync(resolve(REPO_ROOT, d), resolve(real, d), { recursive: true });
+    rmSync(resolve(real, "calls.log"), { force: true });
+    withJsonProject((p) => {
+      const pkg = createPackage(p, "261223-0900-the-item");
+      claim(p, pkg, CHECKOUT);
+      spawnSync("git", ["init", "-q", p.root]);
+      const context = () => {
+        const r = spawnSync(resolve(real, "bin", "fusion-session-context"), [], { cwd: p.root, encoding: "utf-8", env: childEnv({ FUSION_PLUGIN_ROOT: real }) });
+        expect(r.status, r.stderr).toBe(0);
+        return r.stdout.split("\n");
+      };
+      const id = resolve(p.workbench, ".checkout-id");
+      expect(context()).toContain("package=none");
+      expect(existsSync(id), "the unasked route minted an identity").toBe(false);
+      writeFileSync(id, `${CHECKOUT}\n`);
+      const out = context();
+      expect(out).toContain("package=261223-0900-the-item mode=ordinary");
+      expect(out).toContain(`OUT_ISSUE=${pkg.dir}/issues`);
+      // A part that does not read costs its own line, with the reason, and no other part.
+      const manifest = (topics: string) => put("rules/context-manifest.yaml", `units:\n  - path: rules/r.md\n    agents: ["*"]\n    topics: [always]\n  - skill: a:b\n    agents: ["*"]\n${topics}`);
+      const put = (file: string, text: string) => {
+        mkdirSync(dirname(resolve(p.root, file)), { recursive: true });
+        writeFileSync(resolve(p.root, file), text);
+      };
+      manifest("    topics: [always]\n");
+      expect(context()).toEqual(expect.arrayContaining(["rule=rules/r.md", "skill=a:b"]));
+      manifest("");
+      put("fusion-workbench/campaigns/c/campaign.json", '{"state":');
+      put("fusion-workbench/campaigns/d/campaign.json", '{"state":{"state":"paused"}}');
+      const broken = context();
+      expect(broken).toEqual(expect.arrayContaining(["package=261223-0900-the-item mode=ordinary", "campaign=live", "campaign=unresolved: campaigns/c/campaign.json does not parse"]));
+      expect(broken.filter((l) => l.startsWith("rule=unresolved:"))).toEqual([expect.stringMatching(/malformed context-manifest\.yaml: .*topics/)]);
+      put(`fusion-workbench/${pkg.path}`, "null");
+      expect(context().filter((l) => l.includes("unresolved:") || l === "campaign=live").map((l) => l.split(":")[0])).toEqual(["paths=unresolved", "campaign=live", "campaign=unresolved", "rule=unresolved"]);
+      expect(existsSync(resolve(real, "calls.log")), "the session context ran the codec bundle").toBe(false);
+    });
+    expect([...reached(resolve(TEST_DIST, "session-scope.js"))].filter((m) => m.endsWith("record-client.js"))).toEqual([]);
+  }, CASE_TIMEOUT);
 
   /** The compiled modules an entry reaches through its relative imports, itself included. */
   function reached(entry: string, seen = new Set<string>()): Set<string> {

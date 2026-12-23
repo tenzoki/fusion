@@ -25,6 +25,10 @@
 #                       plain Claude Code in this repo would respect).
 #
 # Convention for filename patterns:
+#   - The orchestrator reads its core prompt and nothing shipped: it receives
+#     the project's chat voice profile and the project's own rule files, and its
+#     core names the shipped file each trigger needs. The rest of this list is
+#     about the ten other agents.
 #   - Every agent reads agent-setup.md FIRST (shipped by fusion) — the single
 #     authoring home for the Setup contract: "read every emitted path", the
 #     fusion-paths KEY=value / OUT_* vs SCAN_* semantics (incl. the two-
@@ -32,12 +36,14 @@
 #     generalised pattern-kind clause, and the universal voice-profile-read
 #     instruction. Emitted before fusion-workbench-conventions.md so an agent
 #     reads "how Setup works" before the detailed conventions.
-#   - Every agent reads fusion-workbench-conventions.md (shipped by fusion).
-#   - The decision-transition agents (orchestrator, requirements-designer, implementation-planner,
+#   - state-auditor and policy-curator read fusion-workbench-conventions.md, the
+#     whole of it, because they audit records against it. Every other agent reads
+#     workbench-essentials.md, the sheet for reading and filing records.
+#   - The decision-transition agents (requirements-designer, implementation-planner,
 #     state-auditor) additionally read decision-record-examples.md —
 #     the worked marker transitions; audience decided at 260827-0830_*_do-the-decision-record-worked-examples-stay-on-the-always-on-floor.md, when
 #     the always-on floor could no longer carry the tutorial.
-#   - The user-read agents (orchestrator, consultant, requirements-designer, document-editor,
+#   - The user-read agents (consultant, requirements-designer, document-editor,
 #     policy-curator) additionally read user-facing-output.md — the full
 #     user-facing style contract (decision 260827-0910_*_does-every-dispatch-carry-the-full-user-facing-style-contract.md); everyone else carries
 #     the chat profile's anti-patterns via agent-setup.md. This is the ONE
@@ -105,7 +111,7 @@
 #                                    chat output. Language: the `**Language:**`
 #                                    line.
 #       default-voice-<lang>.yaml  — emitted for the long-form-prose agents only
-#                                    (orchestrator, consultant, requirements-designer, implementation-planner,
+#                                    (consultant, requirements-designer, implementation-planner,
 #                                    analyst, document-editor, policy-curator), for
 #                                    narrative outputs:
 #                                    session summary bodies, consultation
@@ -271,7 +277,7 @@ esac
 # Prose-agent flag — independent of PATTERNS. The agents below produce
 # long-form narrative output that the stylometric profile governs.
 case "$AGENT" in
-  orchestrator|consultant|requirements-designer|implementation-planner|analyst|document-editor|policy-curator)
+  consultant|requirements-designer|implementation-planner|analyst|document-editor|policy-curator)
                                   IS_PROSE_AGENT=1 ;;
   *)                              IS_PROSE_AGENT=0 ;;
 esac
@@ -303,35 +309,27 @@ esac
 # marker transitions and therefore read the worked examples (audience decided
 # at the 260827-0830_*_do-the-decision-record-worked-examples-stay-on-the-always-on-floor.md approval; the vocabulary itself stays always-on).
 case "$AGENT" in
-  orchestrator|requirements-designer|implementation-planner|state-auditor) IS_DECISION_TRANSITION_AGENT=1 ;;
+  requirements-designer|implementation-planner|state-auditor) IS_DECISION_TRANSITION_AGENT=1 ;;
   *)                                                IS_DECISION_TRANSITION_AGENT=0 ;;
 esac
 
-# User-facing-agent flag — the agents whose output the user reads DIRECTLY:
-# the orchestrator (approvals, status, chat), consultant (replies), requirements-designer
-# (clarification rounds), document-editor (deliverable chat) and policy-curator (the approval ledger
-# reports). They carry the full user-facing style contract.
-#
-# **Five names, where the decision that keyed this block named three.** Its
-# recommendation and the commit that landed it each said "orchestrator, editor
-# and curator". The list carried six before that commit and five after
-# `playmaker` was deleted; the commit never touched it, so three was never the
-# code. The list is right and the two records under-counted
-# (260910-2020_*_the-user-facing-fallback-list-is-five-where-the-answered-decision-says-three.md):
-# `consultant` is user-initiated and answers the user with no orchestrator
-# between them, and `requirements-designer` runs user-direct with its rounds relayed verbatim.
-# Narrowing to three would put both behind a `--audience=user` line nobody
-# passes there — a behaviour change, not a text repair. The rest, which
-# report to the orchestrator, do not — and reach the file on the dispatches where
-# they do hold an approval through `--audience=user`, which is the second key below: measured before
-# the 260827-0910_*_does-every-dispatch-carry-the-full-user-facing-style-contract.md approval, they took ~95 % of all dispatches and carried
-# 20 KB of approval-prompt and chat-format doctrine per dispatch without ever
-# holding an approval or a chat. Their replacement is two sentences in
-# agent-setup.md: the chat profile's anti-patterns still bind every line a
-# human may read, and a report's audience is the dispatcher.
+# User-facing-agent flag: the agents whose output the user reads DIRECTLY, the
+# consultant (replies), requirements-designer (clarification rounds),
+# document-editor (deliverable chat) and policy-curator (the ledger). They carry
+# the full user-facing style contract. The orchestrator's core carries its own
+# short reply rules instead. Every other agent reports to a dispatcher and
+# reaches the file through `--audience=user` on a dispatch that needs it
+# (decision 260827-0910_*_does-every-dispatch-carry-the-full-user-facing-style-contract.md).
 case "$AGENT" in
-  orchestrator|consultant|requirements-designer|document-editor|policy-curator) IS_USER_FACING_AGENT=1 ;;
+  consultant|requirements-designer|document-editor|policy-curator) IS_USER_FACING_AGENT=1 ;;
   *)                                                       IS_USER_FACING_AGENT=0 ;;
+esac
+
+# The agents that audit records against the whole conventions file. Every other
+# dispatched agent gets the sheet.
+case "$AGENT" in
+  state-auditor|policy-curator)   WORKBENCH_RULES="fusion-workbench-conventions.md" ;;
+  *)                              WORKBENCH_RULES="workbench-essentials.md" ;;
 esac
 
 emit_if_exists() {
@@ -574,9 +572,12 @@ ARTIFACT_LANG="$(declared_lang 'Artifact language')"
 
 # 1. Always emit the framework ground-truth rules. agent-setup.md goes first so
 #    an agent reads "how Setup works" before the detailed conventions.
-emit_if_exists "$PLUGIN_RULES_DIR/agent-setup.md"
-emit_if_exists "$PLUGIN_RULES_DIR/fusion-workbench-conventions.md"
-emit_if_exists "$PLUGIN_RULES_DIR/critical-stance.md"
+#    The orchestrator gets none of them: its core stands on its own.
+if [ "$AGENT" != "orchestrator" ]; then
+  emit_if_exists "$PLUGIN_RULES_DIR/agent-setup.md"
+  emit_if_exists "$PLUGIN_RULES_DIR/$WORKBENCH_RULES"
+  emit_if_exists "$PLUGIN_RULES_DIR/critical-stance.md"
+fi
 
 # 1b3. The full user-facing style contract goes to the agents the user reads
 #      directly (the IS_USER_FACING_AGENT case above; decision 260827-0910_*_does-every-dispatch-carry-the-full-user-facing-style-contract.md). For
@@ -594,10 +595,10 @@ if [ "$IS_USER_FACING_AGENT" -eq 1 ] || [ "$AUDIENCE_USER" -eq 1 ]; then
 fi
 
 # 1b2. The decision-marker WORKED EXAMPLES go to the agents that transition or
-#      plan decision transitions: orchestrator, requirements-designer, implementation-planner,
+#      plan decision transitions: requirements-designer, implementation-planner,
 #      state-auditor (worked transition 1, open -> answered, is its act).
 #      Every agent still files records and still carries the marker VOCABULARY
-#      (fusion-workbench-conventions.md, always-on); what leaves the always-on
+#      (workbench-essentials.md or the conventions file); what leaves the always-on
 #      floor is the tutorial. Audience change decided at the user's approval,
 #      `260827-0830_*_do-the-decision-record-worked-examples-stay-on-the-always-on-floor.md`,
 #      when critical-stance §5 (decision 260826-1252_*_how-does-this-project-keep-a-cardinality-stated-in-prose-true-when-seven-passes-could-not.md) had to land on a floor
@@ -634,7 +635,10 @@ if [ "$IS_DIAGRAM_AGENT" -eq 1 ]; then
   emit_if_exists "$PLUGIN_RULES_DIR/design-diagrams.md"
 fi
 
-# 1d. Two files from the conventions partition are emitted to NOBODY and so
+# 1d. rules/commit-lock.md and the orchestrator's trigger files
+#     (rules/orchestrator-*.md) are emitted to nobody: the core, or the body of a
+#     committing skill, names the one file its case needs.
+#     Two files from the conventions partition are emitted to NOBODY either and
 #     appear nowhere below: rules/workbench-path-resolution.md (the resolver's
 #     name namespace, key table and key-set derivation — read when authoring a
 #     prompt or changing bin/fusion-paths) and rules/rule-file-provenance.md
@@ -644,30 +648,13 @@ fi
 #     rather than outside it because they remain the authoring home of their
 #     topic — the emission decision is about audience, not about status.
 #
-# 1e. The orchestrator additionally receives the commit-lock protocol, whose
-#     audience a mechanism bounds rather than a guess: the lock is taken by
-#     whoever is about to commit, and among the agents that is the orchestrator.
-#     The other agents keep the pointer line at `## Commit lock` in
-#     fusion-workbench-conventions.md; the three that may commit directly carry
-#     the lock instruction inline in their own prompts, and the two committing
-#     skills carry it in their own bodies — skills reach rule text by direct
-#     citation and this helper never serves them at all (it exits 2 on any
-#     non-agent name).
-#
-#     A literal name test, not a flag: the audience is one agent, so a `case`
-#     block would state the same thing in five lines instead of one.
-if [ "$AGENT" = "orchestrator" ]; then
-  emit_if_exists "$PLUGIN_RULES_DIR/commit-lock.md"
-fi
-
-# 1e2. One partitioned conventions topic goes to the one agent whose act it
+# 1e. One partitioned conventions topic goes to the one agent whose act it
 #      governs (decision 260827-1056_*_which-parts-of-the-language-and-backlog-rules-does-every-dispatch-still-carry.md): the language cascade's full text to
 #      the document-editor, whose deliverable-language halt lives in it. Its sibling from
 #      that partition, the backlog maintenance mandate, was folded back into the
 #      conventions when the work item replaced the Circle: the mandate is now
-#      three sentences rather than a file, and the item grammar it sits beside is
-#      always-on. The operative core stays always-on in
-#      fusion-workbench-conventions.md.
+#      three sentences rather than a file. The operative core is the language
+#      line of workbench-essentials.md and the conventions file.
 if [ "$AGENT" = "document-editor" ]; then
   emit_if_exists "$PLUGIN_RULES_DIR/project-language.md"
 fi

@@ -8,13 +8,11 @@
  * the session reported one) and for why the ranges had to be mandated in
  * the review prompts before anything could read them.
  *
- * Called through `bin/fusion-review-coverage` by `agents/orchestrator.md` at
- * `## Review coverage` (the read before the closing review's dispatch is
- * written: `carried=` and the `uncovered` lines set that review's scope), at
- * `## Closing a work package` step 2 (the same read, once more, before the review
- * is routed), at `## Ending the session` (the summary's review-coverage section
- * is read off this output, never recalled), and by anyone at a terminal who
- * wants to know which commits no reviewer has opened.
+ * Called through `bin/fusion-review-coverage` by `rules/orchestrator-roles.md`
+ * at `## Review coverage` (before a review is dispatched: `carried=` and the
+ * `uncovered` lines set its scope), by `rules/orchestrator-packages.md` at
+ * `## Closing a work package` step 2, and by anyone at a terminal who wants to
+ * know which commits no reviewer has opened.
  *
  * Output, one `KEY=value` per line in the shape `bin/fusion-paths` uses, then
  * one line per uncovered commit and one per review considered:

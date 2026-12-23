@@ -4,7 +4,7 @@
  * ## What this suite is for, and what the lint beside it cannot do
  *
  * `review-coverage-mandate.test.ts` checks that the two reviewer prompts still
- * MANDATE the header fields and that `agents/orchestrator.md` still consumes
+ * MANDATE the header fields and that `rules/orchestrator-roles.md` still consumes
  * them. It reads text, and cannot tell whether the tiling is right (the gap issue
  * `260810-1205` measured). So every case here builds a real throwaway git repository
  * with real commits and real review files, and asserts on what came back; the
@@ -463,9 +463,9 @@ describe("review coverage: a range it cannot pin", () => {
 describe("review coverage: the closing read's anchor", () => {
   /** The command `## Closing a work package` step 2 spells, read off the prompt. */
   const closingAnchorCommand = (): string => {
-    const prompt = readFileSync(join(pluginRoot, "agents", "orchestrator.md"), "utf-8");
+    const prompt = readFileSync(join(pluginRoot, "rules", "orchestrator-packages.md"), "utf-8");
     const m = /`(git -C "\$WORKBENCH" log [^`]*<step 1's narrative\.path>[^`]*)`/.exec(prompt);
-    if (!m) throw new Error("agents/orchestrator.md no longer spells the closing read's anchor command");
+    if (!m) throw new Error("rules/orchestrator-packages.md no longer spells the closing read's anchor command");
     return m[1];
   };
 

@@ -220,7 +220,7 @@ export declare const REACH: {
         readonly note: string;
     }, {
         readonly glob: "README-agents.md";
-        readonly measured: "fires";
+        readonly measured: "clean";
         readonly note: string;
     }, {
         readonly glob: "README-hooks.md";

@@ -135,7 +135,7 @@
  *     resumed session's second SessionStart spawns nothing.
  *   - **The domain is the cascade's own answer and no second implementation
  *     of it.** `lib/domain-cascade.ts` parses the cascade out of
- *     `agents/orchestrator.md` and runs it over the counts
+ *     `rules/orchestrator-roles.md` and runs it over the counts
  *     `bin/fusion-count-sources` prints. A helper that could not be run at all
  *     is NOT the same fact as a count it declined to take: the first leaves the
  *     key absent, the second reaches the cascade's own `counted_by == "none"`
@@ -233,7 +233,7 @@ function gitHeadAtStart(root: string): string | undefined {
 }
 
 /**
- * The session's domain, by the cascade in `agents/orchestrator.md`.
+ * The session's domain, by the cascade in `rules/orchestrator-roles.md`.
  *
  * `undefined` whenever the resolution could not be PERFORMED — no helper, no
  * prompt to read the cascade out of, output that carries no counts. A helper
@@ -259,7 +259,7 @@ function sessionDomain(root: string): string | undefined {
       const e = err as { stdout?: string | Buffer };
       out = typeof e.stdout === "string" ? e.stdout : (e.stdout?.toString("utf-8") ?? "");
     }
-    const prompt = readFileSync(resolve(plugin, "agents", "orchestrator.md"), "utf-8");
+    const prompt = readFileSync(resolve(plugin, "rules", "orchestrator-roles.md"), "utf-8");
     return domainFor(prompt, countsFromHelperOutput(out));
   } catch {
     return undefined;

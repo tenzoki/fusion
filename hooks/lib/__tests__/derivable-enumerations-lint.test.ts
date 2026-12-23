@@ -189,20 +189,22 @@ describe("enumeration lint: agent counts stated as closed numbers", () => {
 
 // --- 3. the always-on rule list ---------------------------------------------
 
-/** The always-on emissions: UNINDENTED emit_if_exists lines, in order. The
- *  conditional emissions are indented inside their if-blocks, which is what
- *  makes the always-on set parseable without a shell interpreter. */
+/** What every dispatched agent gets: the block `bin/fusion-rules` skips for the
+ *  orchestrator alone, in order, `$WORKBENCH_RULES` read as its default arm. */
 function alwaysOnList(): string[] {
-  return [
-    ...read("bin/fusion-rules").matchAll(/^emit_if_exists "\$PLUGIN_RULES_DIR\/([a-z-]+\.md)"$/gm),
-  ].map((m) => m[1]);
+  const text = read("bin/fusion-rules");
+  const block = /^if \[ "\$AGENT" != "orchestrator" \]; then\n([\s\S]*?)^fi$/m.exec(text)?.[1] ?? "";
+  const sheet = /^\s*\*\)\s*WORKBENCH_RULES="([a-z-]+\.md)"/m.exec(text)?.[1] ?? "";
+  return [...block.matchAll(/^\s+emit_if_exists "\$PLUGIN_RULES_DIR\/([a-z-]+\.md|\$WORKBENCH_RULES)"$/gm)].map((m) =>
+    m[1] === "$WORKBENCH_RULES" ? sheet : m[1],
+  );
 }
 
 describe("enumeration lint: the always-on rule list", () => {
   const list = alwaysOnList();
 
   it("the parser sees the block, agent-setup.md first, every file existing", () => {
-    expect(list.length, "no unindented emit_if_exists lines found — bin/fusion-rules was reshaped; update the parser").toBeGreaterThanOrEqual(3);
+    expect(list.length, "no emit_if_exists line found in the block that skips the orchestrator — bin/fusion-rules was reshaped; update the parser").toBeGreaterThanOrEqual(3);
     expect(list[0], "agent-setup.md must be emitted first (the Setup contract is read before the conventions)").toBe("agent-setup.md");
     const missing = list.filter((f) => !existsSync(join(pluginRoot, "rules", f)));
     expect(missing, "always-on rules that do not exist in rules/").toEqual([]);
@@ -314,18 +316,13 @@ describe("enumeration lint: the conditional emission sets", () => {
     };
 
     expect(
-      unaccounted(dumbIndented, emissions.map((e) => e.file)),
+      unaccounted(dumbIndented.map((f) => (f === "$WORKBENCH_RULES" ? alwaysOnList()[1] : f)), [...emissions.map((e) => e.file), ...alwaysOnList()]),
       "indented emit_if_exists lines that conditionalEmissions() did not derive — " +
         "their if-condition is in a form the parser does not classify " +
         "(compound condition, two literals, a new flag convention); teach the parser " +
         "the new form so these emissions are checked again",
     ).toEqual([]);
-    expect(
-      unaccounted(dumbUnindented, alwaysOnList()),
-      "unindented emit_if_exists lines that alwaysOnList() did not parse — " +
-        "the line was reshaped (trailing comment, changed quoting); update the " +
-        "alwaysOnList() regex so the README bullet check covers them again",
-    ).toEqual([]);
+    expect(dumbUnindented, "an unindented emit_if_exists line reaches the orchestrator too").toEqual([]);
   });
 
   it("README-agents co-mentions each conditional rule file with its full derived agent set", () => {

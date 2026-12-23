@@ -175,6 +175,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { listedRecords } from "./codec-read.js";
 import { gate, type Answer, type Ask, type Refusal } from "./record-client.js";
 import { composeRows, logObserved, logResend, repairRetained, type LogEvent, type PriorShow } from "./record-change.js";
 import { utcStamp } from "./orchestrator-events.js";
@@ -194,6 +195,18 @@ export const PAYLOAD_FIELDS: Readonly<Record<string, readonly string[]>> = {
 };
 const ALL_PAYLOAD = [...new Set(Object.values(PAYLOAD_FIELDS).flat())];
 const flagOf = (field: string): string => `--${field.replace(/_/g, "-")}`;
+
+/** What each payload flag takes, named when the codec refuses its value; `bin/fusion-write --help` spells the ones a caller types. */
+const SHAPES: Readonly<Record<string, string>> = {
+  claim: '{"checkout_id":"<8 hex>","person":<text or null>,"claimed_at":<time or null>}',
+  outcome: '{"class":"completed | bounded | cancelled | failed | dropped","reason":"<text>","evidence":[]}',
+  disposition: '{"kind":"fixed","reason_ref":null}',
+  steps: '[{"id":"<n>","state":"open | in_progress | done"}]',
+  criteria: '[{"id":"<n>","met":<true, false or null>}]',
+  answer_ref: '"<stamp>-<topic>.md" in quotes, or a reference object',
+  implementation_ref: '"<commit hash>" or "<stamp>-<topic>.md" in quotes, or a reference object',
+  superseded_by: '"<stamp>-<topic>.md" in quotes, or {"workbench_id":"<uuid>","record_id":"<uuid>"}',
+};
 
 /** Per record kind, the control a new record is created with. */
 export const INITIAL_CONTROL: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
@@ -322,7 +335,33 @@ const json = (raw: string): unknown => {
   }
 };
 const one =(c: Call, f: string): string | undefined => c.flags.get(f)?.[0];
-const refusal = (a: Answer & { kind: "refused" }): Refusal => ({ class: a.class, reason: a.reason, ...(a.detail !== undefined && { detail: a.detail }) });
+
+const FINDINGS_SHOWN = 3;
+/**
+ * The findings of a refused request that concern the value sent. The protocol
+ * schema is one branch per operation, so its validator lists what every other
+ * branch misses too: all of `/` and `/op`, and at a container like `/payload`
+ * the other operations' fields. A finding below a one-segment path is about a
+ * value, and drops the findings at that path itself.
+ */
+function relevant(detail: string): string {
+  const all = [...new Set(detail.split("; "))];
+  const pathOf = (f: string): string => f.split(" ", 1)[0];
+  const here = all.filter((f) => pathOf(f) !== "/" && pathOf(f) !== "/op");
+  const deep = here.filter((f) => pathOf(f).lastIndexOf("/") > 0 || !here.some((g) => pathOf(g).startsWith(`${pathOf(f)}/`)));
+  const kept = deep.length > 0 ? deep : all;
+  const fields = [...new Set(kept.map((f) => /^\/payload\/(\w+)/.exec(f)?.[1]).filter((f): f is string => f !== undefined && f in SHAPES))];
+  return [
+    ...kept.slice(0, FINDINGS_SHOWN),
+    ...(kept.length > FINDINGS_SHOWN ? [`and ${kept.length - FINDINGS_SHOWN} more`] : []),
+    ...fields.map((f) => `${flagOf(f)} takes ${SHAPES[f]}`),
+  ].join("; ");
+}
+const refusal = (a: Answer & { kind: "refused" }): Refusal => ({
+  class: a.class,
+  reason: a.reason,
+  ...(a.detail !== undefined && { detail: a.class === "schema-invalid" && a.reason === "request" ? relevant(a.detail) : a.detail }),
+});
 const named = (r: Refusal): string => `${r.class}/${r.reason}${r.detail === undefined ? "" : `: ${r.detail}`}`;
 const message = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
@@ -399,7 +438,7 @@ function evidenceBinding(ev: Shown, workbenchId: string): Record<string, unknown
 }
 
 /** The fields the subcommand adds to the request, reading any other record it names. */
-function fieldsOf(c: Call, target: Shown, workbenchId: string, claimedAt: string | undefined, see: (path: string) => Or<Shown>): Or<Record<string, unknown>> {
+function fieldsOf(c: Call, target: Shown, workbenchId: string, claimedAt: string | undefined, see: (path: string) => Or<Shown>, kindOf: (id: unknown) => unknown): Or<Record<string, unknown>> {
   const ref = (s: Shown) => ({ workbench_id: workbenchId, record_id: String(s.control.id) });
   switch (c.sub) {
     case "claim":
@@ -418,8 +457,23 @@ function fieldsOf(c: Call, target: Shown, workbenchId: string, claimedAt: string
         try {
           payload[field] = JSON.parse(raw);
         } catch {
-          return usage(`${flagOf(field)} takes a JSON value`);
+          return usage(`${flagOf(field)} takes a JSON value${field in SHAPES ? `: ${SHAPES[field]}` : ""}`);
         }
+      }
+      // A successor is stored by its ids; a name is resolved to them as a path flag is.
+      if (typeof payload.superseded_by === "string") {
+        const path = controlPathOf(c.workbench, payload.superseded_by);
+        if ("error" in path) return usage(`--superseded-by: ${path.error}; nothing was sent`);
+        const successor = see(path.ok);
+        if ("stop" in successor) return successor;
+        payload.superseded_by = ref(successor.ok);
+      }
+      // Both forms, before anything is sent: `superseded` is final, and the codec takes any record that exists.
+      if (isObject(payload.superseded_by) && payload.superseded_by.workbench_id === workbenchId) {
+        const id = payload.superseded_by.record_id;
+        if (id === target.control.id) return usage("--superseded-by names the record itself, and a decision is superseded by another one; nothing was sent");
+        const kind = kindOf(id);
+        if (kind !== undefined && kind !== "decision") return usage(`--superseded-by names a decision; ${one(c, "--superseded-by")} names a record of kind ${kind}; nothing was sent`);
       }
       if (bound.length > 0) {
         const outcome = payload.outcome;
@@ -479,7 +533,7 @@ function fieldsOf(c: Call, target: Shown, workbenchId: string, claimedAt: string
 type Built = { request: { op: string; [field: string]: unknown }; resend: Record<string, string> };
 
 /** A mutation of the record `--record` names, at the revision its `show` answered. */
-function mutation(c: Call, workbenchId: string, operationId: string, see: (path: string) => Or<Shown>, now: () => Date): Or<Built> {
+function mutation(c: Call, workbenchId: string, operationId: string, see: (path: string) => Or<Shown>, kindOf: (id: unknown) => unknown, now: () => Date): Or<Built> {
   const path = one(c, "--record")!;
   if (c.sub === "claim" && c.flags.has("--take-over-from")) return takeover(c, path, operationId, see, now);
   const seen = see(path);
@@ -488,7 +542,7 @@ function mutation(c: Call, workbenchId: string, operationId: string, see: (path:
   if (refusedOwner !== null) return { stop: refusedOwner };
   const expectedRevision = one(c, "--expected-revision") ?? seen.ok.revision;
   const claimedAt = c.sub === "claim" ? (one(c, "--claimed-at") ?? `${utcStamp(now())}Z`) : undefined;
-  const fields = fieldsOf(c, seen.ok, workbenchId, claimedAt, see);
+  const fields = fieldsOf(c, seen.ok, workbenchId, claimedAt, see, kindOf);
   if ("stop" in fields) return fields;
   const refusedClaim = claimWritten(c, seen.ok, fields.ok);
   if (refusedClaim !== null) return { stop: refusedClaim };
@@ -727,10 +781,15 @@ function mutate(call: Call, ask: Ask, now: () => Date): Outcome {
     if ("ok" in s) shows[p] = s.ok;
     return s;
   };
+  /** The kind of the record `id` names; undefined where the list does not say, and then the codec judges the id. */
+  const kindOf = (id: unknown): unknown => {
+    const rows = listedRecords(c.workbench, ask);
+    return "unread" in rows ? undefined : rows.list.filter(isObject).find((row) => row.id === id)?.kind;
+  };
 
   const resend = one(c, "--operation-id");
   const operationId = resend ?? randomUUID();
-  const built = CREATING.has(c.sub) ? creation(c, workbenchId, operationId, see, now) : mutation(c, workbenchId, operationId, see, now);
+  const built = CREATING.has(c.sub) ? creation(c, workbenchId, operationId, see, now) : mutation(c, workbenchId, operationId, see, kindOf, now);
   if ("stop" in built) return built.stop;
   const { request } = built.ok;
 

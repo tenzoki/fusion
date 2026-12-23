@@ -135,7 +135,7 @@
  *     resumed session's second SessionStart spawns nothing.
  *   - **The domain is the cascade's own answer and no second implementation
  *     of it.** `lib/domain-cascade.ts` parses the cascade out of
- *     `agents/orchestrator.md` and runs it over the counts
+ *     `rules/orchestrator-roles.md` and runs it over the counts
  *     `bin/fusion-count-sources` prints. A helper that could not be run at all
  *     is NOT the same fact as a count it declined to take: the first leaves the
  *     key absent, the second reaches the cascade's own `counted_by == "none"`

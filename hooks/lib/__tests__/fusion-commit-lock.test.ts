@@ -488,3 +488,84 @@ describe("fusion-commit-lock with: the missing half of a pair", () => {
     expect(landed()).toEqual([`M\t${P}/x.md`, `M\t${P}/x.record.json`]); expect(porcelain(P)).toBe("");
   });
 });
+
+// The event log travels with the next ordinary commit: the same pre-commit
+// wrapper stages it when it is tracked and modified and another path is staged.
+describe("fusion-commit-lock with: the event log travels with the next ordinary commit", () => {
+  const names = (rev: string) => git(["show", "--name-only", "--format=", rev]).stdout.trim().split("\n").sort();
+  const commit = (root: string, file: string, sh = 'git add -- "$1" && git commit -qm work') => {
+    writeFileSync(join(root, file), `${file}\n`);
+    return runIn(root, ["with", "coder", "--", "sh", "-c", sh, "_", join(root, file)], IDENTITY_ENV);
+  };
+  /** A repository whose log is tracked and clean. */
+  const seeded = (sub = "") => {
+    mkdirSync(join(projectRoot, sub, "fusion-workbench"), { recursive: true });
+    writeFileSync(join(projectRoot, sub, EVENT_LOG), '{"seed":0}\n');
+    return gitRepo(sub);
+  };
+
+  for (const sub of ["", "sub"]) {
+    it(`a second commit holds the first one's row${sub && ", below the git toplevel"}`, () => {
+      const root = seeded(sub), at = (p: string) => (sub ? `${sub}/${p}` : p);
+      expect(commit(root, "a.txt").status).toBe(0);
+      expect(names("HEAD"), "a clean log was staged").toEqual([at("a.txt")]);
+      const first = git(["rev-parse", "--short", "HEAD"]).stdout.trim();
+      const r = commit(root, "b.txt"); expect(r.status, r.stderr).toBe(0);
+      expect(names("HEAD")).toEqual([at("b.txt"), at(EVENT_LOG)].sort());
+      expect(git(["show", `HEAD:${at(EVENT_LOG)}`]).stdout).toContain(`"detail":"${first} work"`);
+      expect(rows(root), "the second commit is owed its own row").toHaveLength(3);
+      expect(porcelain()).toBe(`M ${at(EVENT_LOG)}`);
+    });
+  }
+
+  it("a git commit -- <path> carries the log and leaves no stale index entry", () => {
+    const root = seeded();
+    commit(root, "a.txt");
+    writeFileSync(join(root, "a.txt"), "2\n");
+    expect(run(["with", "coder", "--", "git", "commit", "-qm", "only", "--", join(root, "a.txt")], IDENTITY_ENV).status).toBe(0);
+    expect(names("HEAD")).toEqual(["a.txt", EVENT_LOG]);
+    expect(git(["diff", "--cached", "--name-only"]).stdout).toBe("");
+  });
+
+  it("an empty index still fails, and the log stays unstaged", () => {
+    const root = seeded();
+    commit(root, "a.txt");
+    const head = git(["rev-parse", "HEAD"]).stdout;
+    expect(run(["with", "coder", "--", "git", "commit", "-qm", "nothing"], IDENTITY_ENV).status).not.toBe(0);
+    expect(git(["rev-parse", "HEAD"]).stdout).toBe(head);
+    expect(git(["diff", "--cached", "--name-only"]).stdout).toBe("");
+  });
+
+  it("an untracked log is left alone", () => {
+    const root = gitRepo();
+    commit(root, "a.txt"); commit(root, "b.txt");
+    expect(names("HEAD")).toEqual(["b.txt"]);
+    expect(porcelain()).toBe(`?? ${EVENT_LOG}`);
+  });
+
+  it("a deleted log is not staged as a deletion", () => {
+    const root = seeded();
+    rmSync(join(root, EVENT_LOG));
+    commit(root, "a.txt");
+    expect(names("HEAD")).toEqual(["a.txt"]);
+  });
+
+  it("a heredoc message arrives byte for byte through with", () => {
+    const root = seeded(), message = "fix: the project's `x` costs $x\n\nA \"quoted\" body, 100 % kept: $(date) \\n\n";
+    writeFileSync(join(root, "a.txt"), "1\n");
+    const line = `"${script}" with coder -- bash -c 'git reset -q && git add -- "$@" && git commit -q -F -' _ '${join(root, "a.txt")}' <<'MSG'\n${message}MSG\n`;
+    const r = spawnSync("bash", ["-c", line], { cwd: root, encoding: "utf-8", env: { ...process.env, ...IDENTITY_ENV } });
+    expect(r.status, r.stderr).toBe(0);
+    expect(git(["log", "-1", "--format=%B"]).stdout).toBe(`${message}\n`);
+  });
+});
+
+describe("the record helpers explain themselves", () => {
+  for (const [helper, words] of [["fusion-record", ["show", "list"]], ["fusion-write", ["create", "transition", "claim", "release", "set-mode", "set-dependencies", "set-resources", "adopt-plan", "attach-evidence", "evidence", "log-repair", "initialize"]]] as const) {
+    it(`${helper} --help names every subcommand on stdout and exits 0`, () => {
+      const r = spawnSync(join(pluginRoot, "bin", helper), ["--help"], { cwd: projectRoot, encoding: "utf-8" });
+      expect([r.status, r.stderr]).toEqual([0, ""]);
+      for (const w of words) expect(r.stdout).toMatch(new RegExp(`^  ${w} `, "m"));
+    });
+  }
+});

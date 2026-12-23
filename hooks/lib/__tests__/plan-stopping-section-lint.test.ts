@@ -115,7 +115,7 @@ const REMEDY: Record<Exclude<Verdict, "ok">, string> = {
     `'${SECTION}' still holds only its angle-bracket placeholder\n` +
     `    -> replace the '<...>' with the plan's own clauses. agents/implementation-planner.md:160 states the section is\n` +
     `       mandatory and is never left as the placeholder; the orchestrator judges these clauses, or asks\n` +
-    `       the user, before the work closes (agents/orchestrator.md:866), and a placeholder gives it\n` +
+    `       the user, before the work closes (rules/orchestrator-packages.md, Closing a work package), and a placeholder gives it\n` +
     `       nothing to read.`,
 };
 

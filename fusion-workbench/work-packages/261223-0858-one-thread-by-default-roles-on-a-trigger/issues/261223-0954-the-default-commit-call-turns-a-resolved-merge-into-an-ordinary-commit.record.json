@@ -1,0 +1,26 @@
+{
+  "schema": "fusion.record/v1",
+  "id": "d71a953a-4091-4a50-8977-705ec1352c18",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "kind": "issue",
+  "narrative": {
+    "path": "work-packages/261223-0858-one-thread-by-default-roles-on-a-trigger/issues/261223-0954-the-default-commit-call-turns-a-resolved-merge-into-an-ordinary-commit.md"
+  },
+  "filed_by": {
+    "actor": "reviewer",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "references": [],
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {},
+  "control": {
+    "state": "closed",
+    "disposition": {
+      "kind": "fixed",
+      "reason_ref": null
+    }
+  }
+}

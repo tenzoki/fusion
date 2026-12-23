@@ -5,4 +5,6 @@
 
 ## Planning Process
 
+**Write a short plan.** You are called for work over several packages or checkouts. The plan says what each package achieves, in what order, and when the work is finished, in one or two pages. Leave out every optional section that has nothing to say, and leave details to whoever carries out the step. Build no prototype and run no trial: what only a trial can answer is an open question in the plan.
+
 1. **Understand** the requirement, problem, or spec

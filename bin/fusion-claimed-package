@@ -138,7 +138,10 @@
 # This program is called by a person or from an agent's Setup, never by an
 # automatic hook: a read through the codec may finish a committed intent, and
 # that is admitted for a helper somebody called and for nothing else
-# (`hooks/lib/record-client.ts` `## The recovery declaration`).
+# (`hooks/lib/record-client.ts` `## The recovery declaration`). The one exception
+# asks no codec: under FUSION_PLAIN_READ=1, which `bin/fusion-session-context`
+# sets at SessionStart, `hooks/dist/session-scope.js` reads the control files on
+# disk by the same criterion, mints no identity and writes nothing.
 
 set -eu
 
@@ -172,6 +175,10 @@ if [ -z "$root" ]; then
   printf 'fusion-claimed-package: no fusion workbench found above %s. Run /fusion:setup at the project root.\n' \
     "$(pwd)" >&2
   exit 1
+fi
+
+if [ "${FUSION_PLAIN_READ:-}" = 1 ]; then
+  exec node "$here/../hooks/dist/session-scope.js" claimed "$root/fusion-workbench"
 fi
 
 # --- the entry --------------------------------------------------------------

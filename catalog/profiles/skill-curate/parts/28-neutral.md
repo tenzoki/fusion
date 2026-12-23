@@ -1,5 +1,5 @@
 - Safe to invoke during a running orchestrator session in the sense that it starts nothing: it claims no work package and touches no session state. The apply pass does edit files an active session may also be editing, so it is worth running at a quiet point.
-- **The approval is never absent.** This body holds it. An orchestrator that dispatches the policy-curator mid-session proxies the same question instead (`agents/orchestrator.md`); a caller that cannot ask the user runs the survey pass and stops.
+- **The approval is never absent.** This body holds it. An orchestrator that dispatches the policy-curator mid-session proxies the same question instead (`rules/orchestrator-roles.md` `## Binding text`); a caller that cannot ask the user runs the survey pass and stops.
 
 ## Tone
 

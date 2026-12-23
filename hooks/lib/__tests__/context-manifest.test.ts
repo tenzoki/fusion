@@ -162,36 +162,20 @@ describe("context-manifest: HYG-NO-REGRESS — byte-identical when absent", () =
   });
 });
 
-describe("agent-setup.md is emitted always-on, first, for every agent (Circle D Bundle 0)", () => {
-  // agent-setup.md, the single authoring home for the Setup contract, is emitted
-  // for every agent with no manifest, and FIRST, so "how Setup works" is read
-  // before the conventions. Extending the always-on set is intended, not a
-  // HYG-NO-REGRESS break (that guard protects only the manifest-absent output).
-  const setup = "agent-setup.md";
-  const conventions = "fusion-workbench-conventions.md";
-
-  it(`emits ${setup} for every agent (no manifest)`, () => {
+describe("the core a dispatched agent gets, and the one that gets none", () => {
+  it("emits agent-setup.md first, then one of the two workbench files; nothing to the orchestrator", () => {
     // Derived, not written: a literal count beside the fixture goes stale on the
     // next agent added or removed. This asserts the fixture still covers the tree.
-    const onDisk = agentNames();
-    expect([...AGENTS].sort()).toEqual(onDisk);
+    expect([...AGENTS].sort()).toEqual(agentNames());
     for (const agent of AGENTS) {
-      const out = lines(run(emptyProject, agent).stdout);
-      expect(
-        out.some((l) => l.endsWith(`/rules/${setup}`)),
-        `${agent} must emit ${setup}`,
-      ).toBe(true);
-    }
-  });
-
-  it(`emits ${setup} before ${conventions}`, () => {
-    for (const agent of AGENTS) {
-      const out = lines(run(emptyProject, agent).stdout);
-      const setupIdx = out.findIndex((l) => l.endsWith(`/rules/${setup}`));
-      const convIdx = out.findIndex((l) => l.endsWith(`/rules/${conventions}`));
-      expect(setupIdx, `${agent} emits ${setup}`).toBeGreaterThanOrEqual(0);
-      expect(convIdx, `${agent} emits ${conventions}`).toBeGreaterThanOrEqual(0);
-      expect(setupIdx, `${agent}: ${setup} before ${conventions}`).toBeLessThan(convIdx);
+      const out = lines(run(emptyProject, agent).stdout).map((l) => l.split("/rules/")[1]);
+      if (agent === "orchestrator") {
+        expect(out).toEqual([]);
+        continue;
+      }
+      const full = agent === "state-auditor" || agent === "policy-curator";
+      expect(out.slice(0, 2), agent).toEqual(["agent-setup.md", full ? "fusion-workbench-conventions.md" : "workbench-essentials.md"]);
+      expect(out.includes("fusion-workbench-conventions.md"), agent).toBe(full);
     }
   });
 });
@@ -263,7 +247,7 @@ describe("context-manifest: emit predicate (agent-match AND topic-match)", () =>
 
   it("manifest units are appended AFTER the existing always-on plugin rules", () => {
     const out = lines(run(manifestProject, "data-implementer", "ontology").stdout);
-    const conventionsIdx = out.findIndex((l) => l.includes("fusion-workbench-conventions.md"));
+    const conventionsIdx = out.findIndex((l) => l.includes("workbench-essentials.md"));
     const unitIdx = out.findIndex((l) => l === ".claude/rules/ONTO-ENG-RULES.md");
     expect(conventionsIdx).toBeGreaterThanOrEqual(0);
     expect(unitIdx).toBeGreaterThan(conventionsIdx);
@@ -443,7 +427,7 @@ describe("emit_if_exists: a missing always-on rule file is skipped silently (set
     // Everything after the missing file in the emit block must still be there.
     for (const f of [
       "agent-setup.md",
-      "fusion-workbench-conventions.md",
+      "workbench-essentials.md",
       "critical-stance.md",
     ]) {
       expect(out.some((l) => l.endsWith(`/rules/${f}`)), `emits ${f}`).toBe(true);

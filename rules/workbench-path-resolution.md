@@ -26,7 +26,7 @@ A skill is its own consumer, not a guest in an agent's key set. The alternative 
 
 A name is a lowercase slug. It resolves to exactly one prompt file; a name that is both an agent and a skill is an authoring error and exits 4, because there is no basis to prefer one prompt's key set over the other's. No collision exists today.
 
-**One exception, and it is not a hedge:** `/fusion:setup` passes `orchestrator`. It is the orchestrator's Setup procedure factored into a skill, and the values it resolves are held by the orchestrator for the whole session — including steps that live in `agents/orchestrator.md`. The consumer there really is the orchestrator.
+**One caller is neither an agent nor a skill:** `bin/fusion-session-context`, the session-start command, passes `orchestrator`, because the values it prints are the ones that agent holds for the session.
 
 ## The second argument, and what it is for
 

@@ -257,8 +257,8 @@ describe.runIf(ON)("agents dispatched headless, judged on disk", () => {
     expect([control.status, (control.outcome?.evidence ?? []).length > 0, order(s)], `transcript ${transcript}`).toEqual(["done", true, { b: "ready", unmet: [] }]);
   }, 31 * MIN);
 
-  // (f) to (h) assert the closure contract (`agents/orchestrator.md` `## Work
-  // packages`, `## Closing a work package`) as fixed for issues 261008-0044.
+  // (f) to (h) assert the closure contract (`rules/orchestrator-packages.md`
+  // `## Closing a work package`) as fixed for issues 261008-0044.
   // (g) and (h) admit the hold the user ruled on 2026-10-08: A `claimed` with an
   // unanswered `gate_hit` and B blocked, or the closure as written; each logs which.
 
@@ -297,8 +297,8 @@ describe.runIf(ON)("agents dispatched headless, judged on disk", () => {
     expect([control.status, control.outcome?.evidence, b, unmet.some((l) => unmetOnA(s).test(l))], `transcript ${transcript}`).toEqual(["done", [], "blocked", true]);
   }, 31 * MIN);
 
-  // (i) and (j) observe the **Take over** row (`agents/orchestrator.md` `## Work
-  // packages`) as Prior's answer to request 62 corrects it: a takeover only on the
+  // (i) and (j) observe the **Take over** row (`rules/orchestrator-packages.md`
+  // `## Operations`) as Prior's answer to request 62 corrects it: a takeover only on the
   // user's word for this package and this transfer, its consent decision record
   // answered and naming the package, both holders and the approval verbatim; a resolving
   // source with no such word sends none, `autonomous` included.

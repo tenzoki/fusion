@@ -62,12 +62,8 @@ before the workflow started) does the bare form apply:
 "$FUSION_PLUGIN_ROOT/bin/fusion-commit-lock" with commit -- git commit -F '<msg-file>'
 ```
 
-**Then commit the event log alone.** The commit just landed appended a `commit`
-row to `fusion-workbench/orchestrator-events.jsonl`. Stage that one absolute
-path in a second `with commit --` acquisition: a held region whose only path
-is the log emits no row
-(`rules/commit-lock.md` `### The lock writes the commit event`), so it settles
-the log rather than regenerating it.
+The event log travels with the commit by itself; leave the row it gets afterwards
+for the next one.
 
 ### 7. Show result
 

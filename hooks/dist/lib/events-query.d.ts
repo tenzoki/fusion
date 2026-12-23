@@ -82,7 +82,7 @@
  *
  * Every field is optional because every field is optional in the file: the
  * oldest lines carry `ts` and `event` alone, and `person`/`checkout` arrive
- * only with the schema `agents/orchestrator.md` `### 2. Structured Event Log`
+ * only with the schema `rules/orchestrator-packages.md` `## Event rows`
  * declares. A field present with a non-string value is dropped rather than
  * coerced, so a malformed line degrades to the fields it did get right.
  */

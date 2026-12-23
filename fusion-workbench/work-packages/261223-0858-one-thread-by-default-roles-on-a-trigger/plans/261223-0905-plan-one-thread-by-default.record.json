@@ -1,0 +1,60 @@
+{
+  "schema": "fusion.record/v1",
+  "id": "3cc89704-611f-44c8-8068-6ea45ba58c6e",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "kind": "plan",
+  "narrative": {
+    "path": "work-packages/261223-0858-one-thread-by-default-roles-on-a-trigger/plans/261223-0905-plan-one-thread-by-default.md"
+  },
+  "filed_by": {
+    "actor": "implementation-planner",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "references": [],
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {},
+  "control": {
+    "state": "closed",
+    "steps": [
+      {
+        "id": "1",
+        "state": "done"
+      },
+      {
+        "id": "2",
+        "state": "done"
+      },
+      {
+        "id": "3",
+        "state": "done"
+      },
+      {
+        "id": "4",
+        "state": "done"
+      },
+      {
+        "id": "5",
+        "state": "done"
+      },
+      {
+        "id": "6",
+        "state": "done"
+      },
+      {
+        "id": "7",
+        "state": "done"
+      }
+    ],
+    "criteria": [],
+    "acceptance": {
+      "ref": {
+        "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+        "record_id": "205fab94-3021-4397-bf32-194ad169c4f0"
+      },
+      "revision": "sha256:88e54e0815bae0d456875c43e82eac337c1f1940466214255654e7a28bc85f27"
+    }
+  }
+}

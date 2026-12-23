@@ -87,6 +87,8 @@
 #   decision  --answer-ref --implementation-ref --superseded-by --deferral
 # The values of `--outcome` and of set-mode's `--source` are spelled in
 # `rules/fusion-workbench-conventions.md` `## Work packages`.
+# `--superseded-by` also takes a quoted name of the successor, resolved as a path
+# flag is, and names a decision other than the record itself; `--answer-ref` and `--implementation-ref` take a quoted citation.
 # The table is `PAYLOAD_FIELDS` in `hooks/lib/record-write.ts`, held equal to
 # the codec's schemas by `hooks/lib/__tests__/record-write.test.ts`.
 #
@@ -114,7 +116,8 @@
 # Every reason on stderr, one line each, prefixed `fusion-write:`.
 #
 # Exit codes:
-#   0  landed. `event=pending` names rows retained in
+#   0  landed, or `--help` printed the subcommands with an example each.
+#      `event=pending` names rows retained in
 #      `.guard-state/record-change-pending.jsonl` for a later run, and
 #      `event=unlogged` a change no row records; neither is resent.
 #      For log-repair: answered, `retained=` counting what is still held.
@@ -155,13 +158,49 @@
 
 set -eu
 
+help() {
+  cat <<'HELP'
+fusion-write <subcommand> --actor <who> [--record <record>] [flags]
+
+One change to a control record. <record> is a control path, a narrative path or
+a basename. --actor is "user" or an agent's name. Write the narrative first.
+
+  create            fusion-write create --actor orchestrator --kind decision --narrative-file shared/decisions/<stamp>-which-store.md --origin user-request
+  transition        fusion-write transition --actor orchestrator --record <stamp>-which-store.md --to answered --reason "user ruled" --answer-ref '"<stamp>-which-store.md"'
+                    fusion-write transition --actor orchestrator --record <stamp>-broken-test.md --to closed --reason fixed --disposition '{"kind":"fixed","reason_ref":null}'
+                    fusion-write transition --actor orchestrator --record <stamp>-which-store.md --to implemented --reason built --implementation-ref '"<commit hash>"'
+                    fusion-write transition --actor orchestrator --record <stamp>-which-store.md --to superseded --reason replaced --superseded-by '"<stamp>-newer-store.md"'
+  claim             fusion-write claim --actor user --record work-packages/260101-0800-search/package.json
+  release           fusion-write release --actor user --record work-packages/260101-0800-search/package.json --reason "handed back"
+  set-mode          fusion-write set-mode --actor user --record work-packages/260101-0800-search/package.json --value ordinary
+  set-dependencies  fusion-write set-dependencies --actor user --record work-packages/260101-0800-search/package.json --on terminal:work-packages/260101-0700-index/package.json
+  set-resources     fusion-write set-resources --actor user --record work-packages/260101-0800-search/package.json --path src/search
+  adopt-plan        fusion-write adopt-plan --actor user --record work-packages/260101-0800-search/package.json --plan 260101-0810-plan-search.md
+  attach-evidence   fusion-write attach-evidence --actor reviewer --record work-packages/260101-0800-search/package.json --evidence <evidence control path>
+  evidence          fusion-write evidence --actor reviewer --record work-packages/260101-0800-search/package.json --report <report path> --verdict accept
+  log-repair        fusion-write log-repair
+  initialize        fusion-write initialize --workbench <dir>   (/fusion:setup only)
+
+--answer-ref, --implementation-ref and --superseded-by take a JSON value, so a
+file name keeps its double quotes inside the single ones. --implementation-ref
+also takes a commit hash that way; --superseded-by must name another decision.
+--narrative-file is relative to the workbench. --origin is user-request, or the
+control path of the package the work belongs to. Every flag and the exit codes:
+the header of this script.
+HELP
+}
+
 usage() {
   sed -n '3,7p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
   printf 'See the header of this script for the flags and the exit table.\n' >&2
 }
 
 case "${1:-}" in
-  ""|-h|--help)
+  -h|--help|help)
+    help
+    exit 0
+    ;;
+  "")
     usage
     exit 2
     ;;

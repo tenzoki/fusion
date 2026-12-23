@@ -23,7 +23,7 @@ import {
 // ---------------------------------------------------------------------------
 // The domain cascade, gated on what it DECIDES.
 //
-// `agents/orchestrator.md` Setup Step 5 picks a workbench's domain from an
+// `rules/orchestrator-roles.md` `## Domain` picks a workbench's domain from an
 // if/elif chain over two counts and one string, and that domain is passed as
 // the default to `state-auditor`, its one consumer at HEAD. What rides on the
 // verdict and why the branch ORDER is the substance are stated there.
@@ -57,7 +57,7 @@ import {
 //      one. Properties 1-3 measure the definition, this one measures its reach.
 // ---------------------------------------------------------------------------
 
-const orchestrator = join(pluginRoot, "agents", "orchestrator.md");
+const orchestrator = join(pluginRoot, "rules", "orchestrator-roles.md");
 const promptText = () => readFileSync(orchestrator, "utf-8");
 const promptCascade = () => parseCascade(promptText());
 
@@ -66,7 +66,7 @@ const promptCascade = () => parseCascade(promptText());
  * whether they were measured at all.
  *
  * The workbench-artifact counts that used to override a project's source count
- * — the defect `agents/orchestrator.md` Setup Step 5 records — are no longer
+ * are no longer
  * inputs at all, so that profile is unrepresentable rather than merely
  * outvoted. What remains asserted below is the tree.
  */
@@ -466,8 +466,8 @@ describe("the gate catches the four edits that defeated its predecessor", () => 
 // down and checked, not a proof.
 // ---------------------------------------------------------------------------
 
-/** The single file allowed to state the cascade: Setup Step 5 lives here. */
-const DEFINITION_SITE = "agents/orchestrator.md";
+/** The single file allowed to state the cascade, at `## Domain`. */
+const DEFINITION_SITE = "rules/orchestrator-roles.md";
 
 /**
  * Expand one entry of `REACH.fileSet` (or of `REACH.excluded`). Three shapes
@@ -515,7 +515,7 @@ function reportStatements(rel: string, found: CascadeStatement[]): string {
         `  ${rel}:${s.line}  states the domain cascade\n` +
         `    domains: ${s.domains.join(", ")}   inputs: ${s.inputs.join(", ")}\n` +
         `    ${s.text.slice(0, 160)}\n` +
-        `    -> ${DEFINITION_SITE} Setup Step 5 is the one definition. Obtain the domain,\n` +
+        `    -> ${DEFINITION_SITE} \`## Domain\` is the one definition. Obtain the domain,\n` +
         `       do not decide it: run bin/fusion-session-domain (the route\n` +
         `       /fusion:reconcile takes), or take it from a\n` +
         `       **Domain:** dispatch parameter.`,
@@ -547,18 +547,6 @@ describe("the domain cascade is stated in exactly one consumer", () => {
       `a second statement of the domain cascade is a second definition of one decision, ` +
         `and the two drift (issue 260810-1918):\n${offenders.join("\n")}`,
     ).toEqual([]);
-  });
-
-  it("the detector recognises the definition site's own prose", () => {
-    // Calibration. A detector that fires on nothing proves nothing: if the one
-    // file that really does state the cascade stops matching, the emptiness of
-    // the test above is meaningless and this fails first.
-    const found = findCascadeStatements(promptText());
-    expect(
-      found.length,
-      `${DEFINITION_SITE} states the cascade in prose around its fenced block; the detector ` +
-        `no longer matches any of it, so it would not match a copy either`,
-    ).toBeGreaterThan(0);
   });
 });
 

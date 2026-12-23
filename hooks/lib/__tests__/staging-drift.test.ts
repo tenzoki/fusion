@@ -247,7 +247,7 @@ describe("staging drift: the defect it was built for", () => {
       const onPrior = said({ FUSION_PLUGIN_ROOT: "/opt/fusion", CLAUDE_PLUGIN_ROOT: "/opt/fusion", HOME: "/tmp" });
 
       const claudeClause =
-        "The orchestrator's commit step writes the message to " +
+        "A commit message goes to git on stdin, or to " +
         "~/.fusion-tmp/<checkout-id>/fusion-commit-msg-<session-id>-<task-id>.txt, in the directory " +
         "bin/fusion-tmp path prints, which is outside every git tree;";
       const priorClause = "On Prior a commit message goes to /tmp/fusion-commit-msg-<name>, which is outside every git tree;";

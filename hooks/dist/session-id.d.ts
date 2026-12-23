@@ -57,7 +57,7 @@
  * written here becomes model context, so a line reading "no session id" is a
  * sentence the orchestrator would have to be taught to ignore. Silence is the
  * absent-rather-than-empty rule spelled on this channel: no line, no key on the
- * event rows (`agents/orchestrator.md` Setup step 2).
+ * event rows (`rules/orchestrator-packages.md` `## Event rows`).
  *
  * ## Why the line is English
  *

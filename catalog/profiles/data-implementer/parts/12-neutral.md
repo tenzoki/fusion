@@ -59,7 +59,7 @@ Four fields, in this order. The contract is authored here and in `agents/code-im
 3. **Result** — `done` or `blocked`, and field 2 decides which, not you. `done` requires the first form **with `exit 0`** on every line. A non-zero exit, a run that did not finish, and `none` are each `blocked`, and you use that word. "Done" is a claim about an exit code you read, never about your editing being finished.
 4. **Side effects** — every ripple you flagged: files that now need updating, references you could not resolve, stats that went stale.
 
-Report a failing exit code exactly as it came back. Do not narrow the validation until it passes, and do not drop the field: a report with no verification line is an incomplete report, and the orchestrator will not commit on one (`agents/orchestrator.md` `### Step 3 — read the return`).
+Report a failing exit code exactly as it came back. Do not narrow the validation until it passes, and do not drop the field: a report with no verification line is an incomplete report, and the orchestrator will not commit on one (`rules/orchestrator-roles.md` `## Reading the return`).
 
 ### Resuming Interrupted Sessions
 

@@ -1,6 +1,6 @@
 The user invoked `/fusion:campaign`. This workflow is the steering session's view above the checkouts of this project and its hand on the campaign record. The overview reads a fetched ref: nothing in the working tree is touched and nothing is merged. The cut and the steering acts read and write this checkout's own working tree, where the steering session plans on its pulled tree.
 
-**The mechanism is not in this body.** The fetch, the reads, every rule and act with its refusals, the outputs, the state vocabulary and the exit codes are documented in `bin/fusion-campaign`'s own header, which is authoritative. What this body carries is the flow and the sentences the user reads.
+**The mechanism is in `bin/fusion-campaign`'s own header**, which is authoritative. This body carries the flow and the sentences the user reads.
 
 **`overview` is the sub-command when none is named** (Steps 2 and 3). The others are `cut --checkouts <N>` (Step 4), `lanes` (Step 5), the steering acts `open`, `pause`, `resume`, `move`, `reassign` and `end` (Steps 6, 7), `answer` (Step 8) and `stop watching` (Step 9). Any other word is none: say so and stop. **No sub-command here takes `--ref`**: the overview reads the branch's upstream, and the cut and the acts read this checkout's tree.
 

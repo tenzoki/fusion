@@ -13,7 +13,7 @@ import {
 // ---------------------------------------------------------------------------
 // Domain-cascade order lint (issue 260807-1942).
 //
-// agents/orchestrator.md Setup Step 5 decides a workbench's domain
+// rules/orchestrator-roles.md `## Domain` decides a workbench's domain
 // (code | data) from a fixed if/elif cascade.
 //
 // The defect this guards: a branch that answers "this workbench governs no
@@ -60,7 +60,7 @@ import {
 // reject, so neither is merely shown passing on the current text.
 // ---------------------------------------------------------------------------
 
-const orchestrator = join(pluginRoot, "agents", "orchestrator.md");
+const orchestrator = join(pluginRoot, "rules", "orchestrator-roles.md");
 
 const branchesFromPrompt = (): Branch[] => parseCascade(readFileSync(orchestrator, "utf-8"));
 
@@ -138,7 +138,7 @@ function assertAbsentCountFirst(branches: Branch[]): void {
   }
 }
 
-describe("orchestrator Setup Step 5 domain cascade", () => {
+describe("the orchestrator's domain cascade", () => {
   it("reads the code count before any branch deciding on the data count alone", () => {
     assertCodeCountFirst(branchesFromPrompt());
   });

@@ -1,0 +1,26 @@
+{
+  "schema": "fusion.record/v1",
+  "id": "3edd39ab-d0a3-48a1-b898-feabe0446133",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "kind": "issue",
+  "narrative": {
+    "path": "work-packages/261223-0858-one-thread-by-default-roles-on-a-trigger/issues/261223-0954-a-lane-question-about-the-next-package-is-filed-where-nobody-reads-it.md"
+  },
+  "filed_by": {
+    "actor": "reviewer",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "references": [],
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {},
+  "control": {
+    "state": "closed",
+    "disposition": {
+      "kind": "fixed",
+      "reason_ref": null
+    }
+  }
+}

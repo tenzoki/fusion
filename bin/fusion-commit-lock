@@ -78,6 +78,16 @@
 #       with no git repository, no node or no compiled hooks the command runs
 #       as before and one stderr line says no pair was completed.
 #
+#       The same `pre-commit` wrapper adds the event log
+#       (`fusion-workbench/orchestrator-events.jsonl`) to the commit, silently,
+#       when git tracks it, it differs from the index, it is not in conflict,
+#       and the index already holds another path. So the row this script appends
+#       after a commit travels with the next ordinary one, and no commit exists
+#       for the log's sake. The other-path condition keeps an empty commit an
+#       error and leaves a log-only region as it was; an untracked log is left
+#       alone. The added path joins the same list as a completed half, so the
+#       real index is cleared after a `git commit -- <path>` too.
+#
 #   fusion-commit-lock check
 #       Diagnostic. Prints "not held" or "held by <tag>/pid <pid> since
 #       <acquired_at>" to stdout. No state mutation.
@@ -470,6 +480,12 @@ if [ "\$d" = $(sq "$gitdir") ]; then
   (cd $(sq "$PWD") && $(sq "$SCRIPT_DIR/fusion-staging-drift") --missing-halves 2>/dev/null) | while IFS= read -r p; do
     git add -- "\$p" && printf '%s\n' "\$p" >> $(sq "$PAIR_DIR/added") && echo "fusion-commit-lock: pair completed, added \$p" >&2
   done
+  log=$(sq "$PWD/$EVENT_LOG_REL")
+  rel="\$(git -c core.quotePath=false ls-files --full-name -- "\$log" 2>/dev/null)"
+  if [ -n "\$rel" ] && [ -f "\$log" ] && [ -z "\$(git ls-files -u -- "\$log")" ] && ! git diff --quiet -- "\$log" &&
+    git -c core.quotePath=false diff --cached --name-only --no-relative | grep -qvxF -- "\$rel"; then
+    git add -- "\$log" && printf '%s\n' "\$log" >> $(sq "$PAIR_DIR/added")
+  fi
 fi
 if [ -x $(sq "$hooks/pre-commit") ]; then exec $(sq "$hooks/pre-commit") "\$@"; fi
 exit 0

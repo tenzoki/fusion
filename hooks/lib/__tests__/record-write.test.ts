@@ -186,6 +186,25 @@ describe("what is sent", () => {
     expect(Object.fromEntries(Object.entries(kinds).map(([k, props]) => [k, Object.keys(payload).filter((f) => f in props)]))).toEqual(PAYLOAD_FIELDS);
   });
 
+  it("a refused payload value names its own findings and the shape it takes; --superseded-by takes the successor's name", () => {
+    withJsonProject((p) => {
+      const file = (name: string): string => run(p, "create", ["--kind", "decision", "--narrative-file", put(p, `shared/decisions/${name}.md`), "--origin", "user-request", "--actor", "user"]).o.kind;
+      expect([file("260930-1300-old"), file("260930-1301-new")]).toEqual(["landed", "landed"]);
+      const supersede = (value: string) => run(p, "transition", ["--record", "260930-1300-old.md", "--to", "superseded", "--reason", "r", "--actor", "user", "--superseded-by", value]).o;
+      for (const [to, flag] of [["answered", "--answer-ref"], ["implemented", "--implementation-ref"]]) expect(run(p, "transition", ["--record", "260930-1300-old.md", "--to", to, "--reason", "r", "--actor", "user", flag, '"260930-1300-old.md"']).o.kind, flag).toBe("landed");
+      const { detail } = (supersede("7") as { refusal: { detail: string } }).refusal;
+      expect(detail).toBe('/payload/superseded_by type: must be null; /payload/superseded_by type: must be object; /payload/superseded_by oneOf: must match exactly one schema in oneOf; --superseded-by takes "<stamp>-<topic>.md" in quotes, or {"workbench_id":"<uuid>","record_id":"<uuid>"}');
+      expect(supersede('"260930-1309-none.md"')).toMatchObject({ kind: "usage", detail: expect.stringContaining("no file named") });
+      const issue = put(p, "shared/issues/260930-1302-defect.md");
+      expect(run(p, "create", ["--kind", "issue", "--narrative-file", issue, "--origin", "user-request", "--actor", "user"]).o.kind).toBe("landed");
+      const ids = (path: string) => JSON.stringify({ workbench_id: shown(p, path).control.workbench_id, record_id: shown(p, path).control.id });
+      for (const value of ['"260930-1300-old.md"', ids("shared/decisions/260930-1300-old.record.json")]) expect(supersede(value), value).toMatchObject({ kind: "usage", detail: expect.stringContaining("the record itself") });
+      for (const value of ['"260930-1302-defect.md"', ids("shared/issues/260930-1302-defect.record.json")]) expect(supersede(value), value).toMatchObject({ kind: "usage", detail: expect.stringContaining("names a record of kind issue") });
+      expect(supersede('"260930-1301-new.md"').kind).toBe("landed");
+      expect(shown(p, "shared/decisions/260930-1300-old.record.json").control.control.superseded_by.record_id).toBe(shown(p, "shared/decisions/260930-1301-new.record.json").control.id);
+    });
+  });
+
   it("legacy with a pending initialize is refused and names Setup: only inspect is sent, and the failed repair of a retained row is reported", () => {
     withJsonProject((p) => {
       cpSync(resolve(REPO_ROOT, "codec", "fixtures", "protocol-session-initialize", "seed", "16-inspect", "pending"), p.workbench, { recursive: true });

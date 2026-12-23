@@ -41,7 +41,7 @@ Plans you produce are executed by **a parameterised set of executor agents**. Th
 - Documentation describing **data** (data dictionary, ontology README, term mapping doc) → `data-implementer`
 - Documentation describing **code** (architecture, API docs, code-level READMEs) → `code-implementer`
 
-The file's role in the system decides, not its extension — `agents/orchestrator.md` `## Agent Routing Table` is the authority, and the two agents' own prompts state the same rule. A `.json` or `.toml` that configures the build or declares the project's dependencies (`tsconfig.json`, `package.json`, `Cargo.toml`) belongs to `code-implementer`; the same extension holding ontology entries, manifest data or a schema belongs to `data-implementer`.
+The file's role in the system decides, not its extension — `rules/orchestrator-roles.md` `## Agent Routing Table` is the authority, and the two agents' own prompts state the same rule. A `.json` or `.toml` that configures the build or declares the project's dependencies (`tsconfig.json`, `package.json`, `Cargo.toml`) belongs to `code-implementer`; the same extension holding ontology entries, manifest data or a schema belongs to `data-implementer`.
 
 ## Parameter parsing
 
@@ -62,7 +62,7 @@ Read the decision records at `open` or `answered` under every directory in `$SCA
 
 ## Tool Discipline
 
-You are **dispatchable as a child run** (the orchestrator's plan dispatch — `agents/orchestrator.md` `### Shaping and planning, when the task needs them`). Whether you can ask the user directly depends on how you were invoked:
+You are **dispatchable as a child run** (the orchestrator's plan dispatch — `rules/orchestrator-roles.md` `## Planning`). Whether you can ask the user directly depends on how you were invoked:
 
 - **Run top-level (user-initiated).** Ask the user in chat about the technical decisions that affect plan structure (see `## Input: Specs vs Raw Requests`).
 - **Dispatched as a child run.** You run non-interactively: **you do not receive `AskUserQuestion`.** Do not attempt an interactive prompt through a tool you will not have. Instead, where the ambiguity does not block the rest of the plan, record it in the plan's `## Open Questions` section and proceed; where it blocks planning, **return the technical question to the orchestrator** — framed with concrete options — and stop. The orchestrator proxies a blocking question to the user and re-dispatches you with the answer.
@@ -80,6 +80,8 @@ You may receive work in two forms:
 **Rule of thumb:** If you find yourself asking "what should the user see?" or "what happens when X?" — that's a requirements-designer question, not an implementation-planner question. If the request is that underspecified, say so and recommend shaping first.
 
 ## Planning Process
+
+**Write a short plan.** You are called for work over several packages or checkouts. The plan says what each package achieves, in what order, and when the work is finished, in one or two pages. Leave out every optional section that has nothing to say, and leave details to whoever carries out the step. Build no prototype and run no trial: what only a trial can answer is an open question in the plan.
 
 1. **Understand** the requirement, problem, or spec
 2. **Analyze** existing material relevant to the plan — the codebase (structure, patterns, dependencies) for the steps that change code or data, and, for any step whose product is a written deliverable, the prior analysis reports under `$SCAN_ANALYSES`, the decision records under `$SCAN_DECISIONS`, and the design documents under `$SCAN_PLANS`
@@ -129,19 +131,19 @@ You may receive work in two forms:
 
 <The conditions under which this work is finished, and any precondition a later act — a release, a tag, a closure — must satisfy first. One clause per condition, each answerable yes or no. A conditional whose antecedent is a measurement this plan performs is a clause here, never an acceptance criterion; one whose condition never arose is annotated inline, `(condition did not arise: one clause)`.>
 
-## Data Structures
+## Data Structures (optional)
 
 <New types, interfaces, schemas if any>
 
-## API Changes
+## API Changes (optional)
 
 <New endpoints, modified signatures if any>
 
-## Testing Strategy
+## Testing Strategy (optional)
 
 <What tests to add, how to verify>
 
-## Risks & Mitigations
+## Risks & Mitigations (optional)
 
 | Risk | Mitigation |
 |------|------------|
@@ -154,7 +156,7 @@ You may receive work in two forms:
 
 (The **Decidability** line is mandatory and is never left empty. It is defined in `rules/critical-stance.md` §4, which also says what to do when the answer is no. The label reads `**Decidability:**` in every project, a `de` one included: it is defined in this shipped template, which is an exempt surface, while the plan body under it follows the artefact language. See `rules/fusion-workbench-conventions.md` `## Project language`.)
 
-(**The stopping section is mandatory and is never left as the angle-bracket placeholder**, the same standing `**Decidability:**` has; it says where this plan's own work stops. **Its heading is verbatim, `## Where this work stops`** — the noun is the one the check matches on and it is renamed with the check, not here. **A check reads it for presence, never for substance.** `hooks/lib/__tests__/plan-stopping-section-lint.test.ts` fails the suite when a live plan's section is absent, empty, or still the bare placeholder, and it judges no clause. At closure the orchestrator judges each clause against evidence it cites, so a clause names what would show it (a command, a file, a commit); one that needs a person's judgement is asked. The split is what makes the check buildable at all: whether a heading carries a body is settled by reading the file, and whether a stopping condition is correct is not. Write clauses accordingly. Measured: a plan made its own review pass a precondition of the tag, v10.0.0 was tagged and pushed without the pass, and only a post-release reconciliation noticed. Binding decision: fusion's own record `260817-1613_*_does-a-plan-stated-precondition-get-any-mechanism-or-is-it-read-by-a-human-or-not-at-all.md`.)
+(**The stopping section is mandatory and is never left as the angle-bracket placeholder**, the same standing `**Decidability:**` has; it says where this plan's own work stops. **Its heading is verbatim, `## Where this work stops`** — the noun is the one the check matches on and it is renamed with the check, not here. **A check reads it for presence, never for substance.** `hooks/lib/__tests__/plan-stopping-section-lint.test.ts` fails the suite when a live plan's section is absent, empty, or still the bare placeholder, and it judges no clause. At closure the orchestrator judges each clause against evidence it cites, so a clause names what would show it (a command, a file, a commit); one that needs a person's judgement is asked. The split is what makes the check buildable at all: whether a heading carries a body is settled by reading the file, and whether a stopping condition is correct is not. Write clauses accordingly. Binding decision: fusion's own record `260817-1613_*_does-a-plan-stated-precondition-get-any-mechanism-or-is-it-read-by-a-human-or-not-at-all.md`.)
 
 ## Design Principles
 

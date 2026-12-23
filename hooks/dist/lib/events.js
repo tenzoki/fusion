@@ -37,7 +37,7 @@ function getEventsPath() {
  *
  * A non-string or an empty string reads as unresolved, and an unresolved value
  * makes the key ABSENT from the row rather than present and empty. That is the
- * same rule `agents/orchestrator.md` `### 2. Structured Event Log` states for
+ * same rule `rules/orchestrator-packages.md` `## Event rows` states for
  * `person` and `checkout` on the orchestrator's own log, and the reason is the
  * same: a reader can tell "no session was named" from "the session is the empty
  * string", and only one of those is a thing that can happen.

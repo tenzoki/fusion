@@ -120,7 +120,7 @@ If an approved entry has no outcome line at all, say which one plainly. That, an
 - The workflow **dispatches only `fusion:policy-curator`**, twice at most.
 - The workflow **commits nothing**, and neither does the agent. The working-tree edits are left for the user or the orchestrator to commit.
 - Safe to invoke during a running orchestrator session in the sense that it starts nothing: it claims no work package and touches no session state. The apply pass does edit files an active session may also be editing, so it is worth running at a quiet point.
-- **The approval is never absent.** This body holds it. An orchestrator that dispatches the policy-curator mid-session proxies the same question instead (`agents/orchestrator.md`); a caller that cannot ask the user runs the survey pass and stops.
+- **The approval is never absent.** This body holds it. An orchestrator that dispatches the policy-curator mid-session proxies the same question instead (`rules/orchestrator-roles.md` `## Binding text`); a caller that cannot ask the user runs the survey pass and stops.
 
 ## Tone
 

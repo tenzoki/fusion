@@ -247,13 +247,15 @@ describe("bin/fusion-campaign sync, the commit-cycle read", () => {
   }, CASE_TIMEOUT * 6);
 
   it("--read: this checkout's lane, its next with that package's own mode, each question with the shared record whose head answers it; nothing written, committed or pushed", () => {
-    const [Q1, Q2, HELD] = ["261101-0006-which-parser.md", "261101-0007-which-schema.md", "261101-0010-held"];
+    const [Q1, Q2, Q3, HELD] = ["261101-0006-which-parser.md", "261101-0007-which-schema.md", "261101-0008-may-i-take-it.md", "261101-0010-held"];
     const { origin } = world("read", (p) => {
       const [held, auto, plain] = [createPackage(p, HELD), createPackage(p, "261101-0011-auto"), createPackage(p, "261101-0012-plain")];
       claim(p, held, A);
       autonomous(p, auto);
       campaignFile(p, ID, { state: { state: "running" }, lanes: [{ id: "lane-1", checkout_id: A, members: [member(p, held), member(p, auto)] }, { id: "lane-2", checkout_id: B, members: [member(p, plain)] }, { id: "lane-3", checkout_id: C, members: [] }] });
       for (const q of [Q1, Q2]) placeRecord(p.workbench, "decision-open", `${held.dir}/decisions/${q}`, "open");
+      // "May I take it?", asked by a lane that holds nothing, stands in the container of the package it asks for.
+      placeRecord(p.workbench, "decision-open", `${plain.dir}/decisions/${Q3}`, "open");
       // The answer names Q1 in its head; the other shared record only cites Q2, and names it under a body heading: no answer.
       placeRecord(p.workbench, "decision-answered", "shared/decisions/261101-0020-answer.md", "answered", `# Answer\n\n**Answers:** ${Q1}\n`);
       placeRecord(p.workbench, "decision-open", "shared/decisions/261101-0021-cites.md", "open", `# Cites\n\n**Cross-references:** ${Q2}\n\n## Body\n\n**Answers:** ${Q2}\n`);
@@ -268,7 +270,7 @@ describe("bin/fusion-campaign sync, the commit-cycle read", () => {
     expect([git(a, "status", "--porcelain"), readFileSync(join(a, LOG), "utf-8"), git(a, "rev-parse", "HEAD"), git(origin, "rev-parse", "main")]).toEqual(before);
     // Another lane's checkout reads its own lane, an ordinary next; an empty lane's reads next=none; one no lane names reads no lane.
     const other = [B, C, D].map((hex) => run(clone(origin, `read-${hex}`, hex), {}, "sync", "--read")).map((x) => [x.status, x.lines("lane"), x.lines("next"), x.lines("question")]);
-    expect(other).toEqual([[0, [`${ID}\tlane-2`], ["261101-0012-plain\tordinary\tnone"], []], [0, [`${ID}\tlane-3`], ["none"], []], [0, [], [], []]]);
+    expect(other).toEqual([[0, [`${ID}\tlane-2`], [`261101-0012-plain\tordinary\tdecision:${Q3}`], [`${Q3}\t261101-0012-plain\tnone`]], [0, [`${ID}\tlane-3`], ["none"], []], [0, [], [], []]]);
   }, CASE_TIMEOUT * 6);
 
   it("a paused campaign without lanes is mine and reported with its reason; a terminal campaign naming this checkout steers nobody", () => {

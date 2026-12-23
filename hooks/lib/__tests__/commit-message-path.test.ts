@@ -83,16 +83,10 @@ import {
 } from "../staging-drift.js";
 
 const read = (...p: string[]) => readFileSync(join(pluginRoot, ...p), "utf-8");
-const orchestrator = () => read("agents", "orchestrator.md");
 const commitSkill = () => read("skills", "commit", "SKILL.md");
 
 /** The directory the prompts name the message file under. */
 const MESSAGE_DIR = "~/.fusion-tmp/<checkout-id>/";
-
-/** Every path under `MESSAGE_DIR` a text names. */
-function tmpPaths(text: string): string[] {
-  return [...text.matchAll(/~\/\.fusion-tmp\/<checkout-id>\/[A-Za-z0-9._<>-]+/g)].map((m) => m[0]);
-}
 
 /**
  * The per-session discriminator the path has to carry.
@@ -147,9 +141,7 @@ function workbenchMessagePaths(text: string): string[] {
 /**
  * The one workbench-internal commit-message path a shipped prompt may name.
  *
- * Two lines name it, both as the defect: `agents/orchestrator.md` under `### Step 4 — commit`,
- * item 3's reason for its location, and `skills/commit/SKILL.md` in the shorter form of the
- * same sentence. Every other workbench-internal commit-message path is an
+ * One line names it, as the defect: `skills/commit/SKILL.md`. Every other workbench-internal commit-message path is an
  * offence, with no reading of the prose around it.
  *
  * ## Why an exact allow-list and not a word list
@@ -166,57 +158,9 @@ function workbenchMessagePaths(text: string): string[] {
 const NAMEABLE_LEFTOVER = "fusion-workbench/.commit-msg-tmp";
 
 describe("commit-message path: the prescription is pinned", () => {
-  it("`agents/orchestrator.md` `### Step 4 — commit` item 3 names a path under MESSAGE_DIR, and item 5 reads the same one", () => {
-    const text = orchestrator();
-    const paths = tmpPaths(text).filter((p) => p.includes("commit-msg"));
-    expect(
-      paths.length,
-      "agents/orchestrator.md names no commit-message path under ~/.fusion-tmp/<checkout-id>/ — `### Step 4 — commit` item 3 was reworded; update this parser or restore the path",
-    ).toBeGreaterThan(0);
-
-    // The message must reach git as `-F <that path>`, not as a `-m` argument:
-    // the file exists so the shell never sees the prose (commit 045a14f, cut
-    // off at an apostrophe).
-    expect(text).toMatch(
-      /git commit -F ~\/\.fusion-tmp\/<checkout-id>\/fusion-commit-msg-<session-id>-[^\s'"]+/,
-    );
-  });
-
-  it("every such path it names carries the per-session discriminator", () => {
-    // The location is the first half of the answer and not the whole of it:
-    // two sessions in one checkout share the directory, so without a
-    // per-session part they write one file whenever their task ids agree (issue
-    // `260905-2213_*_two-concurrent-sessions-share-one-tmp-commit-message-path-so-one-can-commit-the-others-message.md`).
-    // Every occurrence, not just one — the write at step 3 and the `-F` read at
-    // step 5 must name the same file, and a path that keeps only one of them
-    // discriminated is the same collision at half the frequency.
-    const paths = tmpPaths(orchestrator()).filter((p) =>
-      p.includes("commit-msg"),
-    );
-    const bare = paths.filter((p) => !carriesSessionDiscriminator(p));
-    expect(
-      bare,
-      `agents/orchestrator.md names a commit-message path with no per-session discriminator (\`${SESSION_DISCRIMINATOR}\`). Under a task id alone the path collides across projects — the defect this pin exists for. If the discriminator was deliberately changed, change \`SESSION_DISCRIMINATOR\` and \`PRESCRIBED_MESSAGE_PATH\` with it.`,
-    ).toEqual([]);
-  });
-
-  it("`agents/orchestrator.md` `### Step 4 — commit` item 3 states WHY the path is per-session, not merely that it is", () => {
-    // Same reasoning as the location justification below: a prescription with
-    // no reason is one an agent improvises around. The two facts that decide
-    // this one are that the directory is shared by a checkout's sessions and
-    // that the task id is not a discriminator.
-    const text = orchestrator();
-    expect(text).toMatch(/two sessions in one checkout share it/);
-    expect(text).toMatch(/task ids are short and conventional/);
-  });
-
-  it("the module constant is the path the prompt names", () => {
-    // Two spellings of one fact. The sentence the hook hands back quotes this
-    // constant, so a prompt that moved the path while the constant stayed would
-    // have the mechanism telling the model to use a path nothing prescribes.
-    expect(orchestrator()).toContain(PRESCRIBED_MESSAGE_PATH);
-    expect(PRESCRIBED_MESSAGE_PATH.startsWith(MESSAGE_DIR)).toBe(true);
-    // Both halves of the prescription, in the constant the hook quotes back.
+  it("the module constant and the commit skill agree on the directory, and the constant is per session", () => {
+    // The sentence the hook hands back quotes this constant.
+    expect(PRESCRIBED_MESSAGE_PATH.startsWith(`${MESSAGE_DIR}fusion-commit-msg-`)).toBe(true);
     expect(carriesSessionDiscriminator(PRESCRIBED_MESSAGE_PATH)).toBe(true);
   });
 
@@ -231,17 +175,6 @@ describe("commit-message path: the prescription is pinned", () => {
         "~/.fusion-tmp/<checkout-id>/fusion-commit-msg-<session-id>-<task-id>.txt",
       ),
     ).toBe(true);
-  });
-
-  it("`agents/orchestrator.md` `### Step 4 — commit` item 3 states WHY the location is MESSAGE_DIR, not merely that it is", () => {
-    // A prescription with no reason is one an agent improvises around, which is
-    // exactly what happened. The facts that decide it: the directory survives a
-    // reboot and `git clean -xdf` and is outside every tree git status reports
-    // on, and the workbench is that tree.
-    const text = orchestrator();
-    expect(text).toMatch(/survives a reboot and `?git clean -xdf`?/);
-    expect(text).toMatch(/outside every tree `?git status`? reports on/);
-    expect(text).toMatch(/is the tree `?git status`? reports on/);
   });
 
   it("the commit skill pins its own <msg-file> to MESSAGE_DIR", () => {
@@ -370,7 +303,7 @@ describe("commit-message path: no shipped prompt names one inside the workbench"
     // neither was read off the shipped files before this test existed:
     //
     //   1. `workbenchMessagePaths` flags real lines in `agents/` and
-    //      `skills/`. Reword the two that name the leftover and the gate keeps
+    //      `skills/`. Reword the one that names the leftover and the gate keeps
     //      passing while measuring nothing, which is the failure a green test
     //      cannot report about itself.
     //   2. What spares those lines is `NAMEABLE_LEFTOVER` and nothing else.
@@ -381,7 +314,7 @@ describe("commit-message path: no shipped prompt names one inside the workbench"
     //
     // Measured, so the first assertion is not oversold: narrowing the helper
     // back to `classify` (the `260811-1410` regression) does NOT make it fail.
-    // Both shipped lines name a root-anchored path no store owns, so `classify`
+    // The shipped line names a root-anchored path no store owns, so `classify`
     // still calls it a `commit-message`. What catches that narrowing is the
     // store-prescription negative control above, and that is the division of
     // labour between the two.
@@ -389,7 +322,7 @@ describe("commit-message path: no shipped prompt names one inside the workbench"
 
     expect(
       flagged.map((f) => f.where),
-      "no line in any shipped prompt is flagged by `workbenchMessagePaths`, so `finds none` is green by looking at nothing. Either the two lines naming `fusion-workbench/.commit-msg-tmp` were reworded (in which case `NAMEABLE_LEFTOVER` is now dead and should go with them), or the helper stopped reaching the prompt files at all",
+      "no line in any shipped prompt is flagged by `workbenchMessagePaths`, so `finds none` is green by looking at nothing. Either the line naming `fusion-workbench/.commit-msg-tmp` was reworded (in which case `NAMEABLE_LEFTOVER` is now dead and should go with them), or the helper stopped reaching the prompt files at all",
     ).not.toEqual([]);
 
     const distinct = [...new Set(flagged.flatMap((f) => f.hits))].sort();

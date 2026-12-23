@@ -167,10 +167,9 @@
 # in a prompt.
 #
 # Note on skills: a skill passes its OWN name. `/fusion:memo` resolves
-# `fusion-paths memo` and gets OUT_MEMO from skills/memo/SKILL.md. The one
-# exception is `/fusion:setup`, which is the orchestrator's Setup procedure
-# factored into a skill: its Step 2 resolves values the ORCHESTRATOR holds for
-# the whole session, so it asks for `orchestrator` and is right to.
+# `fusion-paths memo` and gets OUT_MEMO from skills/memo/SKILL.md. The
+# session-start command `bin/fusion-session-context` asks for `orchestrator`,
+# because that agent holds the values it prints.
 
 set -eu
 

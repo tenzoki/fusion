@@ -33,3 +33,6 @@ Answered: 261214-2148-may-a-helper-stage-the-control-file-beside-a-narrative-the
 
 ---
 Implemented: `bin/fusion-commit-lock` `with` and `hooks/lib/staging-drift.ts` `missingHalves` — the lock stages the missing half of a pair the held command staged and prints it; documented in `rules/commit-lock.md` `### The lock completes a split pair` (c50e2109)
+
+---
+Superseded by: `261223-0934-does-one-thread-do-the-work-by-default-and-which-earlier-rulings-does-that-end.md` — the lock also adds the event log to an ordinary commit

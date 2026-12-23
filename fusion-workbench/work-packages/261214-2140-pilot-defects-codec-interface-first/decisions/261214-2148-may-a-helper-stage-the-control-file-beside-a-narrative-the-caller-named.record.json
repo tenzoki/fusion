@@ -17,10 +17,13 @@
   },
   "extensions": {},
   "control": {
-    "state": "implemented",
+    "state": "superseded",
     "answer_ref": "261214-2148-may-a-helper-stage-the-control-file-beside-a-narrative-the-caller-named.md",
     "implementation_ref": "69b153cf07f2f22fe40f9c71eee531a3537e0b25",
-    "superseded_by": null,
+    "superseded_by": {
+      "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+      "record_id": "f43096de-826f-48b0-82d8-ecacd801df90"
+    },
     "deferral": null
   }
 }

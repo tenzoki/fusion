@@ -340,7 +340,7 @@ use, and the order below is what keeps every checkout able to read it.
    asked, and this note says nothing about the answer.
 
 **One change reaches a project with no campaign.** The orchestrator's commit step now ends with
-`bin/fusion-campaign sync` (`agents/orchestrator.md` `### Step 4 — commit`, sub-step 5a): where the
+`bin/fusion-campaign sync` (from v14 on only in a campaign lane, `rules/orchestrator-campaign.md` `## After each commit`): where the
 helper is installed and the branch has an upstream, every commit cycle fetches, rebases and pushes,
 and a hash written into a record is the one the push landed, not the one `git commit` printed. With
 no helper or no upstream nothing rebases, and git's hash stands as before.

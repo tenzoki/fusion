@@ -1,0 +1,26 @@
+{
+  "schema": "fusion.record/v1",
+  "id": "5a7656f7-c871-456a-ad69-2c66e5fee597",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "kind": "issue",
+  "narrative": {
+    "path": "work-packages/261223-0858-one-thread-by-default-roles-on-a-trigger/issues/261223-0954-the-always-modified-event-log-blocks-a-branch-switch-and-a-merge.md"
+  },
+  "filed_by": {
+    "actor": "reviewer",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "references": [],
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {},
+  "control": {
+    "state": "closed",
+    "disposition": {
+      "kind": "fixed",
+      "reason_ref": null
+    }
+  }
+}

@@ -1,16 +1,16 @@
 ---
-description: Run fusion's Setup — create the workspace, write the marker, seed the voice profiles, and name the periodic checks that are due
+description: Set fusion up in a project, once — create the workspace, write the marker, seed the voice profiles, refresh the monitor, and run the periodic checks that are due
 allowed-tools: [Bash, Read, Write, Edit, AskUserQuestion]
 disable-model-invocation: true
 ---
 
-# Orchestrator Setup
+# Fusion setup
 
-The active agent MUST be `fusion:orchestrator`. This workflow inlines the whole of Setup so it cannot be skipped.
+Run this once per project, and again after an update of fusion or when the workspace is damaged. A session does not need it to start working.
 
-**Setup is two prerequisites and three short steps.** Step 0 creates the workspace and writes the marker; Step 0d puts the voice profiles in place. Nothing fusion does works without those two, so they run every time.
+Step 0 creates the workspace and writes the marker; Step 0d puts the voice profiles in place.
 
-**Everything else that used to run here is a periodic check**, each a fact about the *installation* rather than about this session. They live in `/fusion:check`; Step 0 says which are due and Step 1 runs those.
+The periodic checks are facts about the *installation*. They live in `/fusion:check`; Step 0 says which are due and Step 1 runs those.
 
 ## CRITICAL — Setup is the ONLY place a workbench is created
 
@@ -143,30 +143,13 @@ echo "source root: ${FUSION_SRC:-UNRESOLVED (FUSION_PLUGIN_ROOT is unset)}"
 
 **`UNRESOLVED` is not a path and nothing here reads through it** (`bin/fusion-source-root`'s header carries the branch). Say so, say the due checks were not run and stay due, and tell the user to restart the session so the SessionStart hook exports the variable. **A due selector is not a blocking check either way:** nothing here blocks the session, and a check not run stays due.
 
-## Step 2 — Rules check
+## Step 2 — Refresh the monitor
+
+The dashboard program in the workbench is a copy, so it goes stale with an update. Replacing it by `mv` is safe while one is running:
 
 ```bash
-"$FUSION_PLUGIN_ROOT/bin/fusion-rules" orchestrator
-"$FUSION_PLUGIN_ROOT/bin/fusion-paths" orchestrator
+[ -f "${FUSION_PLUGIN_ROOT:-}/bin/monitor" ] && { cp "$FUSION_PLUGIN_ROOT/bin/monitor" ./fusion-workbench/monitor.new && chmod +x ./fusion-workbench/monitor.new && mv -f ./fusion-workbench/monitor.new ./fusion-workbench/monitor; } || echo "monitor=not refreshed"
 ```
-
-Read every path `fusion-rules` emits: `fusion-workbench-conventions.md` always, plus any project-local rules from `./rules/`.
-
-`fusion-paths` resolves where this session writes and searches, and prints `KEY=value` lines (`OUT_ISSUE`, `SCAN_ISSUES`, …).
-
-**Pass `orchestrator`, not `setup`.** Every other skill passes its own name, because `fusion-paths` reads a consumer's key set out of its prompt and each skill is its own consumer (`rules/fusion-workbench-conventions.md` `## Path Resolution`). This skill is the exception: it *is* the orchestrator's Setup, and the values resolved here are held by the **orchestrator** for the whole session, including the steps of its own prompt rather than of this file.
-
-Hold these values for the rest of the session and use them wherever a step names a `$OUT_*` or `$SCAN_*` value — they are the only correct answer to "where does this go". Never guess a path when the resolver fails; stop and report.
-
-On a non-zero exit, read the code — it says whose fault it is (full table in `rules/fusion-workbench-conventions.md` `## Path Resolution` → Exit codes).
-
-**In fusion's own repository, name the helpers the install lacks.** Every helper call site reads `$FUSION_PLUGIN_ROOT/bin/`, pinned for the session, so a helper this work tree just added takes every `[ -x ]` miss branch until the next `fusion --update` (issue `260825-1329_*_every-session-runs-one-release-behind-on-a-bin-helper-the-same-repository-just-added.md`); whether the work-tree preference should reach helper resolution is part (c) of decision `260810-1544_*_should-prompt-called-bin-helpers-get-one-guarded-call-convention-and-does-the-work-tree-preference-extend-to-them.md` and stays unanswered. This line measures the gap and changes nothing:
-
-```bash
-[ -x "$FUSION_PLUGIN_ROOT/bin/fusion-plugin-cwd" ] && "$FUSION_PLUGIN_ROOT/bin/fusion-plugin-cwd" 2>/dev/null && for h in bin/*; do [ -x "$h" ] && [ ! -x "$FUSION_PLUGIN_ROOT/$h" ] && echo "helper in work tree, not in install: $h"; done
-```
-
-Name each line in the Done report.
 
 ## Step 3 — The event log
 
@@ -176,8 +159,8 @@ Name each line in the Done report.
 [ -f ./fusion-workbench/orchestrator-events.jsonl ] || touch ./fusion-workbench/orchestrator-events.jsonl
 ```
 
-**Write no row here.** The SessionStart hook appends this session's mechanical `session_start` row; your own row, the one carrying the brief, belongs to your Setup step 6. There is no live dashboard file to write — the monitor reads the log.
+Write no row here: the hooks write the log, and the monitor reads it.
 
 ## Done
 
-Only after every step above completes may you begin the user's task. Report Setup complete with: the workspace path, what Step 0's marker block reported (`marker=`, `checks_due=`, or `marker-version-unresolved`), every Step 0t line and warning, which checks Step 1 ran and what each said, and every helper Step 2 found in the work tree and not in the install. End with the two usual next moves: name a task, or claim a work package.
+Report Setup complete with: the workspace path, what Step 0's marker block reported (`marker=`, `checks_due=`, or `marker-version-unresolved`), every Step 0t line and warning, `monitor=not refreshed` if Step 2 printed it, and which checks Step 1 ran and what each said. End with the two usual next moves: name a task, or claim a work package. Last, run `"$FUSION_PLUGIN_ROOT/bin/fusion-session-context"` and work with the lines it prints from now on: what the session start printed is older than this setup.

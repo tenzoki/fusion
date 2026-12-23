@@ -1,0 +1,66 @@
+{
+  "schema": "fusion.package/v1",
+  "id": "205fab94-3021-4397-bf32-194ad169c4f0",
+  "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+  "domain": "code",
+  "status": "done",
+  "claim": {
+    "checkout_id": "73746f42",
+    "person": "Kai Stalmann <ks@qantr.com>",
+    "claimed_at": "2026-12-23T07:58:12Z"
+  },
+  "mode": {
+    "value": "autonomous",
+    "source": {
+      "kind": "user-word",
+      "ref": {
+        "path": "work-packages/261223-0858-one-thread-by-default-roles-on-a-trigger/261223-0858-one-thread-by-default-roles-on-a-trigger.md",
+        "sha256": "sha256:089556bb308361677223213ac8f903afb350bba75a497549c0c2d342f655a2bc",
+        "kind": "other"
+      }
+    }
+  },
+  "origin": {
+    "kind": "user-request",
+    "ref": null
+  },
+  "filed_by": {
+    "actor": "user",
+    "person": "Kai Stalmann <ks@qantr.com>"
+  },
+  "narrative": {
+    "path": "work-packages/261223-0858-one-thread-by-default-roles-on-a-trigger/261223-0858-one-thread-by-default-roles-on-a-trigger.md"
+  },
+  "depends_on": [],
+  "active_documents": [
+    {
+      "ref": {
+        "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+        "record_id": "3cc89704-611f-44c8-8068-6ea45ba58c6e"
+      },
+      "role": "plan",
+      "revision": "sha256:88e54e0815bae0d456875c43e82eac337c1f1940466214255654e7a28bc85f27"
+    }
+  ],
+  "references": [],
+  "evidence": [],
+  "outcome": {
+    "class": "completed",
+    "reason": "fusion 14.0.0: one thread does the work, roles run on a trigger; not published",
+    "evidence": [
+      {
+        "ref": {
+          "workbench_id": "4f7b1e34-e80b-4092-a4d3-fbb66e342c9e",
+          "record_id": "9e1a8b97-64c1-4898-823b-c74d6c0bf99c",
+          "revision": "sha256:7f89641eb7ab505f755c349c328bf561c4fd1080c2f890ccbd2bef3314358ee3"
+        },
+        "policy": "claude-guided"
+      }
+    ]
+  },
+  "provenance": {
+    "source": "created",
+    "legacy_fields": {}
+  },
+  "extensions": {}
+}

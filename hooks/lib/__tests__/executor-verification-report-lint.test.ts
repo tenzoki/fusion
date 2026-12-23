@@ -25,7 +25,7 @@ import { pluginRoot } from "./helpers/citation-scan.js";
 
 const agent = (name: string) => readFileSync(join(pluginRoot, "agents", `${name}.md`), "utf-8");
 
-/** The two executors that report to the orchestrator's `### Step 3 — read the return`. */
+/** The two executors that report to the orchestrator's `## Reading the return`. */
 const EXECUTORS = ["code-implementer", "data-implementer"];
 
 /**
@@ -42,21 +42,10 @@ function reportShape(text: string, who: string): string {
   return sections[1].split(/^##+ /m)[0];
 }
 
-/**
- * The orchestrator's acceptance step, `### Step 3 — read the return`.
- *
- * It was `5. **Verify output.**` up to `6. **Mark complete.**` — two numbered
- * items of the queue-driven procedure — until 2026-09-10, when that procedure
- * became the dispatch loop and the numbering went with the queue. The step
- * itself did not change: it is the same reading of the same four cases, under
- * a heading instead of a list index.
- */
-function verifyOutputStep(text: string): string {
-  const parts = text.split(/^### Step 3 — read the return\s*$/m);
-  expect(
-    parts.length,
-    "orchestrator: no `### Step 3 — read the return` section found",
-  ).toBe(2);
+/** The orchestrator's acceptance step, `rules/orchestrator-roles.md` `## Reading the return`. */
+function readingTheReturn(): string {
+  const parts = readFileSync(join(pluginRoot, "rules", "orchestrator-roles.md"), "utf-8").split(/^## Reading the return\s*$/m);
+  expect(parts.length, "rules/orchestrator-roles.md: no `## Reading the return` section found").toBe(2);
   return parts[1].split(/^#{2,3} /m)[0];
 }
 
@@ -157,43 +146,13 @@ describe("executor report shape", () => {
 });
 
 describe("orchestrator acceptance of an executor report", () => {
-  it("reads the verification line where it reads the return", () => {
-    expect(
-      verifyOutputStep(agent("orchestrator")),
-      "orchestrator: Step 3 does not read the report's `Verification:` line. " +
-        "A field no one reads is the failure mode issue 260805-0629 named explicitly.",
-    ).toMatch(/`Verification:` line/);
-  });
-
-  it("treats an absent verification line as an incomplete report, not as done", () => {
-    const step = verifyOutputStep(agent("orchestrator"));
-    expect(
-      step,
-      "orchestrator: Step 3 has no branch for a report with no verification line at all — " +
-        "the case every pre-fix report fell into.",
-    ).toMatch(/the line is absent/);
-    expect(
-      step,
-      'orchestrator: Step 3 does not say that "done" is not a verification result',
-    ).toMatch(/"done" is not a verification result/);
-  });
-
-  it("refuses to reach the commit step on a report whose verification it cannot name", () => {
-    expect(
-      verifyOutputStep(agent("orchestrator")),
-      "orchestrator: Step 3 does not block the path to the commit. Without that, the " +
-        "two executor-side fields are obligations with no reader.",
-    ).toMatch(/Never advance to the commit on a report whose verification you cannot name/);
-  });
-
-  it("keeps the blocked task out of the mark-complete step", () => {
-    expect(
-      agent("orchestrator"),
-      "orchestrator: the mark-complete bullet marks a task complete without regard to " +
-        "the verification line, so a blocked task is still recorded as done.",
-    ).toMatch(
-      /\*\*Mark the source complete\*\* — but only on a verification you read as passing\. A task the verification line left blocked/,
-    );
+  it("reads the verification line, calls an absent one incomplete, and commits on no unnamed verification", () => {
+    const step = readingTheReturn();
+    expect(step, "a field no one reads is the failure mode issue 260805-0629 named").toMatch(/`Verification:` line/);
+    expect(step).toMatch(/the line is absent/);
+    expect(step).toMatch(/"done" is not a verification result/);
+    expect(step).toMatch(/Never advance to the commit on a report whose verification you cannot name/);
+    expect(step).toMatch(/\*\*Mark the source complete\*\* only on a verification you read as passing/);
   });
 });
 

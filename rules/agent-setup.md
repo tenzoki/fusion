@@ -2,70 +2,41 @@
 
 **Provenance:** 260718-1924-v5x-overhaul
 
-This rule is the single authoring home for what every agent's Setup step means. Your
-prompt's Setup runs three bootstrap commands in order: `fusion-workbench-root` (locate
-the workbench, halt if it exits non-zero), then `fusion-rules <self>`, then
-`fusion-paths <self>`. This document explains how to interpret what those last two emit.
-It is itself emitted by `fusion-rules`, so by the time you read this you have already run
-it.
+What your Setup step means. Your prompt runs three commands in order:
+`fusion-workbench-root` (finds the workbench; halt if it exits non-zero),
+`fusion-rules <self>`, `fusion-paths <self>`.
 
 ## Read every emitted path
 
-`fusion-rules <self>` prints one file path (or `skill:<name>` pointer) per line. **Read
-every path it emits**: none is optional. A `skill:<name>` line means invoke that skill on
-demand, not read a file. The set is layered, not ranked.
+`fusion-rules <self>` prints one file path (or `skill:<name>`) per line. Read every path it
+emits; a `skill:<name>` line names a skill to invoke when you need it.
 
-## What `fusion-rules` emits
-
-- `fusion-workbench-conventions.md`: always, for every agent. The framework ground truth
-  (workbench layout, the work-package grammar, record states, the Path Resolution contract).
-- **Pattern-matched domain rules**: coding, ontology, normative, verb, etc., selected per
-  your agent. The pattern's name does not matter; you read whatever is emitted.
-- **Project-local rules** from the consuming project's `./rules/` (fusion-agent-specific)
-  and `.claude/rules/` (project-wide). Missing files are skipped silently. Read what is
-  present.
+It emits this file, `workbench-essentials.md` (how to read, file and cite records; the
+`state-auditor` and the `policy-curator` get the full `fusion-workbench-conventions.md`
+instead), `critical-stance.md`, the rules matched to your role, and the project's own rules
+from `./rules/` and `.claude/rules/`.
 
 ## What `fusion-paths` emits
 
-`fusion-paths <self>` prints one `KEY=value` line per key. `OUT_*` keys are your **write
-targets**; `SCAN_*` keys are your **read/search targets**. Every value except `WORKBENCH`,
-which is absolute, is **relative to `$WORKBENCH`** and is joined to it, never to your
-working directory; a cwd join writes a stray store beside the workbench that no staging
-list names. Hold these values for the whole session and use them wherever your prompt
-names one: they are the only correct answer to "where does this go". Never guess a path
-when the resolver fails; stop and report.
+One `KEY=value` line per key. `OUT_*` is where you write, `SCAN_*` where you read and search.
+Every value except `WORKBENCH` is **relative to `$WORKBENCH`**: join it to that, never to your
+working directory. A `SCAN_*` value may name several directories, separated by spaces; search
+all of them. Hold the values for the whole session and never guess a path.
 
-A `SCAN_*` value may name more than one directory, space separated: the store inside the
-item in scope, then the shared one. Search every directory it names, not the first.
-
-A non-zero exit says whose fault it is (full table in `fusion-workbench-conventions.md`
-`## Path Resolution` → Exit codes). **exit 4** is the one you will meet: an internal
-`fusion-paths` bug, so the user's workbench is fine and must not be sent anywhere to be
-repaired. **exit 3** is scope the resolver could not determine, and the user clears it: on
-a `legacy` workbench, stop and tell the user to run `/fusion:migrate`; on an `unsupported`
-one, stop, quote the helper's stderr line and say the installed client is older than the
-workbench. A 3 from `fusion-rules` is that helper's own code for a malformed manifest.
+On a non-zero exit, stop and report the helper's message. **Exit 4** is a bug in fusion, not a
+fault in the user's workbench. **Exit 3** means the current work package could not be
+determined: on a `legacy` workbench the user runs `/fusion:migrate`; on an `unsupported` one
+the installed fusion is older than the workbench. (An exit 3 from `fusion-rules` means a
+malformed manifest.)
 
 ## Voice profiles
 
-If `fusion-rules` emitted a `chat-voice-*.yaml` path (it does for every agent), read it and
-**apply its anti-patterns and its terse-and-direct whitelist to every line a human may
-read**, your report to the dispatcher included. If it also emitted a `default-voice-*.yaml`
-path (prose agents only), read it as your long-form writing profile for narrative output.
-If a profile you expect is absent, note the absence in your report and proceed.
+If `fusion-rules` emitted a `chat-voice-*.yaml`, apply its anti-patterns and its
+terse-and-direct whitelist to every line a human may read, your report included. A
+`default-voice-*.yaml` is your profile for long-form writing. The two may name different
+languages; that is intended. If a profile is missing, say so in your report and go on.
 
-The full user-facing style contract, `user-facing-output.md`, is emitted only to the agents
-whose output the user reads directly (decision 260827-0910_*_does-every-dispatch-carry-the-full-user-facing-style-contract.md). If you did not receive it, your
-report's audience is the orchestrator that dispatched you: lead with the outcome, keep the
-`Verification:` line where your prompt mandates one, and skip decorative structure: a
-report is data for a dispatcher, not a page for a reader.
-
-The two paths may name **different languages**: the chat profile resolves from the
-project's chat language, the writing profile from its artefact language. For a project
-whose two declarations differ that is the intended configuration, not a fault to report or
-work around. The resolution is defined in `rules/fusion-workbench-conventions.md`
-`## Project language`.
-
-Receiving **only** the chat path does not exempt you from the artefact language. That one
-path names your chat surface; the files you write (reviews, records, plans) persist, and no profile you hold names their language.
-Read the declarations in `CLAUDE.md` and resolve it there, under that same rule.
+If you did not receive `user-facing-output.md`, your report goes to the agent that dispatched
+you: lead with the outcome, keep the `Verification:` line where your prompt mandates one, and
+skip decorative structure. The files you write follow the project's artefact language
+(`rules/workbench-essentials.md` `## Language, files, secrets`).

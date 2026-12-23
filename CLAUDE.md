@@ -24,7 +24,7 @@ Plugin installed by `install.sh` from `tenzoki/fusion` `heads/main`; also in the
 | `agents/*.md` | The 11 agent prompts; none declares a `tools:` line. Detail: `README-agents.md` `## The agents`. |
 | `hooks/` | TypeScript source and compiled `dist/`; the hooks and what each writes. Detail: `README-hooks.md` `## Files`. |
 | `fusion.json` + `templates/fusion.json` | The per-project configuration, its two-layer merge and its retired keys. Detail: `README-hooks.md`, the per-project configuration section. |
-| `bin/` | The module's helper executables, called from every agent's Setup, from skill bodies and from the hook wrappers. **The roster, one row per helper, is `README-hooks.md` `### The bin/ helper roster`**, which sits on no dispatch path; each helper's own header stays its authoritative documentation. |
+| `bin/` | The module's helper executables, called from the roles' Setup, skill bodies and hook commands. **The roster, one row per helper, is `README-hooks.md` `### The bin/ helper roster`**, which sits on no dispatch path; each helper's own header stays its authoritative documentation. |
 | `install.sh` | The HTTPS `curl \| bash` installer and the `fusion` launcher it writes. Detail: `README-agents.md` `## Releasing`. |
 | `rules/*.md` | The shipped rule corpus: which file authors which topic, and which agents each is emitted to. Detail: `README-agents.md` `## Plugin structure` and `### Adding rules`. |
 | `templates/` | Starter files setup seeds into a consuming project. The set is deliberately not written here; run `ls templates/`. Detail: `README-agents.md` `## Plugin structure`. |
@@ -35,22 +35,23 @@ Plugin installed by `install.sh` from `tenzoki/fusion` `heads/main`; also in the
 
 ## Conventions
 
+- **One thread by default**: the main session does the work; a role runs on a trigger (`agents/orchestrator.md` `## When to read more`).
 - **Agent dispatch**, always namespaced: `Agent(fusion:code-implementer)`, `Agent(fusion:data-implementer)`, etc. Bare names don't resolve. Any agent with a `tools: Agent(...)` allowlist must list sub-agents in `<plugin>:<name>` form.
 - **Dispatch parameters**: which agents read a `**<Keyword>:**` line off the dispatch prompt, and what each line does. Detail: `README-agents.md` `## Dispatch parameters`, which is that roster's single authoring home.
 - **Rules loading**: how `bin/fusion-rules` discovers rules, the three roots it searches, and why this repository's helpers prefer the work tree. Detail: `README-agents.md` `### Adding rules`.
 - **User-facing output style**: which agents receive the full style contract and what it mandates. Detail: `README-agents.md` `## Plugin structure`.
-- **Critical stance**: the five reasoning norms every agent loads. Detail: `README-agents.md` `## Plugin structure`.
+- **Critical stance**: the reasoning norms every role loads. Detail: `README-agents.md` `## Plugin structure`.
 - **No guard rule is emitted any more**, and how to measure the always-on floor rather than read a number out of this file. Detail: `README-hooks.md` `## Concept`.
 - **Growth bounds**: editing `agents/*.md`, `skills/*/SKILL.md`, a rule file or the hook tests can turn `npm test` red for how much the text grew, and this file is charged to all eleven dispatch paths at zero head-room. The way out of a red bound is a cut, or a head-room raise a ruling allows; never an edit to a baseline. Detail: `README-hooks.md` `### Growth bounds on the shipped text`.
 - **Voice profiles**: the two stylometric families under `fusion-workbench/stilwerk/`, and which declaration resolves each. Detail: `README-agents.md` `## Plugin structure`.
 - **Critical procedures**: model as user-invocable skills (e.g. `/fusion:setup`), never as "MUST" directives in agent prompts. A skill body becomes the user prompt; that's the only reliable enforcement.
 - **Workbench writes**: agents' records go only to `fusion-workbench/`. Sub-agents share no memory; everything persists through workbench files.
-- **Workbench bootstrap is exclusive to `/fusion:setup`** (since v2.5.0): only setup creates a workbench, writing the marker `fusion-workbench/.fusion-setup` (JSON: timestamp + plugin version). Agents (`bin/fusion-workbench-root`) and hooks (`hooks/lib/workbench-root.ts`) locate the workbench by walking up from `pwd` to that marker; with none found, agents halt with "run /fusion:setup" and hooks no-op silently, so a session whose cwd is in a non-fusion directory never creates a stray workbench. Since 13.0.0 setup refuses a v11 store name and every agent a Markdown-controlled workbench **until `/fusion:migrate` converts it**, the only workflow allowed to name both layouts literally, being the transition between them; the pre-v4 conversions live at the `v11.11.1` tag. Setup's probe names the legacy store too, and `EXEMPT_SKILLS` in `hooks/lib/__tests__/path-literal-lint.test.ts` still enumerates the two.
+- **Workbench bootstrap is exclusive to `/fusion:setup`**: only setup creates a workbench, once per project, writing the marker `fusion-workbench/.fusion-setup` (JSON: timestamp + plugin version). Agents (`bin/fusion-workbench-root`) and hooks (`hooks/lib/workbench-root.ts`) locate the workbench by walking up from `pwd` to that marker; with none found, roles halt with "run /fusion:setup", the main session works without records, and hooks no-op, so no stray workbench appears. Since 13.0.0 setup refuses a v11 store name and every agent a Markdown-controlled workbench **until `/fusion:migrate` converts it**, the only workflow allowed to name both layouts literally; the pre-v4 conversions live at the `v11.11.1` tag. Setup's probe names the legacy store too, and `EXEMPT_SKILLS` in `hooks/lib/__tests__/path-literal-lint.test.ts` still enumerates the two.
 - **One orchestrator per project**: advisory; `/fusion:check` warns when another session's marker is live. Detail: `README-agents.md` `## Invariants`.
-- **Issues vs decisions**: which store each goes to and which state set each carries. Detail: `rules/fusion-workbench-conventions.md` `## Issues vs Decisions — when to use which`, which every agent already loads.
+- **Issues vs decisions**: which store each goes to and which state set each carries. Detail: `rules/fusion-workbench-conventions.md` `## Issues vs Decisions — when to use which`.
 - **SessionStart output**: `systemMessage` JSON reaches the user, plain stdout reaches the model. Detail: `README-hooks.md` `## Files`.
 - **`.gitignore`**: for shipped binaries inside excluded dirs use `dir/*` (file pattern) so `!path` exceptions work for new files. `dir/` (trailing slash) blocks all re-inclusion of files added later.
-- **The work package is the unit of work**: one directory per item, its state in `package.json`, its holder a checkout. Detail: `rules/fusion-workbench-conventions.md` `## Work packages`, which every agent already loads.
+- **The work package is the unit of work**: one directory per item, its state in `package.json`, its holder a checkout. Detail: `rules/fusion-workbench-conventions.md` `## Work packages`.
 - **The bus protocol is gone** (v3.15.0): concurrent sessions exchange records through git. Detail: `README-agents.md` `## Migration note`.
 
 ## Release process

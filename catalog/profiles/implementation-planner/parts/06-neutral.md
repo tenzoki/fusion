@@ -19,7 +19,7 @@ Plans you produce are executed by **a parameterised set of executor agents**. Th
 - Documentation describing **data** (data dictionary, ontology README, term mapping doc) → `data-implementer`
 - Documentation describing **code** (architecture, API docs, code-level READMEs) → `code-implementer`
 
-The file's role in the system decides, not its extension — `agents/orchestrator.md` `## Agent Routing Table` is the authority, and the two agents' own prompts state the same rule. A `.json` or `.toml` that configures the build or declares the project's dependencies (`tsconfig.json`, `package.json`, `Cargo.toml`) belongs to `code-implementer`; the same extension holding ontology entries, manifest data or a schema belongs to `data-implementer`.
+The file's role in the system decides, not its extension — `rules/orchestrator-roles.md` `## Agent Routing Table` is the authority, and the two agents' own prompts state the same rule. A `.json` or `.toml` that configures the build or declares the project's dependencies (`tsconfig.json`, `package.json`, `Cargo.toml`) belongs to `code-implementer`; the same extension holding ontology entries, manifest data or a schema belongs to `data-implementer`.
 
 ## Parameter parsing
 

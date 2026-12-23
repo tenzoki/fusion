@@ -332,8 +332,8 @@ function respond(additionalContext?: string): void {
  * and that is deliberate rather than an omission.
  *
  * An uncovered commit range mid-round is the **normal and correct** state —
- * the review pass runs once per work package, at its closure (`agents/orchestrator.md`
- * `## Closing a work package` step 2) — so an every-call
+ * a review runs only on a trigger (`rules/orchestrator-roles.md`
+ * `## Review`) — so an every-call
  * cadence here would report a fault on the commonest path, and a check that
  * cries wolf on its commonest path teaches its reader to ignore it. That is
  * issue `260810-0710_*_the-drift-checks-last-line-makes-the-whole-block-exit-non-zero-when-no-circle-is-active.md` arriving one level up. The measurement that DID hold the
@@ -409,7 +409,7 @@ function measureReviewCoverageForModel(input: HookInput): string | null {
  *
  * Firing on **every tool call** — where the removed state-drift measurement
  * sat — would report the commonest correct state as a fault. A code-implementer writes an issue
- * file and `agents/orchestrator.md` `### Step 4 — commit` item 5 stages it minutes later; in between, the record is unstaged
+ * file and `agents/orchestrator.md` `## Commit` stages it minutes later; in between, the record is unstaged
  * and nothing is wrong. `measureReviewCoverageForModel` above declines the
  * every-call path for the same reason, and issue `260810-0710_*_the-drift-checks-last-line-makes-the-whole-block-exit-non-zero-when-no-circle-is-active.md` is where that
  * reasoning was first paid for.

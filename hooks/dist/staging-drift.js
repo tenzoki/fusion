@@ -7,10 +7,9 @@
  * (issue `260811-0114_*_the-queue-rebuild-and-its-history-file-never-entered-a-commit-and-survive-only-in-the-working-tree.md`) and for why the trigger is a measured HEAD rather than
  * a `Bash` command's text.
  *
- * Called through `bin/fusion-staging-drift` by `agents/orchestrator.md`
- * `## Staging check` at its two points, `### Step 4 — commit` item 4 and
- * `## Ending the session` before the report — plus anyone at a terminal who
- * wants to know what the workbench is holding that no commit carries.
+ * Called through `bin/fusion-staging-drift` by anyone at a terminal who wants
+ * to know what the workbench is holding that no commit carries. No prompt runs
+ * it: the hook above reports the same answer after a commit, unasked.
  *
  * `--missing-halves` prints instead the absolute path of each pair's other
  * half that the current index leaves behind (`missingHalves`), one per line,

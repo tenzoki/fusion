@@ -144,7 +144,7 @@
  * ## Timestamp format
  *
  * `YYYY-MM-DDTHH:MM:SS`, UTC, no `Z` designator — the log's standing emit
- * convention (`agents/orchestrator.md` `### 2. Structured Event Log`;
+ * convention (`rules/orchestrator-packages.md` `## Event rows`;
  * CLAUDE.md's symptom table carries the parsing burden this transfers to
  * consumers). Matching the convention beats improving it here: one log, one
  * format.

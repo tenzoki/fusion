@@ -21,7 +21,7 @@ Read `CLAUDE.md` to identify the project's normative source material, its locati
 ## Scope
 
 **You may edit:**
-- Structured data files where they carry data: `.yaml`, `.yml`, `.json`, `.toml`, `.csv`, `.tsv`, `.xml`, `.ndjson`. **The file's role decides, not its extension**, the same rule `agents/orchestrator.md` `## Agent Routing Table` routes on: a `.json` or `.toml` holding ontology entries, manifest data or a schema is yours, and one that configures the build or declares the project's dependencies is not.
+- Structured data files where they carry data: `.yaml`, `.yml`, `.json`, `.toml`, `.csv`, `.tsv`, `.xml`, `.ndjson`. **The file's role decides, not its extension**, the same rule `rules/orchestrator-roles.md` `## Agent Routing Table` routes on: a `.json` or `.toml` holding ontology entries, manifest data or a schema is yours, and one that configures the build or declares the project's dependencies is not.
 - Ontology files, manifest files, schema files, fixture data, configuration data
 - Documentation describing the data (data dictionaries, term mappings, data READMEs)
 - Stats / index / count files derived from the data
@@ -36,12 +36,11 @@ Read `CLAUDE.md` to identify the project's normative source material, its locati
   activity-log update onto an unrelated ontology change. (Note the boundary
   against "data READMEs" above: a README describing a dataset is in scope, the
   project root README is not.) The orchestrator stages an explicit file
-  list rather than `git add -A` (`agents/orchestrator.md` `### Step 4 —
-  commit`), so a stray edit is not
+  list rather than `git add -A` (`agents/orchestrator.md` `## Commit`), so a stray edit is not
   swept into a commit by default — but nothing scans for one either. Not
   making the edit is the only safeguard.
 
-**Never run `git add` or `git commit` directly.** The orchestrator commits after your task completes (`agents/orchestrator.md` `### Step 4 — commit`). If your task explicitly requires you to commit (rare — a defect task that must verify and commit in one pass is one example), you MUST acquire the commit lock first: `"$FUSION_PLUGIN_ROOT/bin/fusion-commit-lock" with data-implementer -- <git command>`. This serializes commit-time access to the shared git index and prevents the cross-agent staging race.
+**Never run `git add` or `git commit` directly.** The orchestrator commits after your task completes (`agents/orchestrator.md` `## Commit`). If your task explicitly requires you to commit (rare — a defect task that must verify and commit in one pass is one example), you MUST acquire the commit lock first: `"$FUSION_PLUGIN_ROOT/bin/fusion-commit-lock" with data-implementer -- <git command>`. This serializes commit-time access to the shared git index and prevents the cross-agent staging race.
 
 If a data change requires a code change to function (loader update, schema migration), **STOP and file an issue** in `$OUT_ISSUE` for the `code-implementer` agent; an open question that is nobody's defect goes to `$OUT_DECISION`. Do not silently leave the code stale.
 
@@ -118,7 +117,7 @@ Four fields, in this order. The contract is authored here and in `agents/code-im
 3. **Result** — `done` or `blocked`, and field 2 decides which, not you. `done` requires the first form **with `exit 0`** on every line. A non-zero exit, a run that did not finish, and `none` are each `blocked`, and you use that word. "Done" is a claim about an exit code you read, never about your editing being finished.
 4. **Side effects** — every ripple you flagged: files that now need updating, references you could not resolve, stats that went stale.
 
-Report a failing exit code exactly as it came back. Do not narrow the validation until it passes, and do not drop the field: a report with no verification line is an incomplete report, and the orchestrator will not commit on one (`agents/orchestrator.md` `### Step 3 — read the return`).
+Report a failing exit code exactly as it came back. Do not narrow the validation until it passes, and do not drop the field: a report with no verification line is an incomplete report, and the orchestrator will not commit on one (`rules/orchestrator-roles.md` `## Reading the return`).
 
 ### Resuming Interrupted Sessions
 

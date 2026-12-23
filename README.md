@@ -1,8 +1,8 @@
 # fusion
 
-A multi-agent orchestration framework for Claude Code. Fusion runs a work session as a team of **11 specialized agents** — an orchestrator that dispatches the rest, plus implementers, reviewers, planners, and analysts — coordinating through files on disk, with a human at the decisions that matter and a hook layer that traces every write the agents make.
+A plugin for Claude Code that keeps a project's work traceable. One session does the work from the request to the commit. It records the decisions and defects worth keeping as files in the project, and calls on **11 specialized agents** (the session itself and ten roles for planning, implementation, review, analysis and documents) only when you ask for one or the work needs it. You decide where the decision is yours, and a hook layer traces every write.
 
-See [`docs/philosophy.md`](docs/philosophy.md) for why it's built this way, [`docs/working-model.md`](docs/working-model.md) for how a session runs (the work package's life, the approvals, and the guard), and [`README-agents.md`](README-agents.md) for the full agent reference.
+See [`docs/philosophy.md`](docs/philosophy.md) for why it's built this way, [`docs/working-model.md`](docs/working-model.md) for how a session runs (the work package's life, what you are asked, and the hooks), and [`README-agents.md`](README-agents.md) for the full agent reference.
 
 ## Install
 
@@ -17,7 +17,7 @@ curl -fsSL https://raw.githubusercontent.com/tenzoki/fusion/main/install.sh | ba
 This downloads fusion over plain HTTPS into `~/.fusion` and installs a `fusion` launcher that loads the plugin straight from that folder. It sidesteps the three ways the marketplace path breaks for end users: it never clones over git, it doesn't rely on Claude Code's plugin cache, and uninstall is a plain `rm -rf`.
 
 ```bash
-fusion              # start an orchestrator session
+fusion              # start a session
 fusion --update     # re-install the head of main into ~/.fusion, then restart the session
 fusion --uninstall  # remove ~/.fusion and the launcher
 fusion --where      # print the install dir
@@ -27,7 +27,9 @@ fusion --where      # print the install dir
 
 A release reaches your machine only when you run `fusion --update` and then restart Claude Code; nothing updates `~/.fusion` on its own, and nothing tells you a newer release exists. A running session keeps the copy it started with.
 
-Overrides: `FUSION_REF` (git ref, e.g. `FUSION_REF=tags/v13.7.0` to pin a release; not every release has a tag, and `git tag` lists the ones that do; the default is the head of `main`, which is what `fusion --update` fetches), `FUSION_HOME` (install dir, default `~/.fusion`), `FUSION_BIN` (launcher dir, default `~/.local/bin`). `fusion --update` does not remember them: set them again on each update, or run the installer with them.
+Overrides: `FUSION_REF` (git ref, e.g. `FUSION_REF=tags/v14.0.0` to pin a release; not every release has a tag, and `git tag` lists the ones that do; the default is the head of `main`, which is what `fusion --update` fetches), `FUSION_HOME` (install dir, default `~/.fusion`), `FUSION_BIN` (launcher dir, default `~/.local/bin`). `fusion --update` does not remember them: set them again on each update, or run the installer with them.
+
+**Upgrading from v13?** In v14 the session does the work itself. Roles such as the planner and the reviewer run on a trigger or when you ask. It asks no question after each commit and pushes only when you ask. No data migration is needed; restart running sessions after the update. [`docs/upgrading-to-v14.md`](docs/upgrading-to-v14.md) is the note.
 
 **Upgrading from v12?** v13 moves every record's state out of Markdown into JSON control files beside it (`package.json`, `<name>.record.json`), written only through `bin/fusion-write`; the text stays Markdown. Every agent stops at Setup on a v12 workbench until `/fusion:migrate` has converted it, which needs Node 20.12.0 or later and asked one question on each real workbench it was measured on. Every installation that writes a migrated workbench must be on v13 first, since nothing detects one that is not. [`docs/upgrading-to-v13.md`](docs/upgrading-to-v13.md) is the procedure, the multi-checkout order and the documented limits.
 
@@ -100,7 +102,7 @@ Why a settings file cannot do this is in `README-agents.md` `## Releasing`, the 
 
 ## Setup
 
-Run once at the project root:
+Run once per project, at its root. A session does not need it to start working; run it again only after an update of fusion or when the workspace is damaged:
 
 ```bash
 /fusion:setup
@@ -108,21 +110,23 @@ Run once at the project root:
 
 This creates `fusion-workbench/` (the shared workspace, including `.guard-state/`), copies in the monitor binary and the stylometric voice profiles, seeds `fusion.json` at the **project root** (your project's own fusion settings, git-tracked, so commit it), and writes a `.fusion-setup` marker. Every agent and hook locates the workbench by walking **up** from its working directory until it finds that marker — so agents run correctly from any subdirectory of the project.
 
-Setup is the only thing that creates a workbench. Without it, agents halt with "no fusion workbench found" and hooks no-op silently — intentional, so a session whose working directory happens to land elsewhere never spawns a stray workbench.
+Setup is the only thing that creates a workbench. Without it, a session works normally but records nothing, the roles halt with "no fusion workbench found", and the hooks do nothing. That is intentional, so a session whose working directory happens to land elsewhere never spawns a stray workbench.
 
 ## Your first session
 
-**The daily loop, in five lines:** morning — `/fusion:cadence` shows what you have actually been doing; work — start the orchestrator and say what you want; ideas on the way — `/fusion:wp` files them without breaking stride; done — `/fusion:cleanup`, and you may walk away: one question waits for your return. Everything below is that loop in detail.
+**The daily loop, in five lines:** morning — `/fusion:cadence` shows what you have actually been doing; work — start a session and say what you want; ideas on the way — `/fusion:wp` files them without breaking stride; done — `/fusion:cleanup` commits what is left and pushes. Everything below is that loop in detail.
 
-Start the orchestrator and give it a task:
+Start a session and give it a task:
 
 ```bash
 fusion                                   # marketplace install: claude --agent fusion:orchestrator
 ```
 
-Then, in the chat, state what you want — for example *"implement the plan, then review it"* or *"fix the failing test in the parser."* The orchestrator resolves the scope and runs a **dispatch loop**: one task at a time — read it, dispatch an executor (code-implementer, data-implementer), read what comes back, commit it, and tell you where things stand before taking the next one. No queue is built and no count bounds the loop; you do, by saying what is next. The reviewer runs **once per work package, at its close**, scoped by the coverage tiling so nothing slips between sessions. A reconciliation checks the tracking files when you ask for it (`/fusion:reconcile`), and on any audit result but `coherent` it opens the **Rebalance approval**.
+Then say in the chat what you want, for example *"fix the failing test in the parser"*. The session reads the code, makes the change, runs the tests, commits each finished piece and reports once at the end. It goes on without asking until the request is met. A decision you made on the way is recorded, and a defect it found but did not fix is filed as an issue.
 
-You'll hit **approvals** — points where the orchestrator stops and asks — before ontology changes, destructive operations, and ambiguous decisions. That's the design; answering them is how you steer.
+Other roles run on a trigger: name one (*"have the reviewer read this change"*), ask for work that spans several packages, which gets a written plan first, or prepare a release or a change to sensitive code, which gets a review. A reconciliation (`/fusion:reconcile`) checks the records against the project when you ask for it.
+
+You are asked before ontology changes to the structure, before deleting data or files your request did not imply, and wherever the goal is unclear.
 
 Watch it live. In a second terminal at the project root:
 
@@ -134,12 +138,12 @@ This serves a live HTML dashboard at `http://localhost:8099` (reading `orchestra
 
 ## Best practices
 
-- **One brief per session.** Give the orchestrator a single, clear outcome. If you find yourself describing three unrelated goals, that's three sessions — or file the extras as work packages (below) and take them one at a time.
-- **Let the approvals do their job.** The approvals before ontology edits and destructive operations are where fusion earns its keep. Don't `--yolo` through them out of habit; `--yolo` is for a throwaway loop where nothing is at stake, not for real work on a shared tree.
+- **One goal per session.** Give a session a single, clear outcome. Three unrelated goals are three sessions, or file the extras as work packages (below) and take them one at a time.
+- **Read the questions.** The session asks before structural ontology changes and destructive operations. `--yolo` skips Claude Code's own prompts; use it for a throwaway loop, not for real work on a shared tree.
 - **Trust tracking files only after reconciliation.** Status markers in plans and issues can lag reality mid-session. Ask for a reconciliation before you rely on what the tracking files claim — nothing schedules one, so it runs when you say so.
-- **Keep the working tree clean.** The orchestrator commits per task. Start a session from a clean tree so its commits are legible; don't mix hand-edits into a running session, or you'll blur which change came from where.
-- **One task, or a backlog.** For one obvious task, just tell the orchestrator. When you have several units of future work whose priority isn't obvious, file each as a work package with `/fusion:wp` and claim one by hand. Nothing ranks them: the ranking agent and its command both went at v11.
-- **Keep `CLAUDE.md` and `./rules/` current.** Agents load your project rules every session through `fusion-rules`. Stale rules mean stale behavior — treat them as living config, not documentation.
+- **Keep the working tree clean.** The session commits each finished piece by file name and leaves changes it did not make alone. Start from a clean tree, so it stays clear which change came from where. The event log may stay modified after the last commit; its rows go into the next one.
+- **One task, or a backlog.** For one task, just say it. When you have several units of future work, file each as a work package with `/fusion:wp` and claim one. Nothing ranks them.
+- **Keep `CLAUDE.md` and `./rules/` current.** Every session loads your project rules. Stale rules mean stale behavior — treat them as living config, not documentation.
 - **Say yes to Setup's permission question rather than reaching for `--yolo`.** `/fusion:setup` offers once to write a permissive `.claude/settings.local.json` for the project. It persists across sessions, it is a considered choice you made once, and it keeps the catastrophic-operation backstop that `--yolo` removes. `--yolo` is per-run, unconditional, and worth keeping for throwaway loops. Decline the question and the project simply keeps its per-tool approval prompts; Setup will offer again next run.
 - **Nothing blocks your writes.** fusion's hook layer is observation-only: it allows every tool call, traces the write-tool ones into the event log the monitor renders, and tells you when your `fusion.json` is broken. It used to enforce — a protected-path deny, a decision-governed deny, and a halt after three blocks — and each was removed on its own measurement. See [Configuration](#configuration) for what the file still sets, and [`README-hooks.md`](README-hooks.md) for what each check was and why it went.
 
@@ -151,12 +155,12 @@ This serves a live HTML dashboard at `http://localhost:8099` (reading `orchestra
 
 | Goal | Change |
 |---|---|
-| Bound how much a session does in one go | Nothing to set. `orchestrator.maxTurns` and `orchestrator.dispatchMinutes` are **retired**: the Turn loop and the dispatch bound they configured were removed on 2026-09-10, and a project still declaring either gets one advisory per guarded tool call until the key is deleted. The loop is bounded by you answering after each task |
+| Bound how much a session does in one go | Nothing to set: the session works until your request is met. `orchestrator.maxTurns` and `orchestrator.dispatchMinutes` are retired; delete them if your file still has them, or an advisory repeats |
 | Have the citation helpers read your non-Markdown files too | `citations.extraPaths`, declared as `{"citations": {"extraPaths": ["src/**/*.go"]}}`. Each entry is a git pathspec under `:(glob)`, resolved against the files git tracks. `bin/fusion-citation-check` and `bin/fusion-citation-sweep` add exactly those files to the Markdown corpus they already read; no hook reads it. Outside Markdown there is no code fence and no block quote, so fusion cannot tell a token that points at a record from one that shows what a record name looks like — you declare the files that cite, and leave out the ones that exhibit. Declare nothing and you get today's behaviour exactly. A value that is not an array of non-empty strings is dropped whole, named in an advisory, and inherits as if absent |
 | Stop the advisory naming `fusion-guard.json` | Delete `fusion-guard.json`. Copy nothing across: everything that file could set is retired too. That file is **retired**: fusion replaced it and no longer reads a byte of it. The advisory repeats on every guarded tool call until the file is gone. Full account in [`README-hooks.md`](README-hooks.md#per-project-configuration-fusionjson) |
 | Loosen the guard | There is nothing to turn down. The hooks block nothing and decide nothing — see [`README-hooks.md`](README-hooks.md) for what each removed check was and the measurement that removed it |
 
-- **Rules** — three layers, all discovered by `bin/fusion-rules` at each agent's Setup: the module's own `rules/` (framework ground truth, always loaded), the project's `./rules/` (fusion-agent-specific rules — capture layouts, priority overrides), and the project's `.claude/rules/` (project-wide rules every Claude session should respect — coding and ontology standards). Missing files are skipped silently; add what your project needs.
+- **Rules** — three layers, all discovered by `bin/fusion-rules`: the module's own `rules/` (loaded by the roles), the project's `./rules/` (fusion-agent-specific rules — capture layouts, priority overrides), and the project's `.claude/rules/` (project-wide rules every Claude session should respect — coding and ontology standards). Missing files are skipped silently; add what your project needs.
 - **Language and voice** — set `**Language:** en` (or `de`) in your project `CLAUDE.md`. Setup copies four stylometric profiles into `fusion-workbench/stilwerk/`: `default-voice-{en,de}.yaml` (long-form writing, for prose agents) and `chat-voice-{en,de}.yaml` (short-form chat, for every agent). The `**Language:**` line selects the chat pair. A project whose written files use a different language than its chat adds an optional second line, `**Artifact language:** en` (or `de`), which then selects the writing pair — leave it out and one language governs everything, as before. Both lines are defined in `rules/fusion-workbench-conventions.md` `## Project language`.
 
 ## fusion-workbench
@@ -179,7 +183,7 @@ fusion-workbench/
      .cadence-anchors, .check-stamps)
 ```
 
-**The Origin Rule makes the placement decision**: an artefact belongs to the work package whose brief caused it to come into existence, and to `shared/` when no package is in scope. Cross-cutting relevance is cited rather than copied. Agents never hard-code these paths — they resolve write and scan targets through `bin/fusion-paths` at Setup, which names the container of the work package this checkout has claimed, or the shared store when it holds none. What v11 removed here was the six-state Circle record and the ranking layer over it, not the container; the container store took the name `work-packages/` at v12, and `/fusion:migrate` renames a v11 workbench's stores to the v12 names.
+**The Origin Rule makes the placement decision**: an artefact belongs to the work package whose brief caused it to come into existence, and to `shared/` when no package is in scope. Cross-cutting relevance is cited rather than copied. Agents never hard-code these paths — `bin/fusion-paths` resolves them at the start and names the container of the work package this checkout has claimed, or the shared store when it holds none. What v11 removed here was the six-state Circle record and the ranking layer over it, not the container; the container store took the name `work-packages/` at v12, and `/fusion:migrate` renames a v11 workbench's stores to the v12 names.
 
 **State lives in JSON, the text in Markdown.** Since 13.0.0 every work package, issue, plan, discussion and decision is a pair: its Markdown narrative and a control file beside it (`package.json`, `<name>.record.json`) that only the codec writes, through `bin/fusion-write`. Nothing renames a file to change its state, and nothing edits a control file by hand. The states:
 

@@ -50,8 +50,10 @@
 # a request without a workbench is a usage error, because the bundle's own
 # answer is the typed one both hosts read.
 #
+# `--help` prints the forms with one example each on stdout, exit 0.
+#
 # Exit codes:
-#   0  a response was written, whatever its `ok`.
+#   0  a response was written, whatever its `ok`; or the help was.
 #   2  usage: an unknown argument, `--file` without a path or with an
 #      unreadable one, a `show` path not resolved; the reason is on stderr
 #      and nothing is on stdout.
@@ -71,6 +73,24 @@
 # (decision 260810-0921_*_how-should-a-prompt-call-a-bin-helper-that-the-installed-copy-may-not-have.md).
 
 set -euo pipefail
+
+case "${1:-}" in
+  -h|--help|help)
+    cat <<'HELP'
+fusion-record: read the workbench's control records. One JSON answer on stdout.
+
+  show <record>    one record; a control path, a narrative path or a basename
+                     fusion-record show 260101-0900-which-store.md
+  list [<store>]   every record, or one store's: path, kind, status
+                     fusion-record list shared/decisions
+  < request.json   any request of codec/schemas/protocol.schema.json; also --file <path>
+                     echo '{"op":"inspect"}' | fusion-record
+
+Changes go through fusion-write.
+HELP
+    exit 0
+    ;;
+esac
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 entry="$here/../codec/dist/fusion-record.js"
